@@ -118,6 +118,7 @@ FC／HB 规模表与面板分别列出四档，参数已包含 MLP、新旧来�
 
 | 下游 | 采用声明 | 依据与范围 | 符合性证据 |
 |---|---|---|---|
+| tide-learning-lab／graph-execution-foundation，R3，2026-12-11 复核 | tide-core-5，上游 `4f5b9f20`。覆盖 FC、HB-Lattice、Exchange、多跨度 Settle 与 Timed 的入表绑定 | c945 原发布包含 446、19、1 个模型的三组源码登记，目标站后续修订按模型回执定位。[冻结清单与源码对应](https://github.com/ZichaoLong/tide/blob/1c208a2af7f3c7a0aa158997ac86e852ee2a3103/docs/reports/r3-evidence-handoff.md) | 108 份上游文件与三次基座提交的快照对应。932 个 A3 开发端点、466 条正式训练及同权重独立确认，1,032 项匹配。[研究复核与证据边界](reviews/2026-12-11-r3-language-model-evidence.md) |
 | [graph-execution-foundation，2026-10-28](https://github.com/ZichaoLong/tide/tree/2c46aa7d0b77afe7a7b82ed428466e36f5162de4) | tide-core-5／上游 0770593；一般 SettleGraph、五记忆与十种发送等已实现 | ascend 当前提交 2c46aa7；固定快照、代码和运行记录的定向审视见[审视记录](reviews/2026-10-28-ascend-implementation-review.md) | 19 份上游快照与固定 Git 对象一致；抽查 9 个任务的 19 份留存文件，新增 30 项 CPU 检查通过。CPU／NPU 有分范围证据与保留失败；CUDA 仅构建，尚无任务质量相当时的稀疏收益证据 |
 | graph-execution-foundation，2026-10-10 历史声明 | 当时为 tide-core-3；包含若干局部模块特化，带权 KV 特例尚未实现 | 2026-10-10 维护者说明（当日记录）；该状态已由上行更新 | 保留原日期和来源；当时的文档修订未审计实现 |
 | fractal-latcarf | 具体采用范围由实验记录声明 | SettleGraph 实验平台，维护模块、模型接入和训练设置 | 以该平台的版本对应和实验报告为准 |
