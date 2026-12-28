@@ -203,13 +203,16 @@ try:
       const edge=[...document.querySelectorAll('#region-canvas .bundle')].find(e=>e.dataset.src==='3,2'&&e.dataset.dst==='4,2');
       edge.dispatchEvent(new MouseEvent('click',{bubbles:true}));
       const pair=document.querySelector('#matrix-summary').textContent;
+      const collect=document.querySelector('#pair-formulas msubsup')?.textContent;
+      const explanation=document.querySelector('#pair-formulas details')?.textContent;
       document.querySelector('#pair-source').value='4,3';document.querySelector('#pair-source').dispatchEvent(new Event('change'));
       document.querySelector('#pair-target').value='8,0';document.querySelector('#pair-target').dispatchEvent(new Event('change'));
       const skipPair=document.querySelector('#matrix-summary').textContent;
       window.atlasDebug.mountCase('9');window.scrollTo({top:0,behavior:'instant'});
-      return {selected,pair,skipPair,errors:window.atlasErrors.slice(),horizontalOverflow:document.documentElement.scrollWidth>window.innerWidth};
+      return {selected,pair,collect,explanation,skipPair,errors:window.atlasErrors.slice(),horizontalOverflow:document.documentElement.scrollWidth>window.innerWidth};
     ''')
     assert interactions['selected']=='3,2' and interactions['pair'].startswith('56 条') and not interactions['errors'],interactions
+    assert interactions['collect']=='πℓ,p,qDH' and 'πDH 使用 collect' in interactions['explanation'],interactions
     assert not interactions['horizontalOverflow'],interactions
     formula_checks=script('''
       let checked=0;const failures=[];

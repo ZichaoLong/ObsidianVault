@@ -9,7 +9,12 @@ SOURCES = {
     'history': ('MoE §4：本地激活计数', '../../instances/explicit-residual-moe.md#4-单独增加本地历史'),
     'hb': ('HB 实例 §2', '../../instances/hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆'),
     'topology': ('HB 拓扑', '../../topologies/hb-lattice.md'),
-    'framework': ('TimedDAG §4—5', '../../timed-dag-region-selector-learning-note.md#4-节点的局部函数'),
+    'framework': ('共同语义 §4—5', '../../tide-learning-note.md#4-节点的局部函数'),
+    'conditional': ('基础传播与条件变换', '../../local-semantics/conditional-residual/conditional-residual-learning-note.md'),
+    'lanes': ('有限分发与局部交换', '../../topologies/local-lanes.md'),
+    'bindings': ('六种构造 §2—5', '../../instances/conditional-compositions.md'),
+    'signals': ('语言模型阶段观察', '../../records/reviews/2026-12-28-language-model-signals.md'),
+    'capacity': ('容量与有限通信', '../../memos/mathematics/capacity-and-locality.md'),
     'chunk': ('分块教材 §7.1—7.3', '../../timed-dag-chunk-prefill-learning-note.md#71-串行-transformer-block'),
     'kv': ('KV §4.2：节点内残差', '../../local-semantics/weighted-message/kv-memory-learning-note.md#42-内容函数'),
     'agg': ('带权聚合 §2.1', '../../local-semantics/weighted-message/architecture-learning-note.md#21-来源分类与聚合'),
@@ -71,6 +76,24 @@ SLIDES = [
         step('history-second', '再次输入 2，历史让选择改变', '固定当前输入，只观察本地历史的作用。', 'illustration', figure='moe-history2', preview=True,
              body='<div class="eyebrow">第二轮 · x₁ = 2</div><p>评分 (−1, −2, 0)<br>选择 E₃、E₁；权重 ⅔、⅓</p><p>r = ⅔ × 7 + ⅓ × 4 = <b>6</b></p><div class="big-result">y₁ = 8</div><p class="small">重置计数重算本轮：y = 4。</p>',
              notes='第二轮在时间 4 注入，5 做专家选择，6 输出。旧计数 (1,1,0) 将原评分 (2,1,0) 改为 (−1,−2,0)。E3 的贡献为 7、E1 为 4，加权和 6，输出 8；新计数 (2,1,1)。重置计数后同输入仍选 E1、E2，输出 4，直接验证历史在此模型中的作用。输入表示 x=2 不等于任何持久计数。输出变化没有优劣含义，任务收益仍需验证。')]),
+    dict(chapter='05 · 先限制访问，再看内容', status='独立算例 · 四处各四个模块', sources=['bindings','conditional','lanes'], steps=[
+        step('candidate-address', '16 个模块，为什么只给 4 个打分？', '词项决定到哪一组，当前表示决定组内谁工作。这里改用四个候选共同归一化。', 'illustration', figure='candidate-address',
+             body='<div class="eyebrow">地址 01 内的第一项</div><p>内容为 5 × 1 = 5</p><p>贡献为 4/9 × 5</p><div class="big-result">29/9</div>'+callout('加上基础值 1。<br>改变当前表示，<br>同组也能换人。'),
+             notes='现在换一套独立参数。词项 5 指定 01。入口沿两条树边送到此处，四项报数。按底数 2 取指数，最大项保留四项中的 4/9。这里只少做了候选外的准备。十条逻辑消息实际跨几台机器，必须给出放置才能回答。')]),
+    dict(chapter='05 · 在哪里留下历史', status='独立算例 · 两个候选，选一个', sources=['bindings','conditional'], steps=[
+        step('entrance-memory', '让入口记住过去，内容节点只看发来的值', '入口把旧数减半再加上输入，得到新记忆。基础值等于输入加新记忆。', 'illustration', figure='entrance-memory',
+             body='<div class="eyebrow">同一入口，两个位置</div><p>基础值非负时<br>增加它的两倍。</p><p>基础值为负时<br>增加其相反数的一半。</p>'+callout('若在两次输入之间清空历史，第二次输出变为 −1。'),
+             notes='入口独自持有一个数。两条支路能看见基础表示，无权直接查入口状态。两次赢家分别为第一项、第二项。若再给每条支路增加独立记忆，还要选择未获选时是否写入。'),
+        step('lane-exchange', '两条通路什么时候交换信息？', '这里换到没有历史的两轮计算。两路都从 1 出发，各自合并后才交换。', 'illustration', figure='lane-exchange',
+             body='<div class="eyebrow">同一组内容函数</div><p>本路值全部保留。<br>邻路值只加一半。</p><p>多两条消息，<br>合并值从 13 变为 19。</p>'+callout('数值改变说明路径起作用。<br>任务收益要另行验证。'),
+             notes='第一轮输入均为正，含基础项的局部输出分别为两倍和三倍。交换后下一轮也为正。可以给邻路消息另带强度并据此写入本地历史，此时接收端看到的信息会更多。')]),
+    dict(chapter='05 · 选择影响到哪里', status='三种局部规则', sources=['conditional','bindings','memory'], steps=[
+        step('gate-lifetime', '一份强度，在下一次接收时还可见吗？', '取强度 1/2、内容 2。单看乘积 1，无法恢复两个原值。',
+             body=table(['传播方式','收到什么','下一步还能做什么'],[
+                 ['局部相加','基础值 3 和增量 1','只把和 4 传下去'],
+                 ['持续带权','强度 1/2 和内容 2','按强度改写状态或限制下一次发送'],
+                 ['混合传播','本路 3 和辅助项 (1/2, 2)','合成 4，还能单独记住辅助贡献']])+callout('一条边可以保证基础值到达。若增量恰好抵消基础值，信息仍可能消失。'),
+             notes='每条规则都要说明在何处乘门。已经乘过门的向量再以相同强度加权，贡献会多乘一次。是否需要保留强度，取决于下游是否还要用它。')]),
     dict(chapter='06 · 回看共同接口', status='定义事实 · 阶段与功能两种划分', sources=['framework','history'], steps=[
         step('phases', 'P / S / U / F 是作用阶段', '专家、router、合并、Add 是功能；它们与阶段没有一一对应关系。', 'illustration', figure='moe-phases',
              body='<div class="phase-stack"><div><b>P</b><span>聚合输入，形成候选状态<br>Read 取得选择描述</span></div><div><b>S</b><span>区域 SelStep<br>给出激活集合和控制</span></div><div><b>U</b><span>确定计算快照<br>Next 确定下一持久状态</span></div><div><b>F</b><span>激活者执行 Full<br>沿边或端口输出</span></div></div><p class="small">M 也经过这些阶段：<br>其 P 求贡献和，F 做 Add。</p>',
@@ -109,6 +132,12 @@ SLIDES = [
         step('experiment', '在 Next Token 预测上检验这些选择', '实验优先采用单输入单输出；有限端口是模型配置的一部分。',
              body='<div class="flow"><div class="flow-box"><strong>token 嵌入</strong><span>当前输入表示</span></div><div class="flow-arrow">→</div><div class="flow-box accent"><strong>Tide 网络</strong><span>输出表示 yₜ</span></div><div class="flow-arrow">→</div><div class="flow-box"><strong>词表分布</strong><span>预测下一 token</span></div></div><div class="evidence"><div><h3>教学例已经核对</h3><p>基线、贡献与 Add 的位置<br>两轮路径、状态和数值</p></div><div><h3>任务仍须验证</h3><p>局部选择和历史是否有用<br>可比质量下是否减少总工作</p></div></div>'+callout('固定数据、上下文与效果容差，再比较参与节点、连接、专家计算、消息和设备成本。'),
              notes='单输入单输出是近期任务实验的实际选择。不同规模可配置不同数量的有限端口；固定端口下的扩散/收拢推论仍分别成立。标量 4/8 没有词表或损失，不能解释为预测效果；真正的语言模型须补齐嵌入、Attention/记忆、网络函数和词表读出。此轮只改上游教学与展示，不包含训练实验。')]),
+    dict(chapter='08 · 已知与待证', status='阶段样本 · 描述性比较', sources=['signals','capacity','design'], steps=[
+        step('evidence-limit', '容量增加时，质量和代价都怎样变了？', 'R5 有限候选参照的一组 96 Mi token 结果。数值只适用于已返回的样本。',
+             body=table(['量','每层 8 个专家','每层 64 个专家'],[
+                ['骨干总参数','3.41 M','25.46 M'],['每 token 活跃骨干参数','约 0.659 M','约 0.659 M'],
+                ['确认损失均值，越低越好','4.1290','3.9885'],['训练卡时均值','1.79','11.04']])+callout('这组样本支持继续研究有限访问。活跃参数接近，实际代价仍可相差很大。'),
+             notes='只列出 G 组的两个端点，三个训练种子的均值。模型仍有全窗注意力和统一残差流。设备条件未控制。小图说明怎样表达一种机制，表中的模型另有完整训练配方。它没有检验刚才的树形分发、混合传播或设备间通信。下一步先分清差距在哪里，再决定要验证什么。')]),
     dict(chapter='附页 A · 残差位置答疑', status='已有定义／条件等式', sources=['kv','layered','hb','moe','agg'], steps=[
         step('existing-residuals', '当前实例的 residual add 在哪里？', '节点内、图中显式合并、图外读出，是三个不同位置。',
              body=table(['材料','残差实际归属','解读'],[

@@ -1,9 +1,9 @@
 # Tide 展示材料
 
-从 Transformer 的 residual add 出发，展开一个显式 MoE，走完数值计算，再讨论局部网络、历史、接口与成本。共 **14 组画面、19 个停点**；最后两组是 residual 与 HB 附页。主讲到第 12 组结束。
+从 Transformer 的 residual add 出发，展开一个显式 MoE，走完数值计算，再讨论局部网络、历史、接口与成本。共 **18 组画面、24 个停点**；最后两组是 residual 与 HB 附页。主讲到第 16 组结束。
 
 - [离线 HTML](index.html)：方向键／空格推进，N 打开备注与出处，G 打开目录，也支持按钮和滑动。
-- [PDF 浏览版](tide-design-introduction.pdf)：19 页，每页对应一个停点。
+- [PDF 浏览版](tide-design-introduction.pdf)：24 页，每页对应一个停点。
 - [六幅画面预览](preview.png)：Transformer、MoE 映射、完整结果、局部网络、历史和设计反馈。
 - [讲者备注](speaker-notes.md)：每个停点的条件、解释与定义链接。
 
@@ -13,7 +13,9 @@
 
 [研究意图与探索路径](../../memos/design/design-requirements-and-architecture.md)保存研究缘由与机制取舍，[讲述脚本](script.md)保存叙述安排。[显式残差 MoE](../../instances/explicit-residual-moe.md)给出新增教学绑定：每个专家一个节点，选择、贡献合并和残差旁路分别表达。首轮 $y=4$；增加本地激活计数后重复同一输入，第二轮 $y=8$。这是机制核对，不是训练或性能结果。
 
-HB 在第 4 组用于拓扑示意，第 14 组提供独立的[既有数值例子](../../instances/hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆)。新例子不沿用 HB 的 $G=u$、KV 写入或 $10/4/8$ 计数。
+HB 在第 4 组用于拓扑示意，第 18 组提供独立的[既有数值例子](../../instances/hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆)。新例子不沿用 HB 的 $G=u$、KV 写入或 $10/4/8$ 计数。
+
+第 7--9 组给出[有限地址、入口历史、邻路交换和门的使用](../../instances/conditional-compositions.md)。第 16 组引用[R5 阶段回传](../../records/reviews/2026-12-28-language-model-signals.md)中 G 组的两个端点。教学图、已有实验与尚待验证的研究问题分别列明。
 
 ## 小修改
 

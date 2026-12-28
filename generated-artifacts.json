@@ -79,7 +79,8 @@
         "20-tide-decentralized-neural-network/timed-dag-region-selector-learning-note.md",
         "20-tide-decentralized-neural-network/positive-delay-graph-finite-cut-learning-note.md",
         "20-tide-decentralized-neural-network/timed-dag-chunk-prefill-learning-note.md",
-        "20-tide-decentralized-neural-network/reference/semantic-interface-index.md"
+        "20-tide-decentralized-neural-network/reference/semantic-interface-index.md",
+        "20-tide-decentralized-neural-network/tide-learning-note.md"
       ]
     },
     {
@@ -93,6 +94,8 @@
         "--record-provenance"
       ],
       "outputs": [
+        "20-tide-decentralized-neural-network/figures/conditional-paths.png",
+        "20-tide-decentralized-neural-network/figures/conditional-paths.svg",
         "20-tide-decentralized-neural-network/figures/affine-delta-memory.png",
         "20-tide-decentralized-neural-network/figures/affine-delta-memory.svg",
         "20-tide-decentralized-neural-network/figures/gated-delta-memory.png",
@@ -130,7 +133,12 @@
         "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md",
         "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md",
         "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md",
-        "20-tide-decentralized-neural-network/figures/src/design_introduction.py"
+        "20-tide-decentralized-neural-network/figures/src/design_introduction.py",
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/region-scoring-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/allocation-analysis-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/conditional-residual/conditional-residual-learning-note.md",
+        "20-tide-decentralized-neural-network/instances/conditional-compositions.md",
+        "20-tide-decentralized-neural-network/topologies/local-lanes.md"
       ],
       "review_sources": [
         "20-tide-decentralized-neural-network/settlegraph-learning-note.md",
@@ -143,7 +151,14 @@
         "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/causal-convolution-learning-note.md",
         "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md",
         "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md",
-        "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md"
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md",
+        "20-tide-decentralized-neural-network/tide-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/region-scoring-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/allocation-analysis-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/conditional-residual/conditional-residual-learning-note.md",
+        "20-tide-decentralized-neural-network/instances/conditional-compositions.md",
+        "20-tide-decentralized-neural-network/topologies/local-lanes.md",
+        "20-tide-decentralized-neural-network/examples/conditional_composition_checks.py"
       ],
       "catalog": {
         "kind": "tide-decorators",
@@ -166,6 +181,9 @@
         "20-tide-decentralized-neural-network/presentations/design-introduction/build.py"
       ],
       "outputs": [
+        "20-tide-decentralized-neural-network/figures/design-introduction/candidate-address.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/entrance-memory.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/lane-exchange.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/bounded-propagation.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/hb-exit0.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/hb-input0.svg",
@@ -217,7 +235,17 @@
         "20-tide-decentralized-neural-network/settlegraph-learning-note.md",
         "20-tide-decentralized-neural-network/timed-dag-chunk-prefill-learning-note.md",
         "20-tide-decentralized-neural-network/timed-dag-region-selector-learning-note.md",
-        "20-tide-decentralized-neural-network/topologies/hb-lattice.md"
+        "20-tide-decentralized-neural-network/topologies/hb-lattice.md",
+        "20-tide-decentralized-neural-network/tide-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/region-scoring-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/allocation-analysis-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/conditional-residual/conditional-residual-learning-note.md",
+        "20-tide-decentralized-neural-network/instances/conditional-compositions.md",
+        "20-tide-decentralized-neural-network/topologies/local-lanes.md",
+        "20-tide-decentralized-neural-network/examples/conditional_composition_checks.py",
+        "20-tide-decentralized-neural-network/memos/design/architecture-design-space.md",
+        "20-tide-decentralized-neural-network/memos/mathematics/capacity-and-locality.md",
+        "20-tide-decentralized-neural-network/records/reviews/2026-12-28-language-model-signals.md"
       ]
     },
     {
@@ -300,7 +328,10 @@
         "20-tide-decentralized-neural-network/local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md",
         "20-tide-decentralized-neural-network/examples/backbone_capacity_checks.py",
         "20-tide-decentralized-neural-network/examples/regional_attention_checks.py",
-        "20-tide-decentralized-neural-network/examples/role_bounded_allocation_checks.py"
+        "20-tide-decentralized-neural-network/examples/role_bounded_allocation_checks.py",
+        "20-tide-decentralized-neural-network/tide-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/region-scoring-learning-note.md",
+        "20-tide-decentralized-neural-network/local-semantics/weighted-message/allocation-analysis-learning-note.md"
       ]
     }
   ],

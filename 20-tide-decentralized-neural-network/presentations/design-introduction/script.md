@@ -61,6 +61,14 @@ $$
 
 原 HB 的接收写入、KV/Read$^+$ 是另一种绑定，不沿用到此例。Mem/Describe 在历史用途已经清楚后再引入：一般 Read 足以读取计数；带权支线通过 Mem 从 KV 或循环矩阵取描述，再由 Describe 结合当前接收。区分一般接口和具体实现。
 
+### 4.1 把一个决定分成三个问题
+
+先问候选如何到达。[地址图](../../figures/design-introduction/candidate-address.svg)固定词项 5，先沿树到 01，再用四个分数说明为何系数为 4/9。指明此前 MoE 例子的分母只含获选者。把当前表示改为 −1，地址不变，赢家改变。
+
+再问谁留下过去。[入口历史图](../../figures/design-introduction/entrance-memory.svg)只让一个入口保存数值。先算出 4，再将保存的 2 减半，得到第二次基础值 −1。支路能用基础值，不能直接读取入口的历史。
+
+最后问上一轮传给谁。[两路交换](../../figures/design-introduction/lane-exchange.svg)切换到另一个无状态例子。关掉交换得到 13，打开得到 19。再比较乘积与带权载荷。数值不同只证明下游能受到影响。计算条件见[六种构造](../../instances/conditional-compositions.md)。
+
 ## 5. 回看接口、成本与上下层反馈
 
 P/S/U/F 是每次区域作用的阶段，专家、router、合并、Add 是功能。用已完成的小图解释：专家 P 读描述、区域 S 选、U 确定两个状态快照、F 算贡献；M 也有全部阶段，其 P 求和、F 执行 Add。阶段与功能不能一一对应。
@@ -78,10 +86,14 @@ P/S/U/F 是每次区域作用的阶段，专家、router、合并、Add 是功�
 
 上下层反馈沿四个问题收束：候选分发是否抵消计算节省；多个局部组是否仍依赖唯一主干；旁路外显后增加什么对齐与通信；历史描述保留什么信息、花多少工作。主讲最后回到 Next Token 预测、单输入单输出实验，声明可比质量条件后再比较总工作。
 
+### 5.1 已有观察能支持什么
+
+取[阶段回传](../../records/reviews/2026-12-28-language-model-signals.md)中同一组的 8 与 64 专家两个端点。四个候选、Top-1，活跃骨干近似不变。请听众同时看确认损失与训练卡时。保留了全窗注意力与统一残差流，硬件未匹配。这是有限访问参照的学习信号，尚未验证教学图的树形分发、物理通信或带权支线的质量。
+
 ## 6. 附页与出处
 
 附页 A 对照既有 residual 位置：KV 内部两次 Add、全连接例子的 Attention residual、HB 的 $G=u$ 加图外 residual，以及新例子的显式 M。另列有条件等式 $\sum a_i[x+E_i(x)]=x+\sum a_iE_i(x)$：共同输入、权重和为一。主线继续保留贡献与基线的区分。
 
 附页 B 保留 HB 第一轮、$10/4/8$ 计数及原实例链接。完整第二轮和参数去原文查阅，避免将两套绑定混作一个贯穿算例。
 
-所有页面分别标明结构示意、定义事实、新增教学绑定、已确认目标、条件推论或待验证判断。数学来源首先回到 [TimedDAG §4—5](../../timed-dag-region-selector-learning-note.md#4-节点的局部函数)、[分块教材 MoE](../../timed-dag-chunk-prefill-learning-note.md#73-moe-区域)、[KV 内容函数](../../local-semantics/weighted-message/kv-memory-learning-note.md#42-内容函数)及新实例；数值变化不作为性能结论。制作与静态导出遵守[展示技能](../../skills/tide-presentation-writing/SKILL.md)。
+所有页面分别标明结构示意、定义事实、新增教学绑定、已确认目标、条件推论或待验证判断。数学来源首先回到 [共同语义 §4—5](../../tide-learning-note.md#4-节点的局部函数)、[分块教材 MoE](../../timed-dag-chunk-prefill-learning-note.md#73-moe-区域)、[KV 内容函数](../../local-semantics/weighted-message/kv-memory-learning-note.md#42-内容函数)及新实例；数值变化不作为性能结论。制作与静态导出遵守[展示技能](../../skills/tide-presentation-writing/SKILL.md)。

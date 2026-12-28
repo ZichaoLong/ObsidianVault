@@ -61,7 +61,7 @@ recurrent-memory/ 汇集三份循环记忆候选教材及共用的短卷积部�
 
 接收候选由 agg_mode 选择。[局部自注意力](local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)在同一节点的到达消息间进行带强度先验的多头读取，逐条加工后仍交付 $(r^{\mathrm{in}},u)$；它与历史 KV 读取和区域 Attention 评分分别定义。完整参考绑定见 [HB §1.1](instances/hb-multiscale-weighted-message.md#11-接收自注意力的完整替换)，规模表分别计入来源残差、两种轻量与加宽配置。
 
-第一次阅读可先读共同架构 §1—5，理解一次接收到发送的过程；区域分配 §1—2 随后算出三个节点的发送强度，KV §1—5.1 继续完成同一例子的记忆与内容计算。走完这次计算后，可回到区域分配 §3—4 学习各部件的具体构造与替换。
+第一次阅读可先读共同架构 §1—5，理解一次接收到发送的过程。区域分配 §1—2 随后算出三个节点的发送强度，KV §1—5.1 继续完成同一例子的记忆与内容计算。走完这次计算后，读[评分篇 §3](local-semantics/weighted-message/region-scoring-learning-note.md)和[分配篇 §4](local-semantics/weighted-message/region-allocation-learning-note.md#4-发送规则的其他选择)，了解各部件的具体构造与替换。
 
 学习矩阵记忆可先读基础循环。完整 Gated DeltaNet 与 SSD 使用短卷积部件，再定义自己的更新、描述与内容；它们填入同一套架构函数。
 
@@ -94,6 +94,8 @@ topologies/ 定义节点、区域、边、端口和时间。instances/ 引用拓
 | 入口 | 用途 |
 |---|---|
 | [研究意图与探索路径](memos/design/design-requirements-and-architecture.md) | 意图与机制的多对多关系、语义与应用的支撑、启发和后续探索；保留计算例子与有界通信推导 |
+| [架构选择](memos/design/architecture-design-space.md)与[容量及通信](memos/mathematics/capacity-and-locality.md) | 三类功能、可改变的职责、参数访问和实际依赖范围 |
+| [阶段回传审阅](records/reviews/2026-12-28-language-model-signals.md)与[外部参照](memos/background/conditional-computation.md) | 研究判断所依据的样本、论文和解释边界 |
 | [首次展示讲述脚本](presentations/design-introduction/script.md) | 从 Transformer 残差到显式 MoE，再展开局部网络、历史与接口；数值源和附页各有明确归属 |
 | [展示材料](presentations/design-introduction/README.md) | 可逐步推进的离线 HTML、PDF、画面预览与讲者备注 |
 | [教学图集](figures/README.md) | 节点与区域、P/S/U/F、带权消息与局部模块图，以及定义出处与绘图源文件 |
@@ -101,25 +103,14 @@ topologies/ 定义节点、区域、边、端口和时间。instances/ 引用拓
 | [主干拓扑与规模面板](explorers/backbone-atlas/README.md) | 三种 HB 空间图与窄图、完整邻接、端点矩阵、公式、时间，以及 FC／HB 主干规模筛选 |
 | [主干参考构造与计数](reference/backbones/README.md) | 面板与数学核对共用的构图、潜在传播和参数形状代码 |
 | [教学与数学核对程序](examples/README.md) | 各程序的覆盖范围、运行入口及与公共参考代码的关系 |
-| [局部架构设计总览](memos/design/weighted-message-design.md) | 理解整体设计空间、信息与梯度依赖、候选取舍及外部证据 |
+| [带权消息设计空间](memos/design/weighted-message-design.md) | 理解整体设计空间、信息与梯度依赖、候选取舍及外部证据 |
 | [可选研究问题与对照](memos/training/weighted-message-research-questions.md) | 按需选择目标、比较和观测；优先级由研究者安排 |
-| [局部架构实现核对](reference/weighted-message-implementation-checks.md) | 核对函数值、反向规则、数值边界、组合与切面继续 |
+| [条件内容对接范围](reference/conditional-interface.md) | 已有接口、分段核对与尚未实现的部分 |
+| [带权消息实现核对](reference/weighted-message-implementation-checks.md) | 核对函数值、反向规则、数值边界、组合与切面继续 |
 | [研究备忘](memos/README.md) | 设计分析、学习问题、数学补充与外部背景 |
 | [学习资源](resources/learning-resources.md) | 按问题选读的书目和练习 |
-| [教学参考程序](examples/positive_delay_graph_reference.py) | 正时延图有限切面、分段继续与规范记录的可执行例子 |
-| [显式残差 MoE 核对](examples/explicit_residual_moe_checks.py) | 专家、旁路和合并的时间求值；两轮状态、直接公式与工作量核对 |
-| [条件内容与多通路核对](examples/conditional_composition_checks.py) | 有限地址、公共与私有历史、有限交换、跨区强度及逐切面完整记录。实现边界见[对接范围](reference/conditional-interface.md) |
-| [区域分配公式核对](examples/region_allocation_checks.py) | 二次分配的独立求解比较、正文算例、光滑分支导数与零温反例 |
-| [角色分配核对](examples/role_bounded_allocation_checks.py) | 独立活动集、全输入可行性、零／缺席与光滑分支导数 |
-| [紧凑图的相位与合作](examples/hb_compact_checks.py) | 窄图、首层节点覆盖、独立交换轮数和更深平台 |
-| [主干参数核对](examples/backbone_capacity_checks.py) | 二次幂预算、逐头适配器、独立参数闭式计数和活跃代理 |
-| [区域自注意力核对](examples/regional_attention_checks.py) | 编码到评分与控制、候选记忆间影响、重排及零／弱边界 |
-| [接收自注意力核对](examples/incoming_attention_checks.py) | 手算、多头、零／弱消息、消息间依赖和三档参数增量 |
-| [HB-Settle 构图与交换核对](examples/hb_settle_checks.py) | 原图字地址一致性、18 组交换配置、每轮位覆盖、度数与原周期条件 |
-| [HB／LH 构图与时间核对](examples/hb_lh_checks.py) | 深度与尺寸、分区前提、hub 删除、对齐时间、反馈有限继续 |
-| [循环记忆公式核对](examples/recurrent_memory_checks.py) | 短卷积、Delta／SSD 恒等式、弱事件和分段继续的有限数值检查 |
-
-reference/ 提供名称检索、实现核对及共用的主干参考计算；explorers/ 保存交互面板维护源；memos/ 提供研究参考；examples/ 保存教学与数学核对程序，resources/ 汇集学习材料。版本、下游采用和修订历史集中在 records/，入口为[版本与采用记录](records/semantic-versions-and-adoption.md)。
+| [语义版本与下游采用](records/semantic-versions-and-adoption.md) | 现有接口、绑定变化、选择和状态的兼容范围 |
+| [旧内容迁移索引](records/history/migration-map.md) | 从原章节定位共同定义、各图专篇和区域分篇 |
 
 ## 维护与生成
 

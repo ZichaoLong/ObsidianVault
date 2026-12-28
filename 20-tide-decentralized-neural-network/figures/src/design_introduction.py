@@ -218,3 +218,81 @@ if __name__=='__main__':
         (folder/f'hb-{name}.svg').write_text(graph(name))
     (folder/'sequential.svg').write_text(chain())
     (folder/'bounded-propagation.svg').write_text(expansion())
+
+
+def candidate_address():
+    """Only edges pointing into a selected subtree carry a message."""
+    p = [start('词项 5 选地址 01。候选内对当前表示打分，第一项获选。')]
+    p.append(text(216, 43, '先看词项', 25, INK, weight=700))
+    p.append(text(662, 43, '再看当前表示', 25, INK, weight=700))
+    p.append(text(216, 80, '5 除以 4 的余数为 1', 20, MUTED))
+    p.append(text(662, 80, 'x = 1     ·     只选一项', 20, MUTED))
+    p.append(box(12, 249, 92, 82, '入口', '5', BLUE, '#eef6fa'))
+    for i, y in enumerate((190, 390)):
+        tone = BLUE if not i else '#a7b6b8'
+        p.append(wire(f'M104 290 L156 {y}', tone) if not i else
+                 f'<path d="M104 290 L156 {y}" stroke="{tone}" stroke-width="2" fill="none"/>')
+        p.append(box(160, y-32, 70, 64, str(i), color=tone))
+        for bit in (0, 1):
+            cy = y-49+98*bit
+            hot = i == 0 and bit == 1
+            color = BLUE if hot else '#a7b6b8'
+            p.append(wire(f'M230 {y} L312 {cy}') if hot else
+                     f'<path d="M230 {y} L312 {cy}" stroke="{color}" stroke-width="2" fill="none"/>')
+            p.append(box(316, cy-31, 82, 62, f'{i}{bit}', color=color,
+                         fill='#deeff8' if hot else '#f7f8f6'))
+    p.append(wire('M398 239 H460'))
+    p.append('<rect x="465" y="115" width="424" height="360" rx="14" fill="#f3f6f4"/>')
+    for col, label in enumerate(('编号','分数','指数','执行')):
+        p.append(text(510+108*col, 156, label, 19, MUTED))
+    for i, row in enumerate([('1','1','2','是'),('2','−1','1/2','—'),
+                             ('3','0','1','—'),('4','0','1','—')]):
+        y=221+68*i
+        if not i:
+            p.append('<rect x="478" y="182" width="398" height="60" rx="10" fill="#faecd6"/>')
+        for col, value in enumerate(row):
+            p.append(text(510+108*col, y, value, 25, GOLD if not i else INK, weight=650))
+    p.append(text(450, 535, '四个分数共用一个分母      2 ÷ (2 + 1/2 + 1 + 1) = 4/9', 26, INK, weight=650))
+    return ''.join(p)+'</svg>'
+
+
+def entrance_memory():
+    p = [start('同一个入口持有历史。两次更新得到基础值 4 和负 1。')]
+    for step, y in enumerate((128, 394)):
+        p.append(text(30, y-84, f'位置 {step}', 22, MUTED, 'start', 650))
+        p.append(box(26, y-47, 130, 94, '输入', ('2','−1')[step], BLUE))
+        p.append(wire(f'M156 {y} H212'))
+        p.append(box(215, y-56, 194, 112, ('q′ = 2','q′ = 0')[step],
+                     ('b = 2 + 2','b = −1 + 0')[step], GREEN, '#e3f2e9'))
+        p.append(wire(f'M409 {y} H477'))
+        p.append(box(480, y-47, 206, 94, ('选第一项','选第二项')[step],
+                     ('2 × 4 = 8','−(−1) / 2 = 1/2')[step], GOLD, '#fff3dc'))
+        p.append(wire(f'M686 {y} H738'))
+        p.append(box(742, y-47, 136, 94, ('12','−1/2')[step],
+                     ('4 + 8','−1 + 1/2')[step], INK))
+        p.append(wire(f'M375 {y+56} V{y+97} H810 V{y+49}',INK))
+        p.append(text(600,y+125,('基础值 4','基础值 −1')[step],19,INK))
+    p.append(wire('M270 184 V335',INK))
+    p.append(text(249,260,'保留 2',22,GREEN,'end',650))
+    p.append(text(249,291,'下次先减半',19,GREEN,'end'))
+    return ''.join(p)+'</svg>'
+
+
+def lane_exchange():
+    p = [start('两条通路在两轮之间交换。各自保留本路值，再加一半邻路值。')]
+    for x,label in [(110,'第一轮出口'),(487,'第二轮入口'),(680,'第二轮出口')]:
+        p.append(text(x,55,label,21,MUTED))
+    for i, y in enumerate((175,399)):
+        p.append(box(26,y-51,166,102,f'通路 {i}',('2','3')[i],BLUE,'#eaf4fb'))
+        p.append(wire(f'M192 {y} H398',INK))
+        target = 399 if not i else 175
+        p.append(wire(f'M192 {y+(25 if not i else -25)} L398 {target+(-25 if not i else 25)}'))
+        p.append(box(400,y-51,174,102,('3.5','4')[i],('2 + 3/2','3 + 2/2')[i],GREEN,'#ebf5ea'))
+        p.append(wire(f'M574 {y} H616'))
+        p.append(box(620,y-51,120,102,('7','12')[i],('乘 2','乘 3')[i],GOLD,'#fff3dc'))
+        p.append(wire(f'M740 {y} H836 V{(243 if not i else 331)}',INK))
+    p.append(box(787,246,98,82,'19','合并',INK))
+    p.append(text(289,155,'本路',20,INK))
+    p.append(text(289,438,'本路',20,INK))
+    p.append(text(450,529,'关闭交换时，第二轮输出为 4 和 9，合并得到 13。',23,INK))
+    return ''.join(p)+'</svg>'

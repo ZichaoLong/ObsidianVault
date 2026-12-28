@@ -12,11 +12,22 @@
 
 | 图片 | 用途 | 数学定义 |
 |---|---|---|
-| 节点、区域与消息流：[PNG](tide-structure.png)／[SVG](tide-structure.svg) | DAG 的发散、汇合、跨区连接与节点局部流程 | [TimedDAG §2—6](../timed-dag-region-selector-learning-note.md#2-固定结构时间节点图端口与区域划分) |
-| P/S/U/F 简图：[PNG](PSUF-simple.png)／[SVG](PSUF-simple.svg) | 共同选择、候选状态保留与激活后的发送 | [TimedDAG §5](../timed-dag-region-selector-learning-note.md#5-区域候选集合选择函数选择历史与状态采用) |
+| 节点、区域与消息流：[PNG](tide-structure.png)／[SVG](tide-structure.svg) | DAG 的发散、汇合、跨区连接与节点局部流程 | [共同语义 §2—6](../tide-learning-note.md#2-固定结构时间节点图端口与区域划分) |
+| P/S/U/F 简图：[PNG](PSUF-simple.png)／[SVG](PSUF-simple.svg) | 共同选择、候选状态保留与激活后的发送 | [共同语义 §5](../tide-learning-note.md#5-区域候选集合选择函数选择历史与状态采用) |
 | P/S/U/F 详图：[PNG](PSUF-complete.png)／[SVG](PSUF-complete.svg) | 计算快照、下一状态、控制与完整输出 | [共同接口索引](../reference/semantic-interface-index.md#局部函数) |
 
 图中的节点名称只用于对应示例。结构图与 P/S/U/F 图表达正典的一般语义；某个局部架构的附加约束由相应教材定义。
+
+## 固定汇合与局部协作
+
+| 图片 | 计算内容 |
+|---|---|
+| [按地址分发](design-introduction/candidate-address.svg) | 词项 5 选中 01，四个候选的指数份额决定本次系数 |
+| [入口历史](design-introduction/entrance-memory.svg) | 输入 2 与 −1，入口只向支路提供基础值 |
+| [邻路交换](design-introduction/lane-exchange.svg) | 逐步对照交换前后两处输入与输出 |
+| [门值的三种用法](conditional-paths.svg) · [PNG](conditional-paths.png) | 区分乘积、仍带强度的消息和带辅助项的基础通路 |
+
+前三张由展示构建组生成，最后一张由局部图集生成。手算见[六种构造](../instances/conditional-compositions.md)及[条件内容教材](../local-semantics/conditional-residual/conditional-residual-learning-note.md)。
 
 ## 带权消息与两个算例
 

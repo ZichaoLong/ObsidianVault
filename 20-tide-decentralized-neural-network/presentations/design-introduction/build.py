@@ -30,6 +30,9 @@ HISTORY_SECOND=model.run_one(counts=HISTORY_FIRST['new'],start=4)
 FIGURES={f'hb-{name}': fig.graph(name) for name in (
     'regions','neighbors','input0','select0','middle0','exit0','output0',
     'memory0','input1','select1','middle1','output1')}
+FIGURES.update({'candidate-address':fig.candidate_address(),
+                'entrance-memory':fig.entrance_memory(),
+                'lane-exchange':fig.lane_exchange()})
 FIGURES.update({'sequential':fig.chain(), 'bounded-propagation':fig.expansion(),
                 'transformer':fig.transformer()})
 for name in ('roles','mapping','select','contributions','result','history1','history2','phases'):
@@ -44,6 +47,12 @@ def body(s):
         return '<div class="transformer-figure">'+FIGURES['transformer']+'</div><div class="granularities"><div><b>整个 block → 一个节点</b><span>两个 Add 可随计算一起留在内部。</span></div><div><b>Attention → 一个节点</b><span>明确 Norm 与对应 Add 的归属。</span></div><div><b>一个 expert → 一个节点</b><span>下一步展开选择、合并与残差旁路。</span></div></div>'
     if s['view']=='illustration':
         legend = '<span class="blue">蓝线：数值载荷</span><span class="gold">金色虚线：控制</span><span>深色旁路：基线</span>' if s['figure'].startswith('moe-') else '<span>区域与邻接取自 HB 拓扑</span>'
+        if s['figure']=='candidate-address':
+            legend='<span class="blue">蓝线传输入</span><span class="gold">金色行执行内容变换</span>'
+        if s['figure']=='entrance-memory':
+            legend='<span class="green">绿色框保存入口历史</span><span>深色旁路传基础值</span>'
+        if s['figure']=='lane-exchange':
+            legend='<span class="blue">交叉线传邻路值</span><span>每个入口按来源求和</span>'
         if s['figure']=='hb-output0':
             legend='<span>蓝圈：候选</span><span class="gold">金色：Full</span><span class="green">绿块：记忆</span><span class="blue">蓝线：消息</span>'
         return '<div class="graph-layout"><div class="graph-area">'+FIGURES[s['figure']]+'<div class="legend">'+legend+'</div></div><div class="side">'+s['body']+'</div></div>'

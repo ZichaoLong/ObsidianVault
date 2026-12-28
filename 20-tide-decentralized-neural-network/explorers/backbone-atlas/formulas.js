@@ -110,7 +110,7 @@ function pairFormulas(){
   if(k==='DDX')s+=mathBlock(mi('i')+mo('↦')+mo('{')+mi('i')+mo(',')+mi('i')+mo('⊕')+sup(mn(2),mn(l%Math.log2(current.ordinary)))+mo('}'));
   else if(k==='DD1'||k==='DDL')s+=mathBlock(mi('i')+mo('↦')+mo('{')+mi('i')+mo(',')+par(mi('i')+mo('+')+mn(1))+textMath(' mod ')+mi('n')+mo('}'));
   else if(k==='DD2'||k==='DD4')s+=mathBlock(mi('i')+mo('↦')+sub(mi('π'),mi('ℓ')+mo(',')+mi('p')+mo(',')+mi('q'))+par(mi('i')));
-  else if(k==='DH1')s+=mathBlock(mi('i')+mo('↦')+mo('⌊')+`<mfrac><mrow>${sub(mi('ρ'),mi('ℓ')+mo(',')+mi('p')+mo(',')+mi('q'))+par(mi('i'))}</mrow>${mi('b')}</mfrac>`+mo('⌋'));
+  else if(k==='DH1')s+=mathBlock(mi('i')+mo('↦')+mo('⌊')+`<mfrac><mrow>${'<msubsup>'+mi('π')+'<mrow>'+mi('ℓ')+mo(',')+mi('p')+mo(',')+mi('q')+'</mrow>'+textMath('DH')+'</msubsup>'+par(mi('i'))}</mrow>${mi('b')}</mfrac>`+mo('⌋'));
   else if(k.startsWith('HH'))s+=mathBlock(mi('a')+mo('↦')+par(mi('a')+mo('+')+mi('ℓ')+mo('+')+mi('p')+mo('+')+mi('q')+mo('+')+sub(textMath('log'),mn(2))+mi('s'))+textMath(' mod ')+mi('h'));
   else if(k.startsWith('HD')){
    s+=mathBlock(mi('c')+mo('=')+par(mi('a')+mo('+')+mi('ℓ')+mo('+')+mi('p')+mo('+')+mi('s'))+textMath(' mod ')+mi('h'));
@@ -123,7 +123,7 @@ function pairFormulas(){
   const first=Math.min(...pairs.map(x=>x[0]));
   s+=`<p class="formula-example">端点代入：${b[2].toUpperCase()}${first} → ${pairs.filter(x=>x[0]===first).map(x=>b[5].toUpperCase()+x[1]).join('、')}</p>`;
  }
- if(current.hubs||current.family==='multiscale')s+='<details><summary>固定置换怎样确定</summary><p>π、ρ、χ 在建图时确定。对标签与索引拼接固定种子后取 SHA-256，按摘要排序得到置换；不是每次输入重新采样。</p><p>π 使用 detail 标签，额外 DD4 使用 detail4；ρ 使用 collect；χ 使用 hook。精确字节规则见 <a href="../../../reference/backbones/multiscale.py">构图源</a>与 <a href="../../../topologies/hb-multiscale.md">拓扑定义</a>。</p></details>';
+ if(current.hubs||current.family==='multiscale')s+='<details><summary>固定置换怎样确定</summary><p>π、π<sup>DH</sup>、χ 在建图时确定。对标签与索引拼接固定种子后取 SHA-256，按摘要排序得到置换。所有输入沿用同一组置换。</p><p>π 使用 detail 标签，额外 DD4 使用 detail4。π<sup>DH</sup> 使用 collect，χ 使用 hook。精确字节规则见 <a href="../../../reference/backbones/multiscale.py">构图源</a>与 <a href="../../../topologies/hb-multiscale.md">拓扑定义</a>。</p></details>';
  $('#pair-formulas').innerHTML=s;
 }
 function renderTiming(){

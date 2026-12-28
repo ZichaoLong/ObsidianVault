@@ -68,7 +68,7 @@ def weighted_message_flow():
           [ALLOC+'#2-指定总量的一次分配', ARCH+'#45-一组贯穿例子'],
           '使用教材的指定总量算例，区分节点上限、评分、总发送强度和激活数量。',
           ['w=μmax=(1,1,0)，s=(2,1,100)，区域证据=(-1/2,-1/2,0)。',
-           'γmax=2，k=2，区域头给出 ρ=0.4，指定 B=1.4；quad，τ_sel=2。'])
+           'γmax=2，k=2，区域头给出 ξ=0.4，指定 B=1.4；quad，τ_sel=2。'])
 def region_allocation():
     f=Figure('区域分配：发送多少，由谁发送',
              '同一逻辑时间 θ · 指定总量 + 二次分配（quad）· 教材的三个候选算例',
@@ -165,3 +165,35 @@ def remember_before_send():
 # Import scenes after the shared registry has been loaded.
 import memory_figures  # noqa: E402,F401
 import control_time_figures  # noqa: E402,F401
+
+
+@register('conditional-paths', '一次选择之后的三种传播',
+          ['../local-semantics/conditional-residual/conditional-residual-learning-note.md#4-门在什么地方用完',
+           ARCH+'#65-强度约束数值极限与实际参与',
+           '../instances/conditional-compositions.md#5-局部用完一个门跨区再保留一份强度'],
+          '区别增量一次相加、随边发送强度和保留基础值的混合传播。',
+          ['同刻到齐，基础边必发。第二行展示的归一化只取一条正消息。'])
+def conditional_paths():
+    f=Figure('门在什么地方用完？',
+             '固定强度 1/2 与内容 2  ·  观察下一次接收能看到什么',
+             REGISTRY['conditional-paths']['sources'])
+    for x, label in [(296,'发送方式'),(940,'边上实际承载'),(1795,'下一次接收')]:
+        f.text(x,240,label,32,MUTED,True)
+    rows=[
+        ('局部相加','增量与基础值相加','1/2 × 2 = 1','只收到乘积 1','加上基础值 3，得到 4','无法仅从 1 恢复原强度','blue'),
+        ('持续带权','强度与内容一起送出','(1/2, 2)','同时收到强度和内容','单条正消息归一化得到内容 2','接收总量 1/2 可另外用于写入','gold'),
+        ('混合传播','本路必到，另传辅助值','3  和  (1/2, 2)','两条边同刻到达','先合成 3 + 1/2 × 2 = 4','还可把辅助贡献 1 写入本地状态','green')]
+    for i,(label,note,msg,extra,out,why,tone) in enumerate(rows):
+        y=307+303*i
+        f.card(72,y,448,208,label,[note],tone,28)
+        f.card(673,y,534,208,msg,[extra],tone,28)
+        f.card(1360,y,925,208,out,[why],tone,29)
+        f.arrow([(522,y+104),(667,y+104)],BLUE)
+        f.arrow([(1209,y+104),(1354,y+104)],BLUE)
+        for x,t in ((296,('基础值 3','无基础项','基础值 3')[i]),
+                    (940,('一次乘法','保留两个字段','按来源区分')[i]),
+                    (1822,('下游只见合并值','强度仍有独立用途','基础信号和辅助写入可分开')[i])):
+            f.text(x,y+163,t,25,MUTED)
+    f.footer('相同的乘积可以有不同强度。若下游还要用强度，只保存乘积便会丢失信息。',
+             '基础传播与条件内容变换 §4   ·   带权架构 §6.5   ·   六种构造 §5')
+    return f

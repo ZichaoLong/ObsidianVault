@@ -17,6 +17,10 @@ tags:
 
 正典逐式渲染复核修复输入位置域前的 TeX 分词。带权区域教材按[分篇表](migration-map.md)迁移。接收、控制、强度、可删除性与连续性的作用边界分别补入局部架构。旧实例、求解和导数的函数保持。
 
+[条件内容](../../local-semantics/conditional-residual/conditional-residual-learning-note.md)与[多通路](../../topologies/local-lanes.md)从小图给出六种构造。[核对程序](../../examples/conditional_composition_checks.py)复算共同教材的五条在途消息，另比较标量递归、图上求值与逐刻继续。[设计记录](../../memos/design/architecture-design-space.md)和[阶段样本](../reviews/2026-12-28-language-model-signals.md)分别保存取舍与证据。核心接口和下游冻结快照保持。
+
+[展示](../../presentations/design-introduction/README.md)扩为 18 组、24 个停点，新增地址、入口历史与邻路交换图。图集补入门值的三种用法。拓扑面板同步汇入 Hub 的置换记号，统计范围保持。纸面检查在 Chromium 中用 MathJax 排成 A4，覆盖五篇正典、十篇局部教材与九份相关实例、拓扑及说明。检查公式、页面边界与空页，并抽看画面。未在 Obsidian 客户端逐页验收。
+
 ## 2026-11-17：区域关系评分与主实例统一
 
 按已对齐的“保障传播，让内容决定放大与筛选”更新区域教材，保留先完成一次计算再展开候选的顺序。新增共同编码、候选 self_attention 和角色 Shannon；原角色 quad 的 received 下界显式进入主实例，旧函数默认及教学例子保持。定义、求解、连续性和算例在教材，理由与替代方案分别进入研究意图、局部设计和主干记录；完整迁移见[版本与采用](../semantic-versions-and-adoption.md#2026-11-17共同编码区域关系与主分配迁移)。
