@@ -1,3 +1,9 @@
+---
+type: repository-guide
+status: active
+tags: [tide, presentation]
+---
+
 # Tide 展示材料
 
 从 Transformer 的 residual add 出发，展开一个显式 MoE，走完数值计算，再讨论局部网络、历史、接口与成本。共 **18 组画面、24 个停点**；最后两组是 residual 与 HB 附页。主讲到第 16 组结束。
@@ -44,7 +50,7 @@ python3 tools/build.py --group presentation-export
 
 前者生成 HTML、备注和[分步 SVG](../../figures/design-introduction/)，构建时运行数值检查；后者先重建依赖，再导出 PDF、预览和[渲染报告](render-checks.json)。两者记录统一构建指纹。只改文字并预览 HTML 时先运行前者；交付静态版前运行后者。
 
-HTML 构建只需 Python 标准库。导出需要 `playwright-cli`、Chrome、Pillow 与 Noto CJK 字体，临时使用回环地址服务器及独立浏览器配置。画面为 1600 × 900；所有停点分别导出，检查翻页、备注、目录、重看、小屏适配、页面和 SVG 文字边界。版式检查之外还要目视核对箭头、公式与图形层次。
+HTML 构建只需 Python 标准库。导出需要 Chrome、Pillow 与 Noto CJK 字体。浏览器可以由 `playwright-cli` 启动，或按[构建说明](../../../ARTIFACTS.md)设置 `VAULT_CHROMIUM` 并使用 Node.js 与 `playwright-core`。导出时临时使用回环地址服务器及独立浏览器配置。画面为 1600 × 900；所有停点分别导出，检查翻页、备注、目录、重看、小屏适配、页面和 SVG 文字边界。版式检查之外还要目视核对箭头、公式与图形层次。
 
 ```bash
 python3 20-tide-decentralized-neural-network/examples/explicit_residual_moe_checks.py

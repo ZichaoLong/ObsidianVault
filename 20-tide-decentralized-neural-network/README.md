@@ -33,7 +33,7 @@ $$
 | [SettleGraph：单次结算图](settlegraph-learning-note.md) | 严格分层与到达对齐下的单次结算、有状态序列 | 集合、函数与归纳法 |
 | [带区域选择的 TimedDAG](timed-dag-region-selector-learning-note.md) | 有限终止、合法暴露与关闭、空间图与事件图 | 共同语义 |
 | [正时延图的有限切面语义](positive-delay-graph-finite-cut-learning-note.md) | 空间反馈、在线进展、强连通分量与批次 | 共同语义 |
-| [TimedDAG 的分块预填充](timed-dag-chunk-prefill-learning-note.md) | 因果状态块、完整输出时间批与求值阶段 | TimedDAG |
+| [TimedDAG 的分块预填充](timed-dag-chunk-prefill-learning-note.md) | 因果状态块、完整输出时间批与求值阶段 | 共同语义、TimedDAG |
 
 建议从共同语义的四节点计算开始，沿 TimedDAG 阅读分块结论。要先看逐位置手算可从 SettleGraph 入手。需要反馈时再读正时延图。[符号与函数索引](reference/semantic-interface-index.md)用于查阅共同名称、类型与定义位置。
 

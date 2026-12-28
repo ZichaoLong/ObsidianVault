@@ -322,6 +322,57 @@ def structural_checks():
             assert len(used) == q*k*7
 
 
+def schedule_and_state_checks():
+    """Common §6.7 and the three-step opening of the chunking text."""
+    spec = Spec(("s",), (), {"in": "s"}, {"out": "s"}, {"j": ("s",)},
+                {"j": 1}, {"j": True}, {"s": 0}, {"j": ()}, sum_payloads,
+                lambda v, q, t, x: q + x, lambda *args: 0,
+                lambda j, h, t, scores: (("s",), {"s": 0}, h),
+                lambda v, q, t, x, c: ({}, {"out": q*q}))
+    # The evaluator stores the time derived from the schedule alongside
+    # the common text's (external, port, position, value) record.
+    times = [External("in", 0, t, 3) for t in (0, 1)]
+    assert len({(e.port, e.position, e.value) for e in times}) == 1
+    traces = [run_partitioned(spec, [e], [0, 2])[0] for e in times]
+    assert [len(t.buckets["s", 0]) for t in traces] == [1, 0]
+    ext = [External("in", t, t, x) for t, x in enumerate((2, -1, 3))]
+    trace, right = run_partitioned(spec, ext, [0, 3])
+    assert (trace, right) == run_partitioned(spec, ext, [0, 1, 2, 3])
+    assert [trace.states["s", t] for t in range(4)] == [0, 2, 1, 4]
+    assert [o.value for o in trace.outputs] == [4, 1, 16]
+
+
+def branch_checks():
+    """The two independent branch histories in conditional content §3.2."""
+    nodes = ("s", "u", "v", "m")
+    edges = tuple(Edge(a+b, a, b, 2 if a+b == "sm" else 1)
+                  for a, b in ("sm", "su", "sv", "um", "vm"))
+    groups = {"entry": ("s",), "pair": ("u", "v"), "exit": ("m",)}
+
+    def select(group, history, theta, scores):
+        winner = max(scores, key=scores.get)
+        return (winner,), {v: int(v == winner) for v in scores}, history
+
+    def send(v, q, t, x, c):
+        if v == "s":
+            return {"sm": x, "su": x, "sv": x}, {}
+        if v == "m":
+            return {}, {"out": x}
+        return {v+"m": c*q}, {}
+
+    ext = [External("in", i, 4*i+1, x) for i, x in enumerate((2, 1))]
+    for keep, second in [(False, 2), (True, 4)]:
+        spec = Spec(nodes, edges, {"in": "s"}, {"out": "m"}, groups,
+                    dict.fromkeys(groups, 1), dict.fromkeys(groups, True) | {"pair": keep},
+                    dict.fromkeys(nodes, 0), dict.fromkeys(groups, ()), sum_payloads,
+                    lambda v, q, t, x: q+x if v in ("u", "v") else q,
+                    lambda v, q, p, t, x: Q(3, 2) if v == "v" else x, select, send)
+        trace, _ = run_partitioned(spec, ext, [0, 3, 4, 6, 8])
+        assert trace.active["pair", 2] == ("u",) and trace.active["pair", 6] == ("v",)
+        assert trace.states["v", 4] == (2 if keep else 0)
+        assert trace.outputs == (Output(3, "out", 4), Output(7, "out", second))
+
+
 def control_checks():
     # The first worked example of the local textbook, with both denominators.
     def route(xs, selected):
@@ -348,6 +399,8 @@ def control_checks():
 
 def main():
     common_example_checks()
+    schedule_and_state_checks()
+    branch_checks()
     control_checks()
     structural_checks()
     evaluate(Case("address"), [(5, 1), (5, -1), (5, 0)], [Q(29,9), Q(-11,3), 0])

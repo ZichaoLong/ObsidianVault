@@ -22,7 +22,7 @@ tags: [tide, hb, weighted-message]
 | $S_v,q_v^{\mathrm{init}}$, Upd, Mem, $p_v,G_v$ | D 取 KV 的相应函数，H 取 SSD；参数见 §2 |
 | Describe, Read | Read$^+$，local_score=encoded、region_score=self_attention，使用 §1.2 的共同编码与区域块；角色分配向描述增加上下界 |
 | SelStep | 默认 role_bounded_quad、区间模式、lower_base=received、固定增益 $\gamma=\gamma_{\max}=2$、固定阈值 $\eta=0$、$\tau_{\mathrm{sel}}=1$；三种分配对照和预算见 §3 |
-| Next | 全部候选保留 Upd；$Y_j=\{*\}$，正典容量 $K_j=|\mathcal R_j|$ |
+| Next | 全部候选保留 Upd；$Y_j=\{*\}$，正典容量 $K_j=\lvert\mathcal R_j\rvert$ |
 | Full | 在本次新状态上求 $G_v$，向所有出边／输出端口广播 $(c_v,G_v)$；$c_v=0$ 不执行 Full |
 | 输入 | 每个首层现存节点的入口注入 $(1,E_{\mathrm{role}(v)}x_t)$，两个 $E\in\mathbb R^{d\times d_{\mathrm{in}}}$ 为共享有限矩阵 |
 | 输出 | 末层所有 D 端口的原始记录 $Z$；需要单个槽时可用共同 ReadOut，对全部缺席返回零 |

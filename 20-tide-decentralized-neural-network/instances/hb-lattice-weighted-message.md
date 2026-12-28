@@ -147,8 +147,12 @@ $$
 其中未接收节点按 $r_v^{\mathrm{in}}=0$ 计。总和下限于是为 $1$，逐层归纳成立。
 
 两个区域控制候选使用接收下界。在同一归纳中，
-$W_j^{\mathrm{recv}}=\sum_v\min(1,r_v^{\mathrm{in}})
-\ge\min(1,\sum_vr_v^{\mathrm{in}})=1$，
+
+$$
+W_j^{\mathrm{recv}}=\sum_v\min(1,r_v^{\mathrm{in}})
+\ge\min(1,\sum_v r_v^{\mathrm{in}})=1.
+$$
+
 所以 $b_j^{\mathrm{recv}}=1$，区域阈值与指定总量同样至少发送总强度 $1$。这三个约束候选可以在各区域混用并保持该结论；单节点仍可能弱接收。其他发送绑定的结论分别为：
 
 | 发送绑定 | 发送强度结论 |

@@ -1,3 +1,9 @@
+---
+type: repository-guide
+status: active
+tags: [documentation, artifacts]
+---
+
 # 维护源、生成物与同步
 
 Git 保存正文、维护源、原始素材和明确留存的证据。能由源文件重建的图片、HTML、PDF、备注与日常报告默认在本地生成。AI 先读 [AGENTS.md](AGENTS.md)，再按本页定位工作线；准确路径、直接输入、人工核对来源和构建命令集中登记在 [generated-artifacts.json](generated-artifacts.json)。
@@ -60,8 +66,8 @@ Git `pull`、切换分支、合并以及新建 worktree 后，先读目标版本
 Python 3.10+，从仓库根目录运行：
 
 ```bash
-python3 tools/build.py                       # 全部普通组：82 个输出
-python3 tools/build.py --full                # 含静态展示：共 85 个输出
+python3 tools/build.py                       # 构建全部普通组
+python3 tools/build.py --full                # 同时构建静态展示
 python3 tools/build.py --group editable-assets
 python3 tools/build.py --group legacy-figures
 python3 tools/build.py --group local-figures
@@ -120,7 +126,7 @@ python3 tools/check_artifacts.py --require-built --group editable-assets
 python3 tools/check_links.py --require-built
 ```
 
-全仓链接检查支持 Markdown 内联／引用式链接、Obsidian 双链与转义别名、标题／块锚点，以及 HTML 链接和图片；跳过代码示例及外部 URL，不访问网络。仅允许清单中的准确产物路径和输出目录尚未生成；未登记的失效链接报错。未暂存的私人草稿不进入全仓检查；新正文暂存后纳入检查。Tide 检查继续负责正典版本、局部公式、旧配置名等专项规则。
+全仓链接检查支持 Markdown 内联／引用式链接、Obsidian 双链与转义别名、标题／块锚点，以及 HTML 链接和图片；跳过代码示例及外部 URL，不访问网络。仅允许清单中的准确产物路径和输出目录尚未生成；未登记的失效链接报错。未暂存的私人草稿不进入全仓检查；新正文暂存后纳入检查。Tide 检查负责正典版本和引用范围、教材公式、旧配置名等专项规则，并核对教材及相关说明的文档属性、标题层级、表格分列和数学定界符。公式含义与实际纸面排版仍需按[排版规范](FORMATTING.md)审阅。
 
 检查器扫描全部已跟踪媒体，以及已登记素材目录内的媒体／JSON 残留；它无法仅从任意文件内容自动判断所有生成物。新增其他格式仍须主动登记。
 

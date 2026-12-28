@@ -1,3 +1,9 @@
+---
+type: repository-guide
+status: active
+tags: [tide, figures]
+---
+
 # Tide 教学图集
 
 本页 PNG、SVG 按下方“生成与修改”命令在本地重建，默认不随 Git 保存；首次克隆需先生成，再打开图片链接。维护源与历史来源快照继续跟踪，规则见[仓库生成物约定](../../ARTIFACTS.md)。

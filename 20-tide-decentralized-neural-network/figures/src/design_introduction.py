@@ -184,7 +184,7 @@ def moe(stage='roles', trace=None):
         color = GOLD if numeric and active else INK if not numeric else MUTED
         detail = f'E{str(i).translate(str.maketrans("123","₁₂₃"))}(x) · 返回贡献'
         if numeric:
-            detail = ('贡献 '+number(trace['values'][node])) if computed and active else ('已选 · a = '+number(trace['weights'][node])) if active else '未选 · 不计算'
+            detail = ('变换值 '+number(trace['values'][node])) if computed and active else ('已选 · a = '+number(trace['weights'][node])) if active else '未选 · 跳过 Full'
         p.append(box(326,y,214,68,f'专家 E{str(i).translate(str.maketrans("123","₁₂₃"))}',detail,color,'#f4ead8' if numeric and active else '#fafbf8'))
         p.append(wire(f'M194 286C250 286 255 {y+50} 324 {y+50}'))
         shade = BLUE if active and (computed or not numeric) else '#bcc9c6'

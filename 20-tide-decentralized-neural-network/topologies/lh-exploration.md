@@ -16,7 +16,9 @@ tags: [tide, lh, timed-dag, positive-delay-graph]
 
 输入只接根 $H^I_{0,0}$，$\iota(t)=4t+1$；输出端口设在 $H^O_{0,0}$。两侧共有
 
-$$N=2\left((2^{d_{\mathrm{tree}}+1}-1)+2^{d_{\mathrm{tree}}}n\right)$$
+$$
+N=2\left((2^{d_{\mathrm{tree}}+1}-1)+2^{d_{\mathrm{tree}}}n\right)
+$$
 
 个节点。$d_{\mathrm{tree}}=3$ 时，$n=16,32,64$ 分别有 $286,542,1054$ 个节点，可取网格 $4\times4,4\times8,8\times8$。增加 $d_{\mathrm{tree}}$ 扩大 hub 层次，增加 $n$ 扩大局部卫星。固定 $n$ 时增加深度不增加底层 hub 的局部扇出；增加 $n$ 则显式增加 hub 收集／投递负担。普通节点每侧几何邻居至多 4，加 hub 和桥；本构造的普通节点最大入／出度均为 3，hub 最大入／出度均为 n+1；反馈版本增加的是 hub 的反向侧小度数，不改变这组最大值。参考构图程序逐项核对。
 

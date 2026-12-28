@@ -25,15 +25,15 @@ from document_links import anchors, prose_lines, references, resolve
 
 CANONICAL_HASHES = {
     "positive-delay-graph-finite-cut-learning-note.md":
-        "ebdedca4f785fb654c9ad8c8a50150f111979c4b898066b1163871a21b4662a6",
+        "3861de699b79c00619c054bda61db6c151214bcd5a6846682ee5fffd2411e430",
     "settlegraph-learning-note.md":
-        "1703e8312169a3a268d0f5f5534a8df14cf67e7c87423952cd820c4db72361b8",
+        "0be57ffe70bd4ec43bae91eab7ef3145c17d3fd66530cfabccd19b01021c4a13",
     "tide-learning-note.md":
-        "ee6f1f933ca35a4eb156321b61c4cad2a9f9f03aad00f07db79aa36a977b581a",
+        "fa913e21876d3ee85bd5f3307f7a162a29368447be7c2793ac63a91f6da51181",
     "timed-dag-chunk-prefill-learning-note.md":
-        "81be9e3fa2e7f9676a898cf400f6a26f0a26d8066aa641a54a438c77c913acbe",
+        "c29eb15266b0a3c1004bbb8d9ac24ac957310fadddedcadbebc9b6b12c40a0a6",
     "timed-dag-region-selector-learning-note.md":
-        "6c783e2f582e3ca458e5a03f9efe281d93bb15f3a0ff7d63b3284aa5c99eab4e",
+        "85918dac2b3c8b762d3b9c60ef4742ea5ccf0f69e915a0d59370595c42aa95d2",
 }
 REMOVED_ENTRIES = {
     "semantics-anchor",
@@ -45,6 +45,59 @@ RETIRED_CONFIG_NAMES = re.compile(
     r"\b(?:budget_family|tau_soft)\b"
     r"|\bselection_mode\s*=\s*(?:soft|direct|attention|pooled|dense|hard)\b"
 )
+
+
+def check_layout(name, text, errors, *, textbook=False):
+    """Check the vault's Markdown subset, leaving visual checks to the reader."""
+    front = re.match(r"\A---\n(.*?)\n---(?:\n|$)", text, re.S)
+    meta = front[1] if front else ""
+    for key in ("type", "status", "tags"):
+        if not re.search(rf"^{key}:[ \t]*(?:\S|\n[ \t]+-[ \t]+\S)", meta, re.M):
+            errors.append(f"{name}: missing frontmatter {key}")
+    if textbook:
+        classes = re.search(r"^cssclasses:([^\n]*(?:\n[ \t]+-[^\n]*)*)", meta, re.M)
+        if not classes or not re.search(r"(?<![\w-])textbook-math(?![\w-])", classes[1]):
+            errors.append(f"{name}: missing textbook-math class")
+
+    display = None
+    h1 = depth = columns = 0
+    lines = dict(prose_lines(text))
+    for line_no, line in lines.items():
+        location = f"{name}:{line_no}"
+        body = re.sub(r"^\s*(?:>\s*)?", "", line)
+        if body == "$$":
+            display = line_no if display is None else None
+            continue
+        if display is not None:
+            continue
+        heading = re.match(r"^(#{1,6})\s+", line)
+        if heading:
+            level = len(heading[1])
+            if level > depth + 1:
+                errors.append(f"{location}: heading jumps from {depth} to {level}")
+            depth = level
+            h1 += level == 1
+        if line.startswith("|"):
+            if not columns and not re.fullmatch(r"\|(?:\s*:?-+:?\s*\|)*\s*:?-+:?\s*\|?\s*",
+                                                lines.get(line_no + 1, "")):
+                errors.append(f"{location}: missing table header separator")
+            cells = len(re.findall(r"(?<!\\)\|", line)) - int(line.rstrip().endswith("|"))
+            if columns and cells != columns:
+                errors.append(f"{location}: table has {cells} columns, expected {columns}")
+            columns = cells
+        else:
+            columns = 0
+        # Ignore literal delimiters in inline code. A display inside a
+        # callout or a list uses the same delimiter on its own line.
+        prose = re.sub(r"`[^`]*`", "", line)
+        if "$$" in prose:
+            errors.append(f"{location}: display delimiters must be on separate lines")
+        elif len(re.findall(r"(?<!\\)\$", prose)) % 2:
+            errors.append(f"{location}: unpaired inline math delimiter")
+    if display is not None:
+        errors.append(f"{name}:{display}: unterminated math block")
+    if h1 != 1:
+        errors.append(f"{name}: expected one top-level heading, found {h1}")
 
 
 def check_formulas(path, errors, *, canonical=False):
@@ -111,11 +164,18 @@ def main():
         if (BASE / f"{name}.md").exists():
             errors.append(f"{name}.md: obsolete redirect entry has returned")
 
+    local_notes = sorted((BASE / "local-semantics").rglob("*learning-note.md"))
+    textbooks = canonical.union(local_notes)
+    layout_count = 0
     links = 0
     inbound = 0
     for source in paths:
         text = source.read_text()
         inside = source.is_relative_to(BASE)
+        if inside and (source in textbooks or source.name == 'README.md'
+                       or source.parent.name in {'instances', 'topologies', 'mathematics', 'reference'}):
+            check_layout(source.relative_to(ROOT), text, errors, textbook=source in textbooks)
+            layout_count += 1
         if inside and any(ord(char) < 32 and char not in "\n\t\r" for char in text):
             errors.append(f"{source.relative_to(ROOT)}: unexpected control character")
         if inside and source not in canonical and not source.is_relative_to(BASE / "records"):
@@ -145,7 +205,6 @@ def main():
             if source in canonical and destination not in canonical:
                 errors.append(f"{location}: canonical textbook refers to downstream material: {raw}")
 
-    local_notes = sorted((BASE / "local-semantics").rglob("*learning-note.md"))
     for path in sorted(canonical):
         check_formulas(path, errors, canonical=True)
     for path in local_notes:
@@ -159,6 +218,7 @@ def main():
     documents = sum(path.is_relative_to(BASE) for path in paths)
     print(f"PASS: {len(canonical)} canonical editions match and refer only to canonical textbooks")
     print(f"PASS: {links} local Markdown/wiki links ({inbound} incoming) across {documents} Tide documents")
+    print(f"PASS: frontmatter, headings, table columns and math delimiters in {layout_count} sources")
     print(f"PASS: numbered equations and TeX grouping in {len(local_notes)} local textbooks; no empty directories")
     print("PASS: no retired sending configuration names in current noncanonical documents")
     print(f'{"PENDING" if pending else "PASS"}: {len(pending)} registered outputs await local build')

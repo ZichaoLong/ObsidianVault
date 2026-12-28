@@ -1,3 +1,9 @@
+---
+type: repository-guide
+status: active
+tags: [tide, topology]
+---
+
 # Tide 主干拓扑与规模面板
 
 打开[离线面板](generated/index.html)。页面内嵌图数据、交互代码、MathML 与阶梯图；无需网络。源码和定义入库，HTML、SVG、PNG 及数据报告由统一构建生成。

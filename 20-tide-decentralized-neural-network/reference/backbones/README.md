@@ -1,3 +1,9 @@
+---
+type: repository-guide
+status: active
+tags: [tide, reference]
+---
+
 # 主干构造与参数计数参考
 
 本目录提供面板和数学核对共用的 Python 标准库代码。正式定义分别由 [topologies/](../../topologies/) 与[主干比较绑定](../../instances/backbone-comparison.md)承担；这里构造端点、计算潜在传播和参数形状，不执行整网神经计算或训练。

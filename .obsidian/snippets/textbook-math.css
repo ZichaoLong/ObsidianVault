@@ -106,6 +106,10 @@
   }
 
   .markdown-preview-view.textbook-math mjx-container[display="true"] {
+    /* Keep superscripts and tall delimiters inside the unbroken print box.
+       Chromium discards the outer margin at a page boundary. */
+    margin-block: 0.85em;
+    padding-block: 0.3em;
     overflow-x: visible;
     overflow-y: visible;
   }
