@@ -17,6 +17,8 @@ design/ 讨论意图、机制与启发，training/ 讨论学习与观测，mathe
 | 文档 | 职责 |
 |---|---|
 | [研究意图与探索路径](design/design-requirements-and-architecture.md) | 保存想获得的能力、意图与机制的多对多关系，以及上层语义、局部语义和应用之间的支撑 |
+| [架构选择与研究判断](design/architecture-design-space.md) | 传播、记忆、内容与控制的分工和五类瓶颈 |
+| [语言模型观察](../records/reviews/2026-12-28-language-model-signals.md) | 阶段样本、混杂因素和可支持的判断 |
 | [主干候选的形成与取舍](../instances/backbone-design.md) | 应用层记录：意图如何推动 HB／LH、交换、Hub、时间与规模选择；保留替代方案及接续问题 |
 | [局部架构设计总览](design/weighted-message-design.md) | 设计能力、依赖路径、候选取舍、外部证据与可修正的判断 |
 | [脑科学启发的模型问题](design/neuroscience-inspired-model-questions.md) | 从生物观察保留能力设想、机制想像与可逐步推进的研究问题 |
@@ -30,6 +32,7 @@ design/ 讨论意图、机制与启发，training/ 讨论学习与观测，mathe
 
 | 文档 | 对象与结论 |
 |---|---|
+| [容量与有限通信](mathematics/capacity-and-locality.md) | 准备、共享、实际参数并集与有限端口的计数 |
 | [函数保持生长](mathematics/function-preserving-growth.md) | 状态投影与输出保持、中性残差、有限 DAG 细化及固定汇合的分段等价 |
 | [来源、聚合与读出](mathematics/provenance-and-readout.md) | 保持指定观察的聚合与状态压缩、保守来源集合及读出时间 |
 | [自适应路由下界](mathematics/adaptive-routing-prefill-lower-bound.md) | 确定性精确黑盒查询模型的轮数下界、完整证明及向具体模型转用的条件 |
@@ -38,6 +41,7 @@ design/ 讨论意图、机制与启发，training/ 讨论学习与观测，mathe
 
 ## 外部背景
 
+- [条件计算与访问范围](background/conditional-computation.md)比较固定地址、学习路由、细粒度专家与通信约束。
 - [人脑信号传播调查](background/neuroscience-survey.md)：解剖、生理与文献事实。
 - [编译器与 dataflow](background/compiler-and-dataflow.md)：程序表示、验证、通信模型与逻辑进展。
 - [学习资源](../resources/learning-resources.md)：按问题选读的书目与练习。
