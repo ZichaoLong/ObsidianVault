@@ -32,7 +32,7 @@ $$
 | [Tide 的共同数学语义](tide-learning-note.md) | 图、节点函数、区域、实际作用、有限切面与区间复合 | 集合、函数与归纳法 |
 | [SettleGraph：单次结算图](settlegraph-learning-note.md) | 严格分层与到达对齐下的单次结算、有状态序列 | 集合、函数与归纳法 |
 | [带区域选择的 TimedDAG](timed-dag-region-selector-learning-note.md) | 有限终止、合法暴露与关闭、空间图与事件图 | 共同语义 |
-| [正时延图的有限切面语义](positive-delay-graph-finite-cut-learning-note.md) | 空间反馈、在线进展、强连通分量与批次 | 共同语义 |
+| [正时延图的反馈、有限切面与联合求值](positive-delay-graph-finite-cut-learning-note.md) | 空间反馈、在线进展、强连通分量与批次 | 共同语义。第 7 节还用到分块教材 |
 | [TimedDAG 的分块预填充](timed-dag-chunk-prefill-learning-note.md) | 因果状态块、完整输出时间批与求值阶段 | 共同语义、TimedDAG |
 
 建议从共同语义的四节点计算开始，沿 TimedDAG 阅读分块结论。要先看逐位置手算可从 SettleGraph 入手。需要反馈时再读正时延图。[符号与函数索引](reference/semantic-interface-index.md)用于查阅共同名称、类型与定义位置。
@@ -109,6 +109,7 @@ topologies/ 定义节点、区域、边、端口和时间。instances/ 引用拓
 | [带权消息实现核对](reference/weighted-message-implementation-checks.md) | 核对函数值、反向规则、数值边界、组合与切面继续 |
 | [研究备忘](memos/README.md) | 设计分析、学习问题、数学补充与外部背景 |
 | [学习资源](resources/learning-resources.md) | 按问题选读的书目和练习 |
+| [数学结论对照与复核边界](records/mathematical-results.md) | 按篇查定理、引理、命题和推论的前提、证明依据及版本差异 |
 | [语义版本与下游采用](records/semantic-versions-and-adoption.md) | 现有接口、绑定变化、选择和状态的兼容范围 |
 | [旧内容迁移索引](records/history/migration-map.md) | 从原章节定位共同定义、各图专篇和区域分篇 |
 
