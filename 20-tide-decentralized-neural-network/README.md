@@ -108,6 +108,7 @@ topologies/ 定义节点、区域、边、端口和时间。instances/ 引用拓
 | [学习资源](resources/learning-resources.md) | 按问题选读的书目和练习 |
 | [教学参考程序](examples/positive_delay_graph_reference.py) | 正时延图有限切面、分段继续与规范记录的可执行例子 |
 | [显式残差 MoE 核对](examples/explicit_residual_moe_checks.py) | 专家、旁路和合并的时间求值；两轮状态、直接公式与工作量核对 |
+| [条件内容与多通路核对](examples/conditional_composition_checks.py) | 有限地址、公共与私有历史、有限交换、跨区强度及逐切面完整记录。实现边界见[对接范围](reference/conditional-interface.md) |
 | [区域分配公式核对](examples/region_allocation_checks.py) | 二次分配的独立求解比较、正文算例、光滑分支导数与零温反例 |
 | [角色分配核对](examples/role_bounded_allocation_checks.py) | 独立活动集、全输入可行性、零／缺席与光滑分支导数 |
 | [紧凑图的相位与合作](examples/hb_compact_checks.py) | 窄图、首层节点覆盖、独立交换轮数和更深平台 |

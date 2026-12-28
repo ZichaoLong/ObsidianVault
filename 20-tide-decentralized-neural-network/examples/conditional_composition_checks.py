@@ -1,0 +1,340 @@
+"""Finite exact checks for local content, addressed lanes and mixed messages.
+
+Use the existing positive-delay evaluator for the graph. The alternative
+formulas below do not call its kernels, enumerate edges, or inspect a trace.
+No tensor library, device, model weights, training or external input required.
+"""
+
+from collections import Counter, defaultdict
+from dataclasses import dataclass, replace
+from fractions import Fraction as Q
+from itertools import product
+from random import Random
+
+from positive_delay_graph_reference import (
+    Edge, External, Output, Spec, run_partitioned, message_time,
+)
+
+
+@dataclass(frozen=True)
+class Case:
+    kind: str
+    private: str = "none"
+    exchange: bool = True
+    zero_packet: bool = False
+    neutral: bool = False
+
+    @property
+    def shape(self):
+        # Tree height, number of rounds and content nodes per bank.
+        return {"address": (2, 1, 4), "memory": (0, 1, 2),
+                "lanes": (1, 2, 2), "mixed": (1, 2, 2)}[self.kind]
+
+
+def lane_graph(h, rounds, n, exchange=True):
+    """Build nodes and their ranks independently of inputs and scoring."""
+    labels, ranks, regions, edges = {}, {}, defaultdict(list), []
+
+    def node(name, rank, kind, *args, region=None):
+        assert name not in labels
+        labels[name] = (kind, *args)
+        ranks[name] = rank
+        regions[region or name].append(name)
+        return name
+
+    def link(a, b):
+        edges.append(Edge(f"{a}>{b}", a, b, ranks[b] - ranks[a]))
+
+    starts, ends = {}, {}
+    for step in range(rounds):
+        for p in range(2 ** h):
+            key = f"{step}.{p}"
+            rank = 1 + h + 3 * step
+            start = node("s"+key, rank, "start", step, p)
+            end = node("m"+key, rank+2, "end", step, p)
+            starts[step, p], ends[step, p] = start, end
+            link(start, end)
+            for i in range(1, n+1):
+                e = node(f"e{key}.{i}", rank+1, "content", step, p, i,
+                         region="bank"+key)
+                link(start, e)
+                link(e, end)
+            if step:
+                link(ends[step-1, p], start)
+                if h and exchange:
+                    neighbor = p ^ (1 << ((step-1) % h))
+                    link(ends[step-1, neighbor], start)
+
+    def tree(prefix, depth):
+        if depth == h:
+            return starts[0, prefix], ends[rounds-1, prefix]
+        root = node(f"a{depth}.{prefix}", 1+depth, "split", depth, prefix)
+        merge = node(f"z{depth}.{prefix}", 2*h+3*rounds-depth, "sum")
+        for bit in (0, 1):
+            a, z = tree(2*prefix+bit, depth+1)
+            link(root, a)
+            link(z, merge)
+        return root, merge
+
+    source, sink = tree(0, 0)
+    return labels, ranks, regions, edges, source, sink
+
+
+def specification(case):
+    h, rounds, n = case.shape
+    labels, ranks, regions, edges, source, sink = lane_graph(
+        h, rounds, n, case.exchange)
+    outgoing = defaultdict(list)
+    by_name = {}
+    for e in edges:
+        outgoing[e.source].append(e)
+        by_name[e.name] = e
+
+    def agg(v, theta, atoms):
+        kind, *coords = labels[v]
+        values = [a.value for a in atoms]
+        if kind == "split":
+            return values[0]
+        if kind != "start":
+            return sum(values, Q(0))
+        step, p = coords
+        if not step:
+            return values[0][1]
+        base = extra = Q(0)
+        for atom in atoms:
+            if labels[by_name[atom.edge].source][2] == p:
+                base += atom.value
+            elif case.kind == "mixed":
+                weight, z = atom.value
+                extra += weight * z
+            else:
+                extra += atom.value / 2
+        return (base, extra) if case.kind == "mixed" else base + extra
+
+    def update(v, q, theta, x):
+        kind, *coords = labels[v]
+        if kind == "content" and case.private in ("all", "chosen"):
+            return q + x
+        if kind == "start":
+            if case.kind == "memory" or case.private == "entrances":
+                return q / 2 + x
+            if case.kind == "mixed" and coords[0]:
+                return q / 2 + x[1]
+        return q
+
+    def read(v, old, proposal, theta, x):
+        if labels[v][0] != "content":
+            return 0
+        return {1: x, 2: -x}.get(labels[v][-1], 0)
+
+    def select(region, history, theta, scores):
+        winner = min(scores, key=lambda v: (-scores[v], v))
+        # Integer scores in the addressed example make base-two gates exact.
+        gate = Q(1)
+        if region.startswith("bank") and case.kind == "address":
+            powers = {v: Q(2)**int(a) for v, a in scores.items()}
+            gate = powers[winner] / sum(powers.values())
+        return (winner,), {v: gate if v == winner else Q(0)
+                           for v in scores}, history
+
+    def full(v, state, theta, x, gate):
+        kind, *coords = labels[v]
+        outputs = {}
+        if kind == "start":
+            if case.kind == "memory" or case.private == "entrances":
+                x = x + state
+            elif case.kind == "mixed" and coords[0]:
+                x = x[0] + state
+        if kind == "content":
+            step, p, i = coords
+            if case.kind == "address":
+                y = (4*p+i) * x
+            elif case.kind == "memory":
+                y = 2*x if i == 1 else -x/2
+            else:
+                y = (p+1)*x if i == 1 else -x/2
+            x = Q(0) if case.neutral else gate * (y+state)
+        for edge in outgoing[v]:
+            target = labels[edge.target]
+            if kind == "split" and case.kind == "address":
+                depth, prefix = coords
+                address = x[0] % (1 << h)
+                if target[2] != address >> (h-depth-1):
+                    continue
+            if (case.kind == "mixed" and kind == "end" and
+                    target[0] == "start" and coords[1] != target[2]):
+                w = min(Q(1), abs(x)/4)
+                if w or case.zero_packet:
+                    outputs[edge.name] = (w, x)
+            else:
+                outputs[edge.name] = x
+        return outputs, {"output": x} if v == sink else {}
+
+    return Spec(tuple(labels), tuple(edges), {"input": source}, {"output": sink},
+                {r: tuple(ns) for r, ns in regions.items()},
+                {r: 1 for r in regions},
+                {r: not (case.private == "chosen" and r.startswith("bank"))
+                 for r in regions},
+                {v: Q(0) for v in labels}, {r: () for r in regions},
+                agg, update, read, select, full), max(ranks.values()) + 1
+
+
+def direct(case, inputs):
+    """Separate scalar recurrence. No graph calls or message machinery."""
+    left = right = memory = Q(0)
+    history = [Q(0)]*2
+    for u, x in inputs:
+        if case.kind == "address":
+            factor = 4*(u % 4) + (1 if x >= 0 else 2)
+            gate = Q(2)**abs(x) / (Q(2)**x + Q(2)**(-x) + 2)
+            yield x * (1 + factor*gate)
+        elif case.kind == "memory":
+            memory = memory/2 + x
+            b = x + memory
+            winner = 0 if b >= 0 else 1
+            if case.private == "all":
+                history = [z+b for z in history]
+            elif case.private == "chosen":
+                history[winner] += b
+            yield b if case.neutral else (3*b if b >= 0 else b/2) + history[winner]
+        else:
+            a, b = (2*x, 3*x) if x >= 0 else (x/2, x/2)
+            if case.kind == "mixed":
+                left = left/2 + b * min(Q(1), abs(b)/4)
+                right = right/2 + a * min(Q(1), abs(a)/4)
+                a, b = a+left, b+right
+            elif case.exchange:
+                a, b = a+b/2, b+a/2
+            yield (2*a if a >= 0 else a/2) + (3*b if b >= 0 else b/2)
+
+
+def evaluate(case, inputs, expected=None):
+    spec, period = specification(case)
+    ext = [External("input", i, period*i+1, (u, Q(x)))
+           for i, (u, x) in enumerate(inputs)]
+    stop = len(inputs)*period
+    trace, state = run_partitioned(spec, ext, (0, stop))
+    # Cut immediately before and after each arrival, including empty intervals.
+    cuts = [0, *range(stop+1), stop]
+    assert (trace, state) == run_partitioned(spec, ext, cuts)
+    assert not state.pending
+    values = tuple(expected if expected is not None else direct(case, inputs))
+    assert trace.outputs == tuple(Output((i+1)*period-1, "output", value)
+                                  for i, value in enumerate(values)), (case, values, trace.outputs)
+    if case.kind == "address":
+        assert len(trace.messages) == 10 * len(inputs)
+        assert len(trace.contents) == 10 * len(inputs)
+        assert len(trace.full_values) == 7 * len(inputs)
+        for i, (u, x) in enumerate(inputs):
+            key = (f"bank0.{u%4}", i*period+4)
+            assert len(trace.candidates[key]) == 4
+            winner = f"e0.{u%4}.{1 if x>=0 else 2}"
+            assert trace.active[key] == (winner,)
+            assert trace.controls[winner, key[1]] > 0
+            assert sum(trace.controls[v, key[1]] for v in trace.candidates[key]) < 1
+    return trace
+
+
+def structural_checks():
+    for h in range(6):
+        for n in (1, 4, 16):
+            rounds = h+1
+            labels, ranks, regions, edges, first, last = lane_graph(h, rounds, n)
+            assert len(labels) == 2*(2**h-1)+rounds*2**h*(n+2)
+            assert len(regions) == 2*(2**h-1)+rounds*2**h*3
+            assert ranks[first] == 1 and ranks[last] == 2*h+3*rounds
+            assert len({e.name for e in edges}) == len(edges)
+            assert all(len({ranks[v] for v in vs}) == 1 for vs in regions.values())
+            assert all(e.delay == ranks[e.target]-ranks[e.source] > 0 for e in edges)
+            assert all(e.delay == (2 if e.source[0]=='s' and e.target[0]=='m' else 1)
+                       for e in edges)
+            for side in ("source", "target"):
+                degrees = Counter(getattr(e, side) for e in edges)
+                assert max(degrees.values()) <= max(2, n+1)
+            for p in range(2**h):
+                active = {p}
+                for j in range(h):
+                    active = {labels[e.target][2] for e in edges
+                              if labels[e.source][0:2] == ("end", j)
+                              and labels[e.source][2] in active}
+                    assert len(active) == 2**(j+1)
+    for mask in range(1, 256):
+        targets = {format(p, "03b") for p in range(8) if mask & (1<<p)}
+        sent = {s[:d] for s in targets for d in range(1, 4)}
+        assert len(sent) <= min(14, 3*len(targets))
+    # Private content capacity vs. a shared matrix and multiple calls.
+    for q, k in product(range(5), range(1, 5)):
+        for tied in (False, True):
+            used = [(r, 0 if tied else i, w)
+                    for r in range(q) for i in range(k) for w in range(7)]
+            assert len(set(used)) == q*(1 if tied else k)*7
+            assert len(used) == q*k*7
+
+
+def control_checks():
+    # The first worked example of the local textbook, with both denominators.
+    def route(xs, selected):
+        if not xs:
+            return 2
+        winner = max(xs, key=xs.get)
+        mass = xs[winner] if selected else sum(xs.values())
+        return 2 + Q(xs[winner], mass)*[4, -2][winner]
+
+    assert route({0: 3, 1: 1}, False) == 5
+    assert route({0: 3, 1: 1}, True) == 6
+    assert route({}, False) == 2
+    # A zero-valued expert is not neutral in the presence of competition.
+    def model(scores):
+        return 2 + [4, 0][max(range(len(scores)), key=scores.__getitem__)]
+    assert model([1]) == 6 and model([1, 2]) == 2
+    # Numerical smallness of individual messages does not bound support.
+    for n in (1, 2, 8, 64):
+        gates = [Q(1, n)] * n
+        assert sum(gates) == 1 and sum(g > 0 for g in gates) == n
+    # An equal product loses strength information.
+    assert 1*1 == Q(1, 2)*2 and 1 != Q(1, 2)
+
+
+def main():
+    control_checks()
+    structural_checks()
+    evaluate(Case("address"), [(5, 1), (5, -1), (5, 0)], [Q(29,9), Q(-11,3), 0])
+    seq = [(0, 2), (0, -1)]
+    for mode, second in [("none", Q(-1,2)), ("all", Q(5,2)), ("chosen", Q(-3,2))]:
+        tr = evaluate(Case("memory", mode), seq)
+        assert tr.outputs[-1].value == second
+        assert tr.states["e0.0.2", 4] == (4 if mode == "all" else 0)
+    evaluate(Case("memory", neutral=True), seq, [4, -1])
+    evaluate(Case("lanes"), [(0, 1)], [19])
+    evaluate(Case("lanes", exchange=False), [(0, 1)], [13])
+    evaluate(Case("lanes", "entrances"), [(0, 1)], [76])
+    tr = evaluate(Case("mixed"), [(0, 1), (0, 0)], [Q(41,2), Q(15,4)])
+    zeros = evaluate(Case("mixed", zero_packet=True), [(0, 1), (0, 0)])
+    assert tr.outputs == zeros.outputs and tr.states == zeros.states
+    assert len(zeros.messages) == len(tr.messages)+2 and zeros.buckets != tr.buckets
+    # The bypass survives an empty candidate set, even with no positive gate.
+    spec, period = specification(Case("memory"))
+    original = spec.full
+
+    def absent(v, q, theta, x, g):
+        edges, out = original(v, q, theta, x, g)
+        return {e: z for e, z in edges.items() if not e.startswith("s0.0>e")}, out
+
+    spec = replace(spec, full=absent)
+    ext = [External("input", 0, 1, (0, Q(2)))]
+    tr, state = run_partitioned(spec, ext, [0, 3])
+    assert len(state.pending) == 1 and message_time(spec, state.pending[0]) == 3
+    assert not tr.candidates["bank0.0", 2]
+    assert run_partitioned(spec, ext, [0, 3, period])[0].outputs[0].value == 4
+    rng = Random(1228)
+    cases = [Case("address"), Case("memory"), Case("memory","chosen"),
+             Case("memory","all"), Case("lanes"), Case("mixed")]
+    for case in cases:
+        for _ in range(12):
+            evaluate(case, [(rng.randrange(32), rng.randrange(-4, 5)) for _ in range(4)])
+    print("PASS: addressed, shared/private memory, exchange, weighted links, "
+          "neutral and empty branches, every cut and 72 seeded sequences")
+
+
+if __name__ == "__main__":
+    main()

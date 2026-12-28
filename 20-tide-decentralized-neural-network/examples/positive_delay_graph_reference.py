@@ -27,11 +27,13 @@ from fractions import Fraction
 from typing import Callable, Dict, List, Mapping, Sequence, Set, Tuple, Union
 
 
-Value = Union[int, Fraction]
-NodeState = Value
+# Tagged edges in the conditional examples can also carry a pair of scalars.
+Scalar = Union[int, Fraction]
+Value = Union[Scalar, Tuple[Scalar, Scalar]]
+NodeState = Scalar
 HistoryState = Tuple[Tuple[str, int], ...]
 Content = Value
-Descriptor = Value
+Descriptor = Scalar
 Control = Fraction
 
 
