@@ -1,6 +1,7 @@
 ---
 type: instance-parameter-binding
 status: active
+cssclasses: [textbook-math]
 tags: [tide, weighted-message, parameter-sharing]
 ---
 
@@ -92,7 +93,7 @@ $$
 
 有限参数的形状与合法范围继续服从所选函数。矩阵适配只用于本表所指的实数投影；带约束的门参数保留教材的原始参数化，再在原始参数上绑定共享。未启用的函数不引入闲置参数。
 
-接收候选另由 agg_mode 指定。[incoming_self_attention](../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力) 在原 $A_v,B_v,e_{v,a}$ 之外增加上表两行，使用同一个共享分组；它与 KV、SSD 及区域 Attention 的参数分别归属。$W_v^Q,W_v^K,W_v^V$ 各是 $d_A\times d$ 的一个数学矩阵，$W_v^O$ 是 $d\times d_A$，各加一份适配器，再分头读取输出切片。这里的合并投影是新候选的明确参数化，与 KV 查询按数学头适配的原定义不同。
+接收候选另由 `agg_mode` 指定。[incoming_self_attention](../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力) 在原 $A_v,B_v,e_{v,a}$ 之外增加上表两行，使用同一个共享分组；它与 KV、SSD 及区域 Attention 的参数分别归属。$W_v^Q,W_v^K,W_v^V$ 各是 $d_A\times d$ 的一个数学矩阵，$W_v^O$ 是 $d\times d_A$，各加一份适配器，再分头读取输出切片。这里的合并投影是新候选的明确参数化，与 KV 查询按数学头适配的原定义不同。
 
 主参考绑定的 $\lambda_{\mathrm{SA}}=1$ 为固定尺度。精确关闭该支路时不计不再参与函数的四个投影和新来源嵌入；本次接收的 attention 中间表示属于临时量，全部持久状态继续逐节点私有。
 

@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from itertools import product
-from math import exp, isclose, log
+from math import exp, isclose, log, sqrt
 from random import Random
 
 from positive_delay_graph_reference import (
@@ -130,10 +130,12 @@ def specification(case):
 
     def select(region, history, theta, scores):
         winner = min(scores, key=lambda v: (-scores[v], v))
-        # Integer scores in the addressed example make base-two gates exact.
         gate = Q(1)
         if region.startswith("bank") and case.kind == "address":
-            powers = {v: Q(2)**int(a) for v, a in scores.items()}
+            # Only integral exponents are exact in this rational graph check.
+            if any(Q(a).denominator != 1 for a in scores.values()):
+                raise ValueError("the exact addressed graph requires integer scores")
+            powers = {v: Q(2)**a for v, a in scores.items()}
             gate = powers[winner] / sum(powers.values())
         return (winner,), {v: gate if v == winner else Q(0)
                            for v in scores}, history
@@ -184,10 +186,19 @@ def direct(case, inputs):
     """Separate scalar recurrence. No graph calls or message machinery."""
     left = right = memory = Q(0)
     history = [Q(0)]*2
+    entrances = [[Q(0), Q(0)] for _ in range(2)]
+
+    def lane(step, p, value):
+        if case.private == "entrances":
+            entrances[step][p] = entrances[step][p]/2 + value
+            value += entrances[step][p]
+        return (p+2)*value if value >= 0 else value/2
+
     for u, x in inputs:
+        x = Q(x)
         if case.kind == "address":
             factor = 4*(u % 4) + (1 if x >= 0 else 2)
-            gate = Q(2)**abs(x) / (Q(2)**x + Q(2)**(-x) + 2)
+            gate = 1 / (1 + Q(2)**(-abs(x)))**2
             yield x * (1 + factor*gate)
         elif case.kind == "memory":
             memory = memory/2 + x
@@ -199,14 +210,14 @@ def direct(case, inputs):
                 history[winner] += b
             yield b if case.neutral else (3*b if b >= 0 else b/2) + history[winner]
         else:
-            a, b = (2*x, 3*x) if x >= 0 else (x/2, x/2)
+            a, b = lane(0, 0, x), lane(0, 1, x)
             if case.kind == "mixed":
                 left = left/2 + b * min(Q(1), abs(b)/4)
                 right = right/2 + a * min(Q(1), abs(a)/4)
                 a, b = a+left, b+right
             elif case.exchange:
                 a, b = a+b/2, b+a/2
-            yield (2*a if a >= 0 else a/2) + (3*b if b >= 0 else b/2)
+            yield lane(1, 0, a) + lane(1, 1, b)
 
 
 def evaluate(case, inputs, expected=None):
@@ -219,7 +230,9 @@ def evaluate(case, inputs, expected=None):
     cuts = [0, *range(stop+1), stop]
     assert (trace, state) == run_partitioned(spec, ext, cuts)
     assert not state.pending
-    values = tuple(expected if expected is not None else direct(case, inputs))
+    values = tuple(direct(case, inputs))
+    if expected is not None:
+        assert values == tuple(expected), (case, values, expected)
     assert trace.outputs == tuple(Output((i+1)*period-1, "output", value)
                                   for i, value in enumerate(values)), (case, values, trace.outputs)
     if case.kind == "address":
@@ -364,6 +377,19 @@ def gate_checks():
         derivative = (value(step, use_all) - value(-step, use_all)) / (2 * step)
         assert isclose(derivative, slope, abs_tol=1e-9)
 
+    # Check the real-valued formula separately from the exact graph's domain.
+    address = Case("address")
+    for sign, factor in ((1, 5), (-1, 6)):
+        sample = [(5, Q(sign, 2))]
+        gate = sqrt(2) / (sqrt(2) + 1/sqrt(2) + 2)
+        assert isclose(next(direct(address, sample)), sign/2 * (1 + factor*gate))
+        try:
+            evaluate(address, sample)
+        except ValueError as exc:
+            assert "integer scores" in str(exc)
+        else:
+            raise AssertionError("fractional scores accepted by the exact graph")
+
 
 def weighted_history_checks():
     """Weighted architecture §1.2: distinguish an unselected write from a zero input."""
@@ -475,7 +501,14 @@ def main():
     evaluate(Case("memory", neutral=True), seq, [4, -1])
     evaluate(Case("lanes"), [(0, 1)], [19])
     evaluate(Case("lanes", exchange=False), [(0, 1)], [13])
-    evaluate(Case("lanes", "entrances"), [(0, 1)], [76])
+    entrances = Case("lanes", "entrances")
+    tr = evaluate(entrances, [(0, 1), (0, 0)], [76, 38])
+    # Each input spans nine ticks. Check the four states at both cuts.
+    starts = ("s0.0", "s0.1", "s1.0", "s1.1")
+    assert tuple(tr.states[v, 9] for v in starts) == (1, 1, 7, 8)
+    assert tuple(tr.states[v, 18] for v in starts) == (Q(1, 2), Q(1, 2), Q(21, 4), 6)
+    for xs in product(range(-2, 3), repeat=3):
+        evaluate(entrances, [(0, x) for x in xs])
     tr = evaluate(Case("mixed"), [(0, 1), (0, 0)], [Q(41,2), Q(15,4)])
     zeros = evaluate(Case("mixed", zero_packet=True), [(0, 1), (0, 0)])
     assert tr.outputs == zeros.outputs and tr.states == zeros.states
@@ -507,13 +540,14 @@ def main():
     assert run_partitioned(spec, ext, [0, 3, period])[0].outputs[0].value == 4
     rng = Random(1228)
     cases = [Case("address"), Case("memory"), Case("memory","chosen"),
-             Case("memory","all"), Case("lanes"), Case("mixed")]
+             Case("memory","all"), Case("lanes"), entrances, Case("mixed")]
     for case in cases:
         for _ in range(12):
             evaluate(case, [(rng.randrange(32), rng.randrange(-4, 5)) for _ in range(4)])
     print("PASS: two gate denominators and slopes, simultaneous ports and retained writes")
     print("PASS: five in-flight messages, addressed, shared/private memory, exchange, weighted links, "
-          "neutral and empty branches, every cut and 72 seeded sequences")
+          "neutral and empty branches, every cut, 125 entrance histories and "
+          f"{len(cases)*12} seeded sequences")
 
 
 if __name__ == "__main__":

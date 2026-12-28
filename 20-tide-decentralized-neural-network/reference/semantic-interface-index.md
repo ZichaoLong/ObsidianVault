@@ -1,6 +1,7 @@
 ---
 type: mathematical-index
 status: active
+cssclasses: [textbook-math]
 tags:
   - tide
   - mathematics

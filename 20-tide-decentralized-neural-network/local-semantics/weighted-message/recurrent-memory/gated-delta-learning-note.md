@@ -267,7 +267,7 @@ memory_family=gated_delta 选择本文完整函数；memory_read=sum／state 选
 
 [Gated DeltaNet 论文 §3.4](https://arxiv.org/html/2412.06464v2#S3.SS4)给出投影、短卷积、L2 归一化、门控 Delta 及输出门的构成。从零矩阵与空缓存开始，在时间 $\theta_i=\theta_0+i\delta_{\mathrm{conv}}$ 连续接收、每次权重为 $1$、$\lambda_h=0$ 时，本文的 Mix 恢复相应的普通序列记忆混合器：对照采用相同的归一化输入 $x$、投影、卷积系数与偏置、门、缩放和头排列。$w$ 对门与历史写入的调制、逻辑时间空档、selector 摘要和式 (11) 的外部内容绑定是这里明确给出的 Tide 选择。
 
-一个具体实现对应为 [FLA GatedDeltaNet](https://github.com/fla-org/flash-linear-attention/blob/9d478facb282410dc150051d5f57205cd3812f31/fla/layers/gated_deltanet.py)，取相同 Q/K/V 头数、开启短卷积与 SiLU 输出门、allow_neg_eigval=False。对照时 $b_h^\beta=0$，输出 RMS 的缩放向量在各头共享，卷积偏置按同一 conv_bias 开关取值。其[循环核](https://github.com/fla-org/flash-linear-attention/blob/9d478facb282410dc150051d5f57205cd3812f31/fla/ops/gated_delta_rule/fused_recurrent.py)取 $\epsilon_{\mathrm{qk}}=10^{-6}$ 和 query 缩放 $d_k^{-1/2}$；输出 RMS 常数取 $10^{-5}$。本对应限定这些开关和实数公式，浮点内核的容差另验。整个外部语言模型的嵌入、层排列、训练配方和任务读出由其架构另行定义。
+一个具体实现对应为 [FLA GatedDeltaNet](https://github.com/fla-org/flash-linear-attention/blob/9d478facb282410dc150051d5f57205cd3812f31/fla/layers/gated_deltanet.py)，取相同 Q/K/V 头数、开启短卷积与 SiLU 输出门、`allow_neg_eigval=False`。对照时 $b_h^\beta=0$，输出 RMS 的缩放向量在各头共享，卷积偏置按同一 `conv_bias` 开关取值。其[循环核](https://github.com/fla-org/flash-linear-attention/blob/9d478facb282410dc150051d5f57205cd3812f31/fla/ops/gated_delta_rule/fused_recurrent.py)取 $\epsilon_{\mathrm{qk}}=10^{-6}$ 和 query 缩放 $d_k^{-1/2}$；输出 RMS 常数取 $10^{-5}$。本对应限定这些开关和实数公式，浮点内核的容差另验。整个外部语言模型的嵌入、层排列、训练配方和任务读出由其架构另行定义。
 
 矩阵状态大小为 $O(n_{\mathrm{head}}d_md_k)$，另加卷积槽与 $O(d_s)$ 摘要；都不随接收次数增长。每次正接收的 Delta 更新需 $O(n_{\mathrm{head}}d_md_k)$，投影与卷积另计。state 描述又包含矩阵查询，Full 可复用同快照的中间量。降低本次激活数可省输出变换、前馈和广播，当前候选的状态更新仍属于 Upd。
 

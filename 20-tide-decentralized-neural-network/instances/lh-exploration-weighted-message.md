@@ -12,7 +12,7 @@ tags: [tide, lh, weighted-message]
 
 ## 1. 完整替换项
 
-继承 HB 实例 §1—2 的载荷宽度、归一化、记忆尺寸、空／零初态、全部 Upd、Mem、$p_v,G_v$、Read$^+$、encoded 与 self_attention 评分、received 下界的角色二次分配、Next 和广播。局部时间取 $P_{\mathrm{in}}=4$、$\operatorname{Pos}_v(\theta)=(\theta-1)/4$、conv_stride=1，窗口、衰减和全部有限矩阵的范围依 HB 绑定。下表补全 LH 特有部分。
+继承 HB 实例 §1—2 的载荷宽度、归一化、记忆尺寸、空／零初态、全部 Upd、Mem、$p_v,G_v$、Read$^+$、encoded 与 `self_attention` 评分、received 下界的角色二次分配、Next 和广播。局部时间取 $P_{\mathrm{in}}=4$、$\operatorname{Pos}_v(\theta)=(\theta-1)/4$、`conv_stride=1`，窗口、衰减和全部有限矩阵的范围依 HB 绑定。下表补全 LH 特有部分。
 
 | 对象 | LH 绑定 |
 |---|---|
@@ -22,7 +22,7 @@ tags: [tide, lh, weighted-message]
 | 上层 hub | $k=K=1$，固定通过 $c_h=\mu_h$ |
 | 底层混合区 | $k=k_D+1$，$k_D=\max(1,\lceil n/32\rceil)$，$K=n+1$；hub 为 $\beta=1/4,\alpha=1/k$，卫星为普通边界 |
 | 拆区对照 | 每组卫星一区，$k_D,K=n$；底层 hub 单一区，$k=K=1$、固定通过；网格区内消息保留 |
-| 参数 | 采用[三档整体参数绑定](parameter-profiles.md)；默认 layer_shared，层级组以侧 I/O、层次、角色等区分，卫星属于层次 $d_{\mathrm{tree}}$；region_shared 再按实际区域拆组，independent 逐节点／区域独立；全部状态私有 |
+| 参数 | 采用[三档整体参数绑定](parameter-profiles.md)；默认 `layer_shared`，层级组以侧 I/O、层次、角色等区分，卫星属于层次 $d_{\mathrm{tree}}$；`region_shared` 再按实际区域拆组，independent 逐节点／区域独立；全部状态私有 |
 | 输入 | 根入口 $(1,Ex_t)$，$E$ 为有限 $d_{\mathrm{model}}\times d_{\mathrm{in}}$ 矩阵，载荷属于 $\mathbb R^{1+d_{\mathrm{model}}}$；日程 $4t+1$ |
 | 输出 | O 侧根的逐逻辑时间端口记录，无额外核心读出状态 |
 

@@ -21,7 +21,9 @@ tags:
 
 ### 1.1 一个标量乘子
 
-下面求解共同函数 Alloc；$\mu,t,\underline S,\overline S$ 按所选候选传入，记 $M=\sum_v\mu_v$。先处理单点情形：$M=0$ 或 $\overline S=0$ 时返回零，$\underline S=M$ 时返回 $\mu$。其余情形对实数 $x$、上限 $\mu\in[0,1]$ 和正温度 $\tau$ 定义响应函数：
+求解共同函数 Alloc 时，按所选分配规则传入 $\mu,t,\underline S,\overline S$，记 $M=\sum_v\mu_v$。
+
+先处理可行集只有一个点的情形。若 $M=0$ 或 $\overline S=0$，返回零。若 $\underline S=M$，返回 $\mu$。其余情形对实数 $x$、上限 $\mu\in[0,1]$ 和正温度 $\tau$ 定义响应函数。
 
 | 正则 | $g(x,\mu;\tau)$ |
 |---|---|
@@ -508,11 +510,11 @@ regional_total 与 regional_total_zero 保留同一 Describe、评分和总量�
 | total_fraction | 指定总量及角色 fraction 在 fixed 控制时的比例；context 由区域头给出比例 |
 | alpha_loc、alpha_sel | att 的局部评分与区域匹配尺度；content key 配非零 alpha_loc 时保留已有局部评分通路 |
 
-分配篇 §4.1.1—4.1.3 的三个正温度约束候选都允许持续稠密和可精确稀疏的正则。region_control_mode=context 时，region_evidence=cat 给定拼接证据投影；grouped 给定[评分公式 2](region-scoring-learning-note.md) 中 $h=\mathrm{reg}$、$g\in\{\mathrm{cur},\mathrm{mem},\mathrm{stat}\}$ 的编码参数及评分篇 §4 的组合矩阵与偏置，编码使用 $d_r,d_{\mathrm{sel}}$，输出宽度为 $d_{\mathrm{reg}}$。两种构造都另给同型区域头的全部参数。local_score=match 与 region_evidence=grouped 的编码参数默认独立，共享关系须显式绑定。
+分配篇 §4.1.1—4.1.3 的三个正温度约束候选都允许持续稠密和可精确稀疏的正则。`region_control_mode=context` 时，`region_evidence=cat` 给定拼接证据投影；grouped 给定[评分公式 2](region-scoring-learning-note.md) 中 $h=\mathrm{reg}$、$g\in\{\mathrm{cur},\mathrm{mem},\mathrm{stat}\}$ 的编码参数及评分篇 §4 的组合矩阵与偏置，编码使用 $d_r,d_{\mathrm{sel}}$，输出宽度为 $d_{\mathrm{reg}}$。两种构造都另给同型区域头的全部参数。`local_score=match` 与 `region_evidence=grouped` 的编码参数默认独立，共享关系须显式绑定。
 
 fixed 返回零证据，只使用指定的 eta 或 total_fraction，region_evidence 不参与求值。指定总量、区域阈值及各自配对函数均不使用 send_gain 或 allocation_base；指定总量不叠加 eta。除 S.4 的角色指定总量扩展外，其他发送函数不使用 region_evidence。direct_attention、unit_attention、pooled_attention 均不使用 k、eta 或 regularizer。
 
-region_key 仅用于 att。content_stats 给定 $W_v^{\mathrm{mem}},b_v^{\mathrm{mem}}$；content 给定[评分公式 2](region-scoring-learning-note.md) 中 $h=\mathrm{key}$、$g=\mathrm{mem}$ 的两个矩阵与两个偏置，输入宽度为 $2d_s$，中间宽度为 $d_r$，输出宽度为 $d_{\mathrm{sel}}$。两者均使用相同的当前内容投影与区域 query，描述元组形状保持。key 编码与局部评分、区域证据的参数默认独立；同形共享须显式声明。ind 不读取 region_key。
+`region_key` 仅用于 att。`content_stats` 给定 $W_v^{\mathrm{mem}},b_v^{\mathrm{mem}}$；content 给定[评分公式 2](region-scoring-learning-note.md) 中 $h=\mathrm{key}$、$g=\mathrm{mem}$ 的两个矩阵与两个偏置，输入宽度为 $2d_s$，中间宽度为 $d_r$，输出宽度为 $d_{\mathrm{sel}}$。两者均使用相同的当前内容投影与区域 query，描述元组形状保持。key 编码与局部评分、区域证据的参数默认独立；同形共享须显式声明。ind 不读取 `region_key`。
 
 regional_total_zero、regional_threshold_hard、hard_selection 直接计算各自的排序规则，不使用 allocation_temperature、regularizer 或 ent_alpha。配置检查须识别不适用的字段；显式选择配对函数时移除这些求解参数，正温度函数的温度仍要求严格为正。
 
@@ -561,7 +563,7 @@ selection_mode=role_bounded_quad／role_bounded_shannon 分别选择分配篇 §
 
 ### S.5 编码与区域自注意力
 
-local_score=encoded 选择评分篇 §7.1，给定 descriptor_width=$d_z$ 及节点编码矩阵、偏置、读出向量和标量偏置。region_score=ind 直接用该分数；region_score=self_attention 另给 region_attention_heads=$H_R$、region_attention_head_dim=$d_h^R$、region_ffn_width=$d_{\mathrm{rf}}$ 及评分篇 §7.2—7.3 的全部区域参数。四个投影分别是一份数学矩阵，分头不新增参数；只有一层区域块，无 dropout 或持久缓存。三种归一化均使用共同架构的固定 $\epsilon$。
+`local_score=encoded` 选择评分篇 §7.1，给定 `descriptor_width`=$d_z$ 及节点编码矩阵、偏置、读出向量和标量偏置。`region_score=ind` 直接用该分数；`region_score=self_attention` 另给 `region_attention_heads`=$H_R$、`region_attention_head_dim`=$d_h^R$、`region_ffn_width`=$d_{\mathrm{rf}}$ 及评分篇 §7.2—7.3 的全部区域参数。四个投影分别是一份数学矩阵，分头不新增参数；只有一层区域块，无 dropout 或持久缓存。三种归一化均使用共同架构的固定 $\epsilon$。
 
 这组编码描述不使用旧 att 的 region_key、query_weight、alpha_loc、alpha_sel；旧 cat／match 与 att 的含义保持。region_evidence=encoded 只适用于编码评分和 context 控制，另给证据投影，使用原区域头；fixed 不配置证据或头。描述在所选 Read 快照上计算，全部候选保留 Upd。
 

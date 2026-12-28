@@ -1,6 +1,7 @@
 ---
 type: training-research-memo
 status: hypotheses-and-diagnostics
+cssclasses: [textbook-math]
 tags:
   - tide
   - training

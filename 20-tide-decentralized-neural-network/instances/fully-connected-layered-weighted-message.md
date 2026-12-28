@@ -205,7 +205,7 @@ $$
 
 在选定区域替换记忆时，采用相应模块的状态空间、零初态、Upd、Mem、当前特征及内容函数 $G_v$；保留图、时间、来源和外部边界，描述宽度与区域评分保持相容。区域之间可以选择不同模块。
 
-本例取 $L=8,n=4,d=512$。区域 $4,8$ 各选择下表的一种循环记忆，取 $d_s=32,d_f=2048$、memory_read=state；其余区域取 KV、sum、$H_{\mathrm{att}}=8,d_h=64$，窗口与旋转使用 §4.2 的 B 行。所有区域使用 cat、ind、fixed 增益和二次正则约束分配，$k_j=1,K_j=4$；其余参数按共同范围给定。
+本例取 $L=8,n=4,d=512$。区域 $4,8$ 各选择下表的一种循环记忆，取 $d_s=32,d_f=2048$、`memory_read=state`；其余区域取 KV、sum、$H_{\mathrm{att}}=8,d_h=64$，窗口与旋转使用 §4.2 的 B 行。所有区域使用 cat、ind、fixed 增益和二次正则约束分配，$k_j=1,K_j=4$；其余参数按共同范围给定。
 
 | 记忆 | 状态形状 | 时间与附加参数 |
 |---|---|---|
@@ -232,7 +232,7 @@ Gated DeltaNet 与 SSD 的摘要短期率取 $\log2/D$、长期率为零，conv_
 | regional_total | region_control_mode=fixed、total_fraction=$0.4$ | region_control_mode=context，给定节点证据构造与总量头参数 |
 | regional_threshold | region_control_mode=fixed、eta=$0$ | region_control_mode=context，给定节点证据构造与阈值头参数 |
 
-region_control_width=$32$。context 分支逐区域选择 region_evidence=cat／grouped，未另声明时取 cat。grouped 另取 $d_{\mathrm{sel}}=32$，给定评分篇 §2 的证据编码与评分篇 §4.1 的输出参数；局部评分继续使用 cat。fixed 不使用 region_evidence。两个发送候选分别绑定区域教材 §4.1.1、§4.1.2，保留全部候选的更新和共同广播。各行配合所选参数是一份完整模型，不增加区域持久状态。
+`region_control_width`=$32$。context 分支逐区域选择 `region_evidence=cat`／grouped，未另声明时取 cat。grouped 另取 $d_{\mathrm{sel}}=32$，给定评分篇 §2 的证据编码与评分篇 §4.1 的输出参数；局部评分继续使用 cat。fixed 不使用 `region_evidence`。两个发送候选分别绑定区域教材 §4.1.1、§4.1.2，保留全部候选的更新和共同广播。各行配合所选参数是一份完整模型，不增加区域持久状态。
 
 由第 3 节，每次区域都有 $b^{\mathrm{recv}}=1,U=2$。指定总量的固定比例给出 $B=1.4$；上下文比例使 $B=1+\xi_j$。节点上限虽然全部为 $1$，区域头仍能改变发送总量和分配。阈值头在总量约束松弛时也能起作用。若把 $k_j$ 改回 $1$，两个头都失去调节总量的空间。
 
@@ -242,9 +242,9 @@ KV 写入时间与循环更新时钟继续满足 §3。指定总量按分析篇 
 
 本例取 $L=8,n=4,d=512$，记忆布局为全部 B 型 KV，或仅在区域 $4,8$ 使用循环记忆。KV 的 sum、窗口、位置与头尺寸取 §4.2 的 B 行，循环的 state 与参数取 §4.3。所有区域使用 cat 局部评分，隐藏宽度 $d_r=32$。
 
-在选定区域取 region_score=att、region_key=content、alpha_loc=alpha_sel=$1$、query_weight=received，$d_r=d_{\mathrm{sel}}=32$。描述使用 $D^{\mathrm{reg,att}}$，给定[评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)的当前内容投影、独立内容 key 编码，以及评分篇 §6.4 的区域 query 参数。其余区域取 ind，描述使用 $D^{\mathrm{reg,ind}}$。
+在选定区域取 `region_score=att`、`region_key=content`、`alpha_loc=alpha_sel`=$1$、`query_weight=received`，$d_r=d_{\mathrm{sel}}=32$。描述使用 $D^{\mathrm{reg,att}}$，给定[评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)的当前内容投影、独立内容 key 编码，以及评分篇 §6.4 的区域 query 参数。其余区域取 ind，描述使用 $D^{\mathrm{reg,ind}}$。
 
-每个区域的发送独立选择指定总量或区域阈值，控制参数使用 §4.4 的控制表：gamma_max=$2$、$d_{\mathrm{reg}}=32$、$k_j=2$，fixed 使用表中的固定值；context 逐区域选择 cat／grouped 证据，并给定证据及头参数，未另声明时取 cat。正温度分配取 quad、$K_j=4$；显式使用配对函数时，指定总量零温分配仍取 $K_j=4$，区域阈值硬选择取 $K_j=2$。各函数的温度参数按其定义给定。
+每个区域的发送独立选择指定总量或区域阈值，控制参数使用 §4.4 的控制表：`gamma_max`=$2$、$d_{\mathrm{reg}}=32$、$k_j=2$，fixed 使用表中的固定值；context 逐区域选择 cat／grouped 证据，并给定证据及头参数，未另声明时取 cat。正温度分配取 quad、$K_j=4$；显式使用配对函数时，指定总量零温分配仍取 $K_j=4$，区域阈值硬选择取 $K_j=2$。各函数的温度参数按其定义给定。
 
 这组绑定让内容 key 与共同 query 匹配，接收与写入统计仍可经局部评分影响分配；统计对记忆与区域控制的作用由所选函数决定。给定全部有限参数后得到完整模型，按第 5 节核对组合及新运行的评分条件。
 
@@ -303,7 +303,7 @@ $$
 
 第 4.1 节在选定区域使用 region_score=att、region_key=content_stats、alpha_loc=0、alpha_sel=1 和固定 allocation_temperature。四种等值发送分别取 direct_attention、unit_attention、pooled_attention，以及 constrained／ent／ent_alpha=1／k=1。第 4.2 节的 A、B 继承基线的评分与发送；第 4.3 节继承 B，再替换区域 $4,8$ 的 memory_family、memory_read 及对应参数形状。组合采用第 4.1 节时另声明相应区域。完整取值与生效范围统一见[分析篇附录 S.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)。
 
-第 4.4 节使用 regional_threshold／regional_total 及其配套描述，region_control_mode 选择 fixed／context，region_control_width=$32$、gamma_max=$2$、$k_j=2$。固定分支分别读取 eta 或 total_fraction，context 使用区域头并按 region_evidence 选择 cat／grouped 证据；send_gain 与 allocation_base 不参与。参数形状和无效字段按区域分配附录 S.1 核对。
+第 4.4 节使用 regional_threshold／regional_total 及其配套描述，region_control_mode 选择 fixed／context，region_control_width=$32$、gamma_max=$2$、$k_j=2$。固定分支分别读取 eta 或 total_fraction，context 使用区域头并按 region_evidence 选择 cat／grouped 证据；send_gain 与 allocation_base 不参与。参数形状和无效字段按[分析篇附录 S.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)核对。
 
 第 4.5 节在继承的区域控制配置上采用 content key 与非零局部评分，完整替换字段由该节给出；其余 att 配置未声明时使用 content_stats。
 

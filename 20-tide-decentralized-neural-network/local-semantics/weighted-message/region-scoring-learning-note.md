@@ -382,7 +382,7 @@ D_v^E=\{(w,\mu,s,z):{}&
 \end{aligned}
 $$
 
-Describe 返回 $(w_v,\mu_v,s_v^{\mathrm{loc}},z_v^E)$。SelStep 选择 ind 或 self_attention 得到最终评分后，将 $w,\mu,s$ 交给所选发送函数。对零接收坐标约定最终 $s_v=s_v^{\mathrm{loc}}$；它对其他候选的读取无贡献。发送仍按所选规则，例如角色分配强制零发送，unit_attention 的 uniform 规则则可向零接收候选分配。$C_+=\varnothing$ 时省去整个区域网络。
+Describe 返回 $(w_v,\mu_v,s_v^{\mathrm{loc}},z_v^E)$。SelStep 选择 ind 或 `self_attention` 得到最终评分后，将 $w,\mu,s$ 交给所选发送函数。对零接收坐标约定最终 $s_v=s_v^{\mathrm{loc}}$；它对其他候选的读取无贡献。发送仍按所选规则，例如角色分配强制零发送，`unit_attention` 的 uniform 规则则可向零接收候选分配。$C_+=\varnothing$ 时省去整个区域网络。
 
 角色分配再在元组末尾加入 $(\underline c_v,\overline c_v)$，它们必须等于[分配篇 §4.1.5](region-allocation-learning-note.md#415-带角色上下界的二次分配)的固定角色函数在 $\mu_v$ 上的值；相应空间记为 $D_v^{E,\mathrm{role}}$。全体候选固定通过的区域可取 $s=0,z=0$ 并直接返回角色边界，无需绑定不影响控制的评分参数。
 

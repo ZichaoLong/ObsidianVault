@@ -1775,8 +1775,8 @@ SOFTP 的前向是 $h+p(g-h)$，已经不同于 HARD/HST；在把三个输入视
 > $$
 > 这个条件保留阶段信息，不能用普通语义投影 $\Pi$ 代替。
 
-> [!info|page]- S.10　SettleGraph 的对应
-> SettleGraph 在相同图、端口、原子与局部函数上增加严格区域秩和时间对齐。其 $\theta_{v,t}=Dt+r_v$、$\delta(a)=r_{\operatorname{dst}(a)}-r_{\operatorname{src}(a)}$ 与端口日程一起保证单位置单次处理，完整证明见 [[settlegraph-learning-note#10. 嵌入 TimedDAG|SettleGraph 第 5 节]]。
+> [!info|keep]- S.10　SettleGraph 的对应
+> SettleGraph 在相同图、端口、原子与局部函数上增加严格区域秩和时间对齐。其 $\theta_{v,t}=Dt+r_v$、$\delta(a)=r_{\operatorname{dst}(a)}-r_{\operatorname{src}(a)}$ 与端口日程一起保证单位置单次处理，完整证明见 [[settlegraph-learning-note#10. 嵌入 TimedDAG|SettleGraph 第 10 节，定理 5]]。
 >
 > 位置状态 $q_v^{[t]},y_j^{[t]}$ 对应 $q_v^{Dt},y_j^{Dt}$；位置边界满足 $W_{Dt}=\varnothing$。Full 在两层均返回逐边与逐端口值族。广播由局部函数 $\operatorname{Full}_v=\Delta_v\circ\operatorname{EmitValue}_v$ 指定；共同输入与终端聚合是可选边界实例。
 >

@@ -59,6 +59,29 @@ $$x$$
         self.assertIn("separate lines", self.check("$$x^2$$"))
         self.assertIn("unterminated", self.check("$$\nx^2\n"))
 
+    def test_table_link_label_does_not_add_a_column(self):
+        table = "| topic | reference |\n|---|---|\n| chunk | {} and more |"
+        self.assertIn("3 columns", self.check(table.format("[[note|alias]]")))
+        for link in (r"[[note\|alias]]", "[alias](note.md)"):
+            self.assertEqual(self.check(table.format(link)), "")
+
+    def test_config_underscore_cannot_consume_a_math_subscript(self):
+        for formula in (r"$d_{\mathrm{sel}}=32$", r"$C_+=\varnothing$"):
+            self.assertIn("wrap region_key", self.check(f"region_key 对应 $x$ 和 {formula}"))
+            self.assertEqual(self.check(f"`region_key` 对应 $x$ 和 {formula}"), "")
+        self.assertEqual(self.check(r"""[region_key](region_key.md) 与 $d_A,H_{A}$
+
+| 配置 | 宽度 |
+|---|---|
+| region_key | $d_{A}$ |
+"""), "")
+
+    def test_section_alias_matches_wiki_target(self):
+        self.assertIn("link label", self.check("[[note#10. 嵌入|教材第 5 节]]"))
+        self.assertIn("link label", self.check("[[note#4.6 复合|教材 §7]]"))
+        self.assertEqual(self.check("[[note#10. 嵌入|教材第 10 节，定理 5]] 和 "
+                                    "[[note#4.6 复合|教材 §4.6]]"), "")
+
     def test_textbook_paragraphs_and_code(self):
         self.assertIn("paragraph split", self.check("First\nline.\n"))
         self.assertEqual(self.check("First.\n\nSecond.\n\n> A\n> B\n\n- A\n- B"), "")

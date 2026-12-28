@@ -1,6 +1,7 @@
 ---
 type: mathematical-research-memo
 status: active
+cssclasses: [textbook-math]
 tags: [tide, capacity, locality]
 ---
 

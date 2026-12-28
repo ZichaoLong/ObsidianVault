@@ -1,32 +1,31 @@
 ---
 type: mathematical-instance
 status: active
+cssclasses: [textbook-math]
 tags: [tide, hb, settlegraph, weighted-message]
 ---
 
 # HB-Settle 三种空间图的共同主绑定
 
-本页将三个 Settle 空间候选接到同一组局部函数，用于后续实现和比较。原有 [HB-Lattice 教学实例](hb-lattice-weighted-message.md)仍按原定义运行；本页是另一份明确采用新主绑定的实例，不覆盖旧例子。
-
-为什么保留三种空间图、同端点时间对照与各自原生图分别比较什么，见[主干记录 §5](backbone-design.md#5-settle-的交换与三档参数绑定)。
+三种 Settle 空间图共用一组局部函数，原 [HB-Lattice 教学实例](hb-lattice-weighted-message.md)保留原绑定。同端点与各自原生图的比较目的见[主干记录 §5](backbone-design.md#5-settle-的交换与三档参数绑定)。
 
 ## 1. 空间候选与时间
 
-| 名称 | 全部消息边与分区的来源 | 数值起点 | 时间 |
+| 名称 | 消息边与分区 | 数值起点 | 时间 |
 |---|---|---|---|
 | Lattice | [原 HB 拓扑](../topologies/hb-lattice.md)，基础递归关系、偏移 $\{0,1\}$ | $b=2,h=3,n=32$；7 层，22 区，704 节点 | $D=L+2=9$，保留原周期 |
 | Multiscale-Settle | [多跨度图](../topologies/hb-multiscale.md)原样复用端点，group 分区 | 9 层，$n=32,h=4$，非末层全位置 hub；92 区，1712 节点 | 跨度时延，$D=M+1=10$ |
-| Exchange-Settle，独立 Settle 设计的优先候选 | [位交换图](../topologies/hb-exchange.md) | $m=3,n=32,h=0$；10 层，46 区，1472 节点 | 相邻层时延 1，$D=M+1=11$ |
+| Exchange-Settle | [位交换图](../topologies/hb-exchange.md) | $m=3,n=32,h=0$；10 层，46 区，1472 节点 | 相邻层时延 1，$D=M+1=11$ |
 
-Exchange 可在非末层每位置启用 4 个 hub，分为 D 区与 H 区，成为 91 区、1652 节点的增强对照；末层只有 D。原 7／10／13 层阶梯保留，另有独立选择平台轮数的窄图；$n=8/16/32/64/128$、二次幂预算与内容维度由[比较绑定](backbone-comparison.md)统一给出，不增加局部函数种类。多跨度图的其他 hub 掩码与分区继续按其原定义；第一轮无需全部展开。
+独立设计 Settle 时优先选 Exchange。可在非末层每位置启用 4 个 hub，分为 D 区与 H 区，成为 91 区、1652 节点的增强对照；末层只有 D。原 7／10／13 层阶梯保留，另有独立选择平台轮数的窄图；$n=8/16/32/64/128$、二次幂预算与内容维度由[比较绑定](backbone-comparison.md)统一给出，不增加局部函数种类。多跨度图的其他 hub 掩码与分区继续按其原定义；第一轮无需全部展开。
 
 三个候选均取 $r_v=\ell+1$（此处层号从零起），$\delta(e)=r_{\mathrm{dst}}-r_{\mathrm{src}}$，输入为 $Dt+1$，保留当前 $D>\max r_v$。$M$ 是包含首尾的层数，旧图的 $L=M$；$D$ 是本页输入周期，$T$ 是 Timed 讨论中输入周期的名称。它们不代表三种 Settle 语义。原图一基层号与面板零基层号只差地址记法。
 
 ## 2. 完整的局部绑定
 
-继承[HB 主实例](hb-multiscale-weighted-message.md)的载荷、尺寸、初态、Agg 函数形式、Upd、Mem、$p_v,G_v$、Read$^+$、encoded／self_attention 评分、received 下界的 role_bounded_quad、Next 和广播。D 区可按统一比较绑定替换为角色 Shannon 或 pool，H 区保持角色 quad。记忆主候选仍至多三个：K 全 KV、S 全 SSD、X 普通 KV／hub SSD；无 hub 时 X 与 K 相同。Exchange 无 hub 默认 K，含 hub 默认 X。参数优先采用[区域共享配置](parameter-profiles.md) region_shared，另保留 independent 与 layer_shared 两档对照；Agg 及其他部件均按同一整体配置绑定。
+[HB 主实例 §1—3](hb-multiscale-weighted-message.md)给出载荷、尺寸、初态、矩阵形状、尺度与温度。沿用 Upd、Mem、$p_v,G_v$、Read$^+$、`encoded`／`self_attention` 评分、received 下界的 `role_bounded_quad`、Next 和广播。D 区可按比较绑定改用角色 Shannon 或 pool，H 区保持角色 quad。
 
-具体继承及替换如下，未列出的有限矩阵形状、固定尺度和温度等逐项沿用 HB 主实例 §1—3。
+记忆取 K（全 KV）、S（全 SSD）或 X（普通 KV、hub SSD）。无 hub 时 X 与 K 相同。Exchange 无 hub 默认 K，有 hub 默认 X。含 Agg 在内的全部部件优先统一采用[区域共享配置](parameter-profiles.md) `region_shared`，对照档为 `independent` 和 `layer_shared`。
 
 | 对象 | 本页绑定 |
 |---|---|
@@ -39,7 +38,7 @@ Exchange 可在非末层每位置启用 4 个 hub，分为 D 区与 H 区，成�
 | 输入 | 首层全部现存节点各有入口，$(1,E_{\mathrm{role}(v)}x_t)$；无 hub 只需 $E_D$ |
 | 输出 | 末层 D 的逐端口原始记录 $Z$；需要单槽时使用共同 ReadOut，全部缺席返回零 |
 
-本页 Lattice 按边族分类，与旧教学实例按父节点身份分类不同；这是为统一比较而明确选择的局部绑定。输入投影、任务头和读出规则在各对照中固定或明确说明变化。Pronounce 的具体语言任务组织留给下游。
+为统一比较，Lattice 按边族分类，旧例按父节点身份分类。各对照须固定输入投影、任务头和读出规则或说明变化。Pronounce 的任务组织由下游确定。
 
 ## 3. 求值、传播与比较范围
 
@@ -51,4 +50,4 @@ Exchange 可在非末层每位置启用 4 个 hub，分为 D 区与 H 区，成�
 
 机制对照固定同一多跨度空间图、参数配置和局部函数，分别训练 Timed 与 Settle 版本。只改时延时，两侧共同取 $D>M$ 的输入周期，并固定相同输入日程、Pos、窗口、衰减和卷积抽头。各自实用时间配置的对照则按 HB 主实例 §2 换算，并注明还改变了局部时钟。
 
-架构对照可分别选择原生 Settle 与 Timed 的合适图，在任务、可见输入前缀、读出能力、训练预算及资源口径相近时比较。异时版可能更早给出有用结果，质量可能升也可能降；逻辑短路径不自动保证物理低时延。同参数量也不等于同工作量：作用、写入和 Full 次数可能不同。下游应联合观察质量、实际延迟、吞吐与实际计算／通信量，不在核心添加累计 token 活跃预算。
+架构对照允许 Settle 与 Timed 各选原生图，匹配任务、可见前缀、读出能力、训练预算和资源口径。异时版可能更早给出结果，质量可升可降。逻辑路径短不保证物理时延低，等参数量也可能有不同的作用、写入及 Full 次数。下游同时记录质量、延迟、吞吐和计算／通信量，核心不加累计 token 活跃预算。

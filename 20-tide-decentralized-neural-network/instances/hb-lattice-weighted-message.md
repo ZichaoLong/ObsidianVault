@@ -265,10 +265,9 @@ HB 的节点可能在一些位置没有接收。短卷积仍按 $t,t-1,t-2,t-3$ 
 | regional_total | total_fraction=$1/2$，零证据 | 给定节点证据构造与总量头 |
 | regional_threshold | eta=$0$，零证据 | 给定节点证据构造与阈值头 |
 
-context 分支逐区域选择 region_evidence=cat／grouped，未另声明时取 cat；grouped 沿用 $d_{\mathrm{sel}}=32$，给定评分篇 §2 的证据编码与评分篇 §4.1 的输出参数，局部评分与区域评分按本节的层别给定。fixed 不使用 region_evidence。每个区域选择一行及一种控制形式，并给定对应全部有限参数，即得到完整绑定。指定总量按区域教材 §2.2 产生 $B_j$ 并调用 §4.1.1；区域阈值按该教材 §4.1.2 产生 $\eta_j$ 并完成分配；其余函数按共同架构计算。
+context 分支逐区域选择 `region_evidence=cat`／grouped，未另声明时取 cat；grouped 沿用 $d_{\mathrm{sel}}=32$，给定评分篇 §2 的证据编码与评分篇 §4.1 的输出参数，局部评分与区域评分按本节的层别给定。fixed 不使用 `region_evidence`。每个区域选择一行及一种控制形式，并给定对应全部有限参数，即得到完整绑定。指定总量按区域教材 §2.2 产生 $B_j$ 并调用 §4.1.1；区域阈值按该教材 §4.1.2 产生 $\eta_j$ 并完成分配；其余函数按共同架构计算。
 
-由 §3.2，各区域 $b_j^{\mathrm{recv}}=1$，而节点接收与 $\mu_v^{\max}$ 可不相同。指定总量的固定比例给
-$B_j=(1+\min(2,\sum_v\mu_v^{\max}))/2$；区域头能否调节取决于区间是否有余量。阈值候选允许总和在同一区间内由评分与阈值共同确定。局部弱接收的数值例子见[区域分配 §5.3](../local-semantics/weighted-message/region-allocation-learning-note.md#53-弱接收的发送范围)。
+由 §3.2，各区域 $b_j^{\mathrm{recv}}=1$，而节点接收与 $\mu_v^{\max}$ 可不相同。指定总量的固定比例给出 $B_j=(1+\min(2,\sum_v\mu_v^{\max}))/2$；区域头能否调节取决于区间是否有余量。阈值候选允许总和在同一区间内由评分与阈值共同确定。局部弱接收的数值例子见[区域分配 §5.3](../local-semantics/weighted-message/region-allocation-learning-note.md#53-弱接收的发送范围)。
 
 两个候选均保持接收趋零时本节点发送趋零。正温度支持取决于正则；零温比较保留各自的区域头及描述，按 §5.3 区分目标。控制证据不会增加节点记忆或区域持久状态。
 
@@ -278,9 +277,9 @@ $B_j=(1+\min(2,\sum_v\mu_v^{\max}))/2$；区域头能否调节取决于区间是
 
 本例的七层图与共同尺寸取 §4.2 的表，记忆布局选择七层 KV，或仅在层 $4$ 使用循环记忆。KV 的读取、窗口与位置取 §4.2，循环的 state 与参数取 §4.3。所有区域使用 cat 局部评分，隐藏宽度 $d_r=32$。
 
-在选定区域取 region_score=att、region_key=content、alpha_loc=alpha_sel=$1$、query_weight=received，$d_r=d_{\mathrm{sel}}=32$；描述使用 $D^{\mathrm{reg,att}}$，给定[评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)的当前内容投影、独立内容 key 编码，以及评分篇 §6.4 的区域 query 参数。其余区域中，层 $4$ 使用 ind 与 $D^{\mathrm{reg,ind}}$，其他层使用 att、记忆与统计 key 及 $D^{\mathrm{reg,att}}$；所有 att 的 query 权重取 received。
+在选定区域取 `region_score=att`、`region_key=content`、`alpha_loc=alpha_sel`=$1$、`query_weight=received`，$d_r=d_{\mathrm{sel}}=32$；描述使用 $D^{\mathrm{reg,att}}$，给定[评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)的当前内容投影、独立内容 key 编码，以及评分篇 §6.4 的区域 query 参数。其余区域中，层 $4$ 使用 ind 与 $D^{\mathrm{reg,ind}}$，其他层使用 att、记忆与统计 key 及 $D^{\mathrm{reg,att}}$；所有 att 的 query 权重取 received。
 
-每个区域的发送独立选择指定总量或区域阈值，控制参数使用 §4.4 的控制表：gamma_max=$2$、$d_{\mathrm{reg}}=32$、$k_j=2$，fixed 使用表中的固定值；context 逐区域选择 cat／grouped 证据，并给定证据及头参数，未另声明时取 cat。正温度分配取 quad、$K_j=64$；显式使用配对函数时，指定总量零温分配仍取 $K_j=64$，区域阈值硬选择取 $K_j=2$。各函数的温度参数按其定义给定。
+每个区域的发送独立选择指定总量或区域阈值，控制参数使用 §4.4 的控制表：`gamma_max`=$2$、$d_{\mathrm{reg}}=32$、$k_j=2$，fixed 使用表中的固定值；context 逐区域选择 cat／grouped 证据，并给定证据及头参数，未另声明时取 cat。正温度分配取 quad、$K_j=64$；显式使用配对函数时，指定总量零温分配仍取 $K_j=64$，区域阈值硬选择取 $K_j=2$。各函数的温度参数按其定义给定。
 
 这组绑定让共同 query 匹配节点本次取得的记忆内容，接收与写入统计仍可经局部评分和区域控制影响发送。给定全部有限参数后得到完整模型，按第 5 节核对组合及新运行的评分条件。
 

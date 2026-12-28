@@ -630,7 +630,7 @@ $$
 | 配置名 | 数学选择与定义归属 |
 |---|---|
 | agg_mode | source_residual 取 §2.1；incoming_self_attention 取 §2.3。旧绑定未另指定时沿用 source_residual |
-| agg_attention_width、agg_attention_heads、agg_attention_scale | 仅用于 incoming_self_attention，分别为 $d_A,H_A,\lambda_{\mathrm{SA}}$；$H_A$ 整除 $d_A$，每头宽度为 $d_A/H_A$；一个自注意力块 |
+| `agg_attention_width`、`agg_attention_heads`、`agg_attention_scale` | 仅用于 `incoming_self_attention`，分别为 $d_A,H_A,\lambda_{\mathrm{SA}}$；$H_A$ 整除 $d_A$，每头宽度为 $d_A/H_A$；一个自注意力块 |
 | memory_family | 选择第 5 节所列记忆模块的状态、Upd、Mem、当前特征与内容函数绑定；模块附录给出具体参数 |
 | memory_read | 选择该记忆模块的 Mem 读取函数；两个通道的含义由模块定义 |
 | read_mode | 本文 §3.3 的正典描述模式 $\tau_j\in\{0,-,+\}$ |
@@ -664,4 +664,4 @@ $$
 
 $n_+$ 是本次实际到达数，不是静态入度或区域节点数。接收自注意力的参数与工作属于准备阶段，不能按 Full 的预算比例直接折减。不同节点、时间纤维可批量求值；无效填充位置按零强度屏蔽，原子顺序不产生位置编码。给定完整驱动后的联合求值及严格区域分层前提继续按第 7 节核对，物理时延与吞吐另行计量。
 
-区域 self_attention 在本次候选描述之间计算。若正接收候选数为 $m$、描述宽度为 $d_z$、逐候选隐藏宽度为 $d_{\mathrm{rf}}$，区域块主要工作为 $O(md_z^2+md_zd_{\mathrm{rf}}+m^2d_z)$，计入 $\mathcal E_S$ 的选择工作。节点编码计入各节点准备；这两项均发生在 Full 选择之前。接收 attention 改变节点内容，区域 attention 改变评分，两者的参与集合、参数和工作分别统计。
+区域 `self_attention` 在本次候选描述之间计算。若正接收候选数为 $m$、描述宽度为 $d_z$、逐候选隐藏宽度为 $d_{\mathrm{rf}}$，区域块主要工作为 $O(md_z^2+md_zd_{\mathrm{rf}}+m^2d_z)$，计入 $\mathcal E_S$ 的选择工作。节点编码计入各节点准备；这两项均发生在 Full 选择之前。接收 attention 改变节点内容，区域 attention 改变评分，两者的参与集合、参数和工作分别统计。

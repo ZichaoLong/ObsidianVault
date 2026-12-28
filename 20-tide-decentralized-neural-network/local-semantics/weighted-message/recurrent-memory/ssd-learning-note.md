@@ -266,7 +266,7 @@ $$
 
 ## 附录 S：配置、原模型对应与工作量
 
-memory_family=ssd 选择本文函数，memory_read=sum／state 选择式 (9)。配置给出 num_heads、head_v_dim、state_dim、num_groups，分别对应 $n_{\mathrm{head}},d_m,d_k,n_{\mathrm{group}}$；另给描述和前馈宽度、conv_size、conv_stride、output_norm_eps、被动衰减率、全部参数和残差尺度。
+`memory_family=ssd` 选择本文函数，`memory_read=sum`／state 选择式 (9)。配置给出 `num_heads`、`head_v_dim`、`state_dim`、`num_groups`，分别对应 $n_{\mathrm{head}},d_m,d_k,n_{\mathrm{group}}$；另给描述和前馈宽度、`conv_size`、`conv_stride`、`output_norm_eps`、被动衰减率、全部参数和残差尺度。
 
 [Mamba-2 论文](https://arxiv.org/abs/2405.21060)研究此类标量转移与结构化历史计算的联系。本文具体对照 [Mamba2Simple](https://github.com/state-spaces/mamba/blob/e9594ce1c732d97440f0332fdc43170a2294dbfa/mamba_ssm/modules/mamba2_simple.py)：相同归一化输入 $x_0$，输入投影按 z、x、B、C、dt 拆分，卷积作用于 x/B/C，标量 dt 使用 softplus，写入为 dt 乘外积，输出含逐头 D 直通。参考实现中的 x 对应本文 $\nu$。
 

@@ -1,6 +1,7 @@
 ---
 type: mechanism-research-memo
 status: hypotheses-and-design-risks
+cssclasses: [textbook-math]
 tags:
   - tide
   - architecture

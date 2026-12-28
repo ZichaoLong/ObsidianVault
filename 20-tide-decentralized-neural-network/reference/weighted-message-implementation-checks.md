@@ -163,11 +163,11 @@ Attention 规则分别检查 $dp$、外乘幅度或区域总量的乘积法则�
 
 ### 3.6 区域 Attention 的记忆 key
 
-按[评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)核对两种 key 及其区域匹配：region_key=content_stats／content 均返回原描述字段中的 $d_{\mathrm{sel}}$ 维 key。
+按[评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)核对两种 key 及其区域匹配：`region_key=content_stats`／content 均返回原描述字段中的 $d_{\mathrm{sel}}$ 维 key。
 
 | 核对项 | 覆盖情形 |
 |---|---|
-| 参数与前向 | content_stats 恢复原拼接投影；content 只用两个记忆向量和独立的 $E_v^{\mathrm{key,mem}}$，中间宽度 $d_r$、输出宽度 $d_{\mathrm{sel}}$；ind 不使用 region_key |
+| 参数与前向 | `content_stats` 恢复原拼接投影；content 只用两个记忆向量和独立的 $E_v^{\mathrm{key,mem}}$，中间宽度 $d_r$、输出宽度 $d_{\mathrm{sel}}$；ind 不使用 `region_key` |
 | 直接统计依赖 | 固定两个 Mem 向量、query 与参数，只改变显式写入统计：content 的 key 不变；alpha_loc=0 时最终评分不变，非零 alpha_loc 时保留局部评分的统计路径 |
 | 完整依赖 | 上一项不能替代完整求值检查；Mem、增益相关 query 权重、节点上限与区域头仍可依赖统计。KV qry 与循环 state 须保留当前内容和 Read 快照 |
 | 范数与边界 | content 满足 $\|K_v^{\mathrm{sel}}\|\le\sqrt{d_{\mathrm{sel}}}$ 及教材 §3.2 的匹配界；覆盖零记忆和非零偏置，不得强制空记忆的 key 为零 |

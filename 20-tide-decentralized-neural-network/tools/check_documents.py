@@ -31,9 +31,9 @@ CANONICAL_HASHES = {
     "tide-learning-note.md":
         "e3792c709fc78d48f06fe0595a6ae12949b44784840cd5e304ee134ecf03d9dc",
     "timed-dag-chunk-prefill-learning-note.md":
-        "e6451082ec8e5860545a70e4e8cbc8ab1cccc85abc2fd9752a960ee4422f1f66",
+        "5ecd3de388e855beb57ab56992cf06454982fc654d3b664292d13060c41e3e56",
     "timed-dag-region-selector-learning-note.md":
-        "62d898af2fac0e9879e23a5ae2feed7af9f144d2459ddcabff4c62a8c5ba65f7",
+        "885e87954a9ed728e0eced015499b5b7f5c8efd50d135d72d3e67c7e2cfe4bb7",
 }
 REMOVED_ENTRIES = {
     "semantics-anchor",
@@ -45,6 +45,27 @@ RETIRED_CONFIG_NAMES = re.compile(
     r"\b(?:budget_family|tau_soft)\b"
     r"|\bselection_mode\s*=\s*(?:soft|direct|attention|pooled|dense|hard)\b"
 )
+
+
+def check_inline_markup(location, prose, errors):
+    """Flag two ambiguous Markdown patterns found in Obsidian exports."""
+    for anchor, label in re.findall(r"\[\[[^\]#|]*#(\d+(?:\.\d+)*)\.? [^\]|]+\|([^\]]+)\]\]", prose):
+        section = re.search(r"第 (\d+(?:\.\d+)*) 节|§(\d+(?:\.\d+)*)", label)
+        if section and (section[1] or section[2]) != anchor:
+            errors.append(f"{location}: link label {label!r} disagrees with §{anchor}")
+
+    # Obsidian may pair a bare name's underscore with a later _{ or _+
+    # inside math. Each table cell is parsed independently.
+    prose = re.sub(r"\[\[.*?\]\]|!?\[[^\]]*\]\([^)]+\)", " ", prose)
+    cells = re.split(r"(?<!\\)\|", prose) if prose.startswith("|") else [prose]
+    for cell in cells:
+        key = None
+        for index, part in enumerate(re.split(r"(?<!\\)\$", cell)):
+            if index % 2 == 0:
+                key = re.search(r"[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+", part) or key
+            elif key and re.search(r"_[{+]", part):
+                errors.append(f"{location}: wrap {key[0]} in backticks before inline math")
+                break
 
 
 def check_layout(name, text, errors, *, textbook=False):
@@ -100,6 +121,8 @@ def check_layout(name, text, errors, *, textbook=False):
             errors.append(f"{location}: display delimiters must be on separate lines")
         elif len(re.findall(r"(?<!\\)\$", prose)) % 2:
             errors.append(f"{location}: unpaired inline math delimiter")
+        elif "$" in prose or "[[" in prose:
+            check_inline_markup(location, prose, errors)
     if display is not None:
         errors.append(f"{name}:{display}: unterminated math block")
     if h1 != 1:
@@ -258,6 +281,7 @@ def main():
         text = source.read_text()
         inside = source.is_relative_to(BASE)
         if inside and (source in textbooks or source.name == 'README.md'
+                       or (text.startswith("---\n") and "textbook-math" in text.partition("\n---")[0])
                        or source.parent.name in {'instances', 'topologies', 'mathematics', 'reference'}):
             check_layout(source.relative_to(ROOT), text, errors, textbook=source in textbooks)
             layout_count += 1

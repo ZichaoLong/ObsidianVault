@@ -1,6 +1,7 @@
 ---
 type: topology-definition
 status: active
+cssclasses: [textbook-math]
 tags: [tide, lh, timed-dag, positive-delay-graph]
 ---
 

@@ -1,6 +1,7 @@
 ---
 type: mathematical-instance-family
 status: active
+cssclasses: [textbook-math]
 tags: [tide, backbone, capacity, parameter-sharing]
 ---
 
@@ -23,7 +24,7 @@ $M$ 为包含首尾的层数。Settle 保持当前正典的 $D>M$；Timed 主周
 
 HB 继承[多跨度主绑定](hb-multiscale-weighted-message.md)与 [Settle 共同绑定](hb-settle-weighted-message.md)的全部函数和初态，再按本页替换尺寸、预算和参数归属。主表使用 group 分区；可选 hub 为非末层每位置 4 个、独立 H 区，末层只有 D。无 hub 时保留全部普通边。
 
-**FC 的统一绑定。** 复用上述主绑定的载荷、KV／SSD 状态与零初态、Agg、Read$^+$、encoded／self_attention 评分、Next 和 Full；全图只有 D 角色，来源类为 ext、DD。每个首层节点有入口 $(1,E_Dx_t)$，末层全部节点有输出端口。时间、Pos、窗口、衰减与卷积步长按 Settle 规则，$P_{\mathrm{in}}=D=M+2$。参数按[三档整体绑定](parameter-profiles.md)的节点／区域／层级归属，区域为 D 类型。这是一份新的完整比较绑定；[旧 FC 教学实例](fully-connected-layered-weighted-message.md)的混合参数归属保留，不套用本页计数。
+**FC 的统一绑定。** 复用上述主绑定的载荷、KV／SSD 状态与零初态、Agg、Read$^+$、encoded／`self_attention` 评分、Next 和 Full；全图只有 D 角色，来源类为 ext、DD。每个首层节点有入口 $(1,E_Dx_t)$，末层全部节点有输出端口。时间、Pos、窗口、衰减与卷积步长按 Settle 规则，$P_{\mathrm{in}}=D=M+2$。参数按[三档整体绑定](parameter-profiles.md)的节点／区域／层级归属，区域为 D 类型。这是一份新的完整比较绑定；[旧 FC 教学实例](fully-connected-layered-weighted-message.md)的混合参数归属保留，不套用本页计数。
 
 三组记忆仍为 K（全部 KV/sum）、S（全部 SSD/state）、X（D 用 KV，H 用 SSD）；无 hub 时 X 与 K 重合，表中去重。接收机制由独立的 agg_mode 选择，agg_profile 进一步绑定尺寸规则：来源残差、两种轻量自注意力及加宽自注意力，完整替换见 [HB §1.1](hb-multiscale-weighted-message.md#11-接收自注意力的完整替换)。主表分别列出四个配置并计入各自全部参数，计数见本页 §5.1。FC 同样可以替换，来源类仍为 ext、DD。
 
@@ -38,11 +39,11 @@ $$
 
 接收尺寸按 agg_profile：来源残差及两种轻量自注意力取 $p_a=d/8$；加宽自注意力取 $d_A=p_a=d$。轻量自注意力的 $d_A$ 固定为 64 或 128。所有自注意力每头宽度 32，头数为 $d_A/32$。这些尺寸使用既有局部函数，无需新增语义；来源 MLP 的 $p_a$ 与 Full 的 $d_f$ 是不同阶段的宽度。
 
-描述与区域评分统一取 region_profile=encoded_self_attention，按 [HB §1.2](hb-multiscale-weighted-message.md#12-共同编码与区域候选关系)绑定：$d_z=d/2$、$H_R=d/64$、每头 32 维、区域 FFN 宽度 $d_{\mathrm{rf}}=d$。区域块一层，主约束分配不启用总量头。这里扩大的是候选比较的表示，与接收 attention 的 $d_A$ 分别设置。
+描述与区域评分统一取 `region_profile=encoded_self_attention`，按 [HB §1.2](hb-multiscale-weighted-message.md#12-共同编码与区域候选关系)绑定：$d_z=d/2$、$H_R=d/64$、每头 32 维、区域 FFN 宽度 $d_{\mathrm{rf}}=d$。区域块一层，主约束分配不启用总量头。这里扩大的是候选比较的表示，与接收 attention 的 $d_A$ 分别设置。
 
 KV 每头宽度 32，头数 $d/32$，旋转频率及零距离偏置沿用主绑定。SSD 内部宽度 $d$，$d/32$ 个头，每头内容与状态宽度均 32，1 组，conv_size=4。其余固定增益、温度、窗口、时钟换算、残差尺度与归一化 epsilon 沿用主绑定；SSD 的可训练 norm 尺度仍计参数。
 
-参数采用 independent、region_shared、layer_shared 三档整组归属，HB 优先区域共享。两个共享档默认适配秩 $r_{\mathrm{ad}}=8$，同族可选 4、16；矩阵实际秩取 $\min(r_{\mathrm{ad}},a,b)$。它限制节点私有修正，不限制完整矩阵的秩或消息宽度；状态始终私有。共享说明、KV 基座例外及训练梯度归约均以参数绑定页为准。FC 每层一区，相同适配秩下两个共享档等价，实验无需重复；单节点组仍保留基座加适配器，三档参数量不保证严格有序。
+参数采用 independent、`region_shared`、`layer_shared` 三档整组归属，HB 优先区域共享。两个共享档默认适配秩 $r_{\mathrm{ad}}=8$，同族可选 4、16；矩阵实际秩取 $\min(r_{\mathrm{ad}},a,b)$。它限制节点私有修正，不限制完整矩阵的秩或消息宽度；状态始终私有。共享说明、KV 基座例外及训练梯度归约均以参数绑定页为准。FC 每层一区，相同适配秩下两个共享档等价，实验无需重复；单节点组仍保留基座加适配器，三档参数量不保证严格有序。
 
 ## 3. 二次幂预算与稠密对照
 

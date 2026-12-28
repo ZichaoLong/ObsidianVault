@@ -3,6 +3,7 @@ type: semantic-version-record
 status: active
 semantic-version: tide-core-5
 as-of: 2026-12-28
+cssclasses: [textbook-math]
 tags:
   - tide
   - semantic-version
@@ -55,7 +56,7 @@ tide-core-5 保持 TimedDAG 与 PositiveDelayGraph 的局部函数、参数顺�
 
 2026-11-15 的基线 [1f1c542](https://github.com/ZichaoLong/ObsidianVault/commit/1f1c542) 新增 [HB 多跨度拓扑](../topologies/hb-multiscale.md)、[LH-DAG／PDG](../topologies/lh-exploration.md)及 [role_bounded_quad](../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)；[5da2bb4](https://github.com/ZichaoLong/ObsidianVault/commit/5da2bb4) 增加 [Settle 位交换图](../topologies/hb-exchange.md)、三图共同绑定及两种完整参数配置。原 HB、旧发送函数与默认值保持，核心版本仍为 tide-core-5。新主实例收敛为 KV／SSD／混合三组，新增角色边界、参数共享和时间绑定须显式采用。当前多跨度图的时间候选收敛为 Timed 与 Settle，Settle 保持 $D>M$ 条件。这些提交不声明下游已经实现或采用。
 
-本轮复核收紧 role_bounded_quad 的描述空间：上下界必须由固定角色函数生成，保证 SelStep 在整个声明定义域上可行；原合法描述的数值函数保持。多跨度相位定理显式限定单位边时延，LH 层次深度改记 $d_{\mathrm{tree}}$，与载荷宽度 $d_{\mathrm{model}}$ 分开。HB 多跨度与位交换的带 hub 主图默认省去末层 H，`terminal_hubs=True` 可恢复上述基线的图；group／singleton 中保留节点与端口输出保持，mixed 中可能改变共同分配，采用时须记录此开关。四份正典和 Settle 的 $D>M$ 条件保持。
+本轮复核收紧 `role_bounded_quad` 的描述空间：上下界必须由固定角色函数生成，保证 SelStep 在整个声明定义域上可行；原合法描述的数值函数保持。多跨度相位定理显式限定单位边时延，LH 层次深度改记 $d_{\mathrm{tree}}$，与载荷宽度 $d_{\mathrm{model}}$ 分开。HB 多跨度与位交换的带 hub 主图默认省去末层 H，`terminal_hubs=True` 可恢复上述基线的图；group／singleton 中保留节点与端口输出保持，mixed 中可能改变共同分配，采用时须记录此开关。四份正典和 Settle 的 $D>M$ 条件保持。
 
 分组编码统一名称时，原 match 的 $B^{\mathrm{enc},g},C^{\mathrm{enc},g},b^{\mathrm{enc},g},d^{\mathrm{enc},g}$ 分别对应 $B^{\mathrm{score},g},C^{\mathrm{score},g},b^{\mathrm{score},g},a^{\mathrm{score},g}$；数值保持。区域证据和内容 key 使用各自参数。更换函数会改变后续状态；保留旧缓存继续与新模型从初态运行是两种比较，按[架构附录 S.1](../local-semantics/weighted-message/architecture-learning-note.md#s1-配置对应)声明。
 

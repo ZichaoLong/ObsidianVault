@@ -2,6 +2,7 @@
 type: teaching-instance
 status: proposed-binding
 created: 2026-11-04
+cssclasses: [textbook-math]
 tags:
   - tide
   - moe

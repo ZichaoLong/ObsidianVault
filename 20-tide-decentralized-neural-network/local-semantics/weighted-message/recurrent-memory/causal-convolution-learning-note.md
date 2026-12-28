@@ -115,7 +115,7 @@ $$
 
 ## 附录 S：配置、表示与继续
 
-配置名 conv_size、conv_stride 分别对应抽头数 $L_{\mathrm{conv}}$ 与抽头的逻辑时间间距 $\delta_{\mathrm{conv}}$，卷积权重和偏置逐模块声明。在逐逻辑时间排列的数组上，$\delta_{\mathrm{conv}}$ 对应通常卷积接口的 dilation；每个查询时间均可产生输出，输出采样的 stride 为 $1$。
+配置名 `conv_size`、`conv_stride` 分别对应抽头数 $L_{\mathrm{conv}}$ 与抽头的逻辑时间间距 $\delta_{\mathrm{conv}}$，卷积权重和偏置逐模块声明。在逐逻辑时间排列的数组上，$\delta_{\mathrm{conv}}$ 对应通常卷积接口的 dilation；每个查询时间均可产生输出，输出采样的 stride 为 $1$。
 
 若节点时间网格为 $\theta_t=Dt+\ell$，其中 $D\ge1,\ell\ge0$ 为固定整数、$t\in\mathbb N$ 为输入位置，取 $\delta_{\mathrm{conv}}=D$，则按输入位置排列的抽头间距和输出采样间隔均为 $1$。这些参数对应说明读取位置，带权数值仍按式 (2)—(3) 求值。两种记忆教材均使用当前项加历史槽的同一规则。
 

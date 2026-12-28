@@ -1,6 +1,7 @@
 ---
 type: implementation-reference
 status: active
+cssclasses: [textbook-math]
 tags: [tide, interface]
 ---
 
@@ -21,7 +22,16 @@ tags: [tide, interface]
 | R5 的 xor 邻居和 Hub 交换 | 固定邻接与结构计数 | 位序相同也须核对节点身份、边时延、分发树、收拢树、位置宽度与实际选择 |
 | 现有记忆部件 | 已定义的本地写入与读取 | 每候选、仅获选、公共入口三个写入流不同。改变持有者须重算状态、梯度与恢复 |
 
-[有理数核对](../examples/conditional_composition_checks.py)将构造二至五的标量递归与正时延事件求值比较，再把每个时刻分别切开，核对完整记录与最终切面。第一项沿用[残差专家检查](../examples/explicit_residual_moe_checks.py)。第六项的分配、接收和记忆分别有[部件核对](../examples/README.md)，不据此声称已经验证整网实现。
+构造二至五都把[独立标量递归](../examples/conditional_composition_checks.py)与正时延图求值逐项比较，再逐时刻切分，核对完整记录与最终切面。构造二用整数评分保证二的幂可用有理数精确表示。构造四枚举 $\{-2,-1,0,1,2\}$ 上的全部三步输入。
+
+| 构造 | 核对对象 | 算例或适用范围 |
+|---|---|---|
+| 残差专家 | [专家贡献、汇合与两轮状态](../examples/explicit_residual_moe_checks.py) | 无状态时输入 $2$，输出 $4$ |
+| 有限地址 | 整数评分下的归一化 | 半整数另用实数公式核对 |
+| 公共记忆 | 公共入口与私有写入 | 全体写入与仅获选者写入 |
+| 多条通路 | 四个入口独立更新 | 125 组三步输入 |
+| 混合传播 | 缺席与零强度消息 | 本路必到时输出同、记录不同 |
+| 持续带权 | [分配、接收与记忆部件](../examples/README.md) | 整网尚未验证 |
 
 ## 2. 不依赖设备的最小核对
 

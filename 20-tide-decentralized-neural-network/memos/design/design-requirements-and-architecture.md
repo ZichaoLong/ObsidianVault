@@ -3,6 +3,7 @@ type: mechanism-research-memo
 status: active
 created: 2026-10-27
 reviewed: 2026-12-28
+cssclasses: [textbook-math]
 tags:
   - tide
   - design

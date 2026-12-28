@@ -2,6 +2,7 @@
 type: migration-index
 status: reference
 as-of: 2026-12-28
+cssclasses: [textbook-math]
 tags:
   - tide
   - history
@@ -79,20 +80,20 @@ git show 133d638:20-tide-decentralized-neural-network/tide-mathematical-foundati
 
 | 原文件／部分 | 现行落点 |
 |---|---|
-| README、current-mainline 核心定位与学习路线 | [[../../README]]、[[../../reference/semantic-interface-index]] |
+| README、current-mainline 核心定位与学习路线 | [TIDE：数学教材与语义总览](../../README.md)、[数学符号与函数对应索引](../../reference/semantic-interface-index.md) |
 | 旧数学基础中的图、事件与切面定义 | 正典教材；不保留第二套核心定义 |
-| transition、状态嵌入、生长与节点细化 | [[../../memos/mathematics/function-preserving-growth]] |
-| kernel 分块、scan 与有限组合 | 图级条件见 [[../../timed-dag-chunk-prefill-learning-note|正典分块预填充教材]]；旧局部推导从 Git 历史追溯 |
-| owner、数值依赖与读出归因 | [[../../memos/mathematics/provenance-and-readout]] |
-| 自适应路由下界 | [[../../memos/mathematics/adaptive-routing-prefill-lower-bound]] |
-| selector、记忆、恢复与负载 | [[../../memos/design/weighted-message-design]] |
-| 训练困难、可归因比较与诊断 | [[../../memos/training/sparse-routing-risks-and-diagnostics]] |
+| transition、状态嵌入、生长与节点细化 | [函数保持生长的条件](../../memos/mathematics/function-preserving-growth.md) |
+| kernel 分块、scan 与有限组合 | 图级条件见 [正典分块预填充教材](../../timed-dag-chunk-prefill-learning-note.md)；旧局部推导从 Git 历史追溯 |
+| owner、数值依赖与读出归因 | [来源、聚合与读出](../../memos/mathematics/provenance-and-readout.md) |
+| 自适应路由下界 | [自适应路由的查询轮数下界](../../memos/mathematics/adaptive-routing-prefill-lower-bound.md) |
+| selector、记忆、恢复与负载 | [带权消息架构的设计空间与取舍](../../memos/design/weighted-message-design.md) |
+| 训练困难、可归因比较与诊断 | [稀疏路由的学习风险与诊断](../../memos/training/sparse-routing-risks-and-diagnostics.md) |
 | 执行能力、成本与物理映射 | 当前实现、设备映射和 profiling 由独立实验仓库维护；旧稿从 Git 历史追溯 |
-| LH 早期实现与语义设计来源 | [[lh-design-origins]]，不作为当前能力声明 |
-| 脑科学调查与数字模型启发 | [[../../memos/background/neuroscience-survey]]、[[../../memos/design/neuroscience-inspired-model-questions]] |
-| 编译器与 dataflow | [[../../memos/background/compiler-and-dataflow]] |
-| 统计力学与信息动力学 | [[../../memos/design/routing-statistics-and-physical-analogies]] |
-| SCC 旧迁移索引、学习路线 | [[../../resources/learning-resources]] |
+| LH 早期实现与语义设计来源 | [LH 实现与早期语义设计](lh-design-origins.md)，不作为当前能力声明 |
+| 脑科学调查与数字模型启发 | [人脑信号传播调查](../../memos/background/neuroscience-survey.md)、[脑科学启发的模型问题](../../memos/design/neuroscience-inspired-model-questions.md) |
+| 编译器与 dataflow | [编译器与 dataflow 的相关概念](../../memos/background/compiler-and-dataflow.md) |
+| 统计力学与信息动力学 | [路由统计与物理类比](../../memos/design/routing-statistics-and-physical-analogies.md) |
+| SCC 旧迁移索引、学习路线 | [按问题选读的学习资源](../../resources/learning-resources.md) |
 
 ## 退出的规则
 
@@ -125,7 +126,7 @@ git show 133d638:20-tide-decentralized-neural-network/tide-mathematical-foundati
 
 前次整理保留 KV 与分层实例的正文路径；下节记录随后完成的目录分层。历史章节号按对应提交解释。
 
-学习资源的早期书目来自 `133d638:20-tide-decentralized-neural-network/appendices/tide-directed-learning-roadmap.md`。
+早期学习书目见 `133d638:20-tide-decentralized-neural-network/appendices/tide-directed-learning-roadmap.md`。
 
 ## 2026-10-20 目录分层与拓扑拆分
 
@@ -133,23 +134,23 @@ git show 133d638:20-tide-decentralized-neural-network/tide-mathematical-foundati
 
 | 原正文路径 | 现行正文路径 |
 |---|---|
-| `local-architecture-learning-note.md` | [local-semantics/weighted-message/architecture-learning-note.md](../../local-semantics/weighted-message/architecture-learning-note.md) |
-| `region-allocation-learning-note.md` | [local-semantics/weighted-message/region-allocation-learning-note.md](../../local-semantics/weighted-message/region-allocation-learning-note.md) |
-| `weighted-kv-sparse-activation-example.md` | [local-semantics/weighted-message/kv-memory-learning-note.md](../../local-semantics/weighted-message/kv-memory-learning-note.md) |
-| `recurrent-memory-learning-note.md` | [local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md](../../local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md) |
-| `weighted-kv-layered-example.md` | [instances/fully-connected-layered-weighted-message.md](../../instances/fully-connected-layered-weighted-message.md) |
-| `hb-lattice-example.md` | [instances/hb-lattice-weighted-message.md](../../instances/hb-lattice-weighted-message.md) |
-| `semantic-interface-index.md` | [reference/semantic-interface-index.md](../../reference/semantic-interface-index.md) |
-| `local-architecture-implementation-checks.md` | [reference/weighted-message-implementation-checks.md](../../reference/weighted-message-implementation-checks.md) |
-| `semantic-versions.md` | [records/semantic-versions-and-adoption.md](../semantic-versions-and-adoption.md) |
-| `memos/history/document-revisions.md` | [records/history/document-revisions.md](document-revisions.md) |
-| `memos/history/migration-map.md` | [records/history/migration-map.md](migration-map.md) |
-| `memos/history/lh-history.md` | [records/history/lh-design-origins.md](lh-design-origins.md) |
-| `memos/architecture/local-architecture-design.md` | [memos/design/weighted-message-design.md](../../memos/design/weighted-message-design.md) |
-| `memos/learning-systems/local-architecture-research-questions.md` | [memos/training/weighted-message-research-questions.md](../../memos/training/weighted-message-research-questions.md) |
-| `memos/learning-systems/learning-risks-and-diagnostics.md` | [memos/training/sparse-routing-risks-and-diagnostics.md](../../memos/training/sparse-routing-risks-and-diagnostics.md) |
-| `memos/background/neuroscience-model-ideas.md` | [memos/design/neuroscience-inspired-model-questions.md](../../memos/design/neuroscience-inspired-model-questions.md) |
-| `memos/background/statistical-mechanics.md` | [memos/design/routing-statistics-and-physical-analogies.md](../../memos/design/routing-statistics-and-physical-analogies.md) |
+| local-architecture-learning-note.md | [local-semantics/weighted-message/architecture-learning-note.md](../../local-semantics/weighted-message/architecture-learning-note.md) |
+| region-allocation-learning-note.md | [local-semantics/weighted-message/region-allocation-learning-note.md](../../local-semantics/weighted-message/region-allocation-learning-note.md) |
+| weighted-kv-sparse-activation-example.md | [local-semantics/weighted-message/kv-memory-learning-note.md](../../local-semantics/weighted-message/kv-memory-learning-note.md) |
+| recurrent-memory-learning-note.md | [local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md](../../local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md) |
+| weighted-kv-layered-example.md | [instances/fully-connected-layered-weighted-message.md](../../instances/fully-connected-layered-weighted-message.md) |
+| hb-lattice-example.md | [instances/hb-lattice-weighted-message.md](../../instances/hb-lattice-weighted-message.md) |
+| semantic-interface-index.md | [reference/semantic-interface-index.md](../../reference/semantic-interface-index.md) |
+| local-architecture-implementation-checks.md | [reference/weighted-message-implementation-checks.md](../../reference/weighted-message-implementation-checks.md) |
+| semantic-versions.md | [records/semantic-versions-and-adoption.md](../semantic-versions-and-adoption.md) |
+| memos/history/document-revisions.md | [records/history/document-revisions.md](document-revisions.md) |
+| memos/history/migration-map.md | [records/history/migration-map.md](migration-map.md) |
+| memos/history/lh-history.md | [records/history/lh-design-origins.md](lh-design-origins.md) |
+| memos/architecture/local-architecture-design.md | [memos/design/weighted-message-design.md](../../memos/design/weighted-message-design.md) |
+| memos/learning-systems/local-architecture-research-questions.md | [memos/training/weighted-message-research-questions.md](../../memos/training/weighted-message-research-questions.md) |
+| memos/learning-systems/learning-risks-and-diagnostics.md | [memos/training/sparse-routing-risks-and-diagnostics.md](../../memos/training/sparse-routing-risks-and-diagnostics.md) |
+| memos/background/neuroscience-model-ideas.md | [memos/design/neuroscience-inspired-model-questions.md](../../memos/design/neuroscience-inspired-model-questions.md) |
+| memos/background/statistical-mechanics.md | [memos/design/routing-statistics-and-physical-analogies.md](../../memos/design/routing-statistics-and-physical-analogies.md) |
 
 [全连接分层拓扑](../../topologies/fully-connected-layered.md)与 [HB-Lattice 拓扑](../../topologies/hb-lattice.md)分别接收两份原实例中的节点、区域、边、端口与时间定义。位置编码、记忆配置、输入强度、传播和实际工作量保留在完整实例中。两篇实例的混合记忆绑定移到 §3，联合求值及成本覆盖各自声明的 KV 与循环模块。
 

@@ -32,6 +32,7 @@ jobs:
       - name: Check topology, allocation and attention mathematics
         run: |
           python3 20-tide-decentralized-neural-network/examples/backbone_capacity_checks.py
+          python3 20-tide-decentralized-neural-network/examples/chunk_contract_checks.py
           python3 20-tide-decentralized-neural-network/examples/conditional_composition_checks.py
           python3 20-tide-decentralized-neural-network/examples/explicit_residual_moe_checks.py
           python3 20-tide-decentralized-neural-network/examples/hb_compact_checks.py

@@ -1,6 +1,7 @@
 ---
 type: training-research-memo
 status: optional-research-questions
+cssclasses: [textbook-math]
 tags:
   - tide
   - training

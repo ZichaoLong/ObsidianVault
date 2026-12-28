@@ -4,7 +4,7 @@
  * cssclasses:
  *   - textbook-math
  *
- * The source remains portable Markdown. This snippet only changes rendering.
+ * The PDF heading rule also applies to ordinary notes in the vault.
  */
 
 .markdown-preview-view.textbook-math,
@@ -57,12 +57,21 @@
   break-after: avoid-page;
 }
 
-/* Keep display equations readable on narrow mobile screens. */
-.markdown-preview-view.textbook-math mjx-container[display="true"] {
+/* Numbered MathJax equations carry an inline min-width. Scroll their parent
+   so both ends remain reachable without widening the entire reading pane. */
+.markdown-preview-view.textbook-math .math-block {
   margin-block: 1.15em;
   overflow-x: auto;
+  /* MathJax font metrics can add a vertical scrollbar even to a single line. */
   overflow-y: hidden;
   scrollbar-width: thin;
+}
+
+.markdown-preview-view.textbook-math .math-block mjx-container[display="true"] {
+  margin-block: 0;
+  min-width: max-content;
+  padding-block: 0.3em;
+  overflow: visible;
 }
 
 /* Halmos tombstone at the end of each proof. */
@@ -83,16 +92,13 @@
     text-wrap: balance;
   }
 
+  /* Keep each heading with its content, including in non-math guides.
+     The desktop PDF exporter puts each top-level block in its own div. */
+  .print .markdown-preview-view > div:has(> :is(h1, h2, h3, h4, h5, h6)),
   .markdown-preview-view.textbook-math :is(h1, h2, h3, h4, h5, h6),
   .markdown-preview-view.textbook-math .callout-title {
     break-after: avoid-page;
     page-break-after: avoid;
-  }
-
-  .markdown-preview-view.textbook-math :is(h1, h2, h3, h4, h5, h6)
-    + :is(p, ul, ol, blockquote, .math, .math-block, mjx-container) {
-    break-before: avoid-page;
-    page-break-before: avoid;
   }
 
   .markdown-preview-view.textbook-math p {
@@ -100,18 +106,20 @@
     widows: 3;
   }
 
-  .markdown-preview-view.textbook-math :is(.math-block, mjx-container[display="true"], table, pre) {
+  /* Let long tables continue across pages with the header repeated. */
+  .markdown-preview-view.textbook-math :is(.math-block, tr, pre) {
     break-inside: avoid-page;
     page-break-inside: avoid;
   }
 
-  .markdown-preview-view.textbook-math mjx-container[display="true"] {
-    /* Keep superscripts and tall delimiters inside the unbroken print box.
-       Chromium discards the outer margin at a page boundary. */
+  .markdown-preview-view.textbook-math :is(td, th) code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .markdown-preview-view.textbook-math .math-block {
     margin-block: 0.85em;
-    padding-block: 0.3em;
-    overflow-x: visible;
-    overflow-y: visible;
+    overflow: visible;
   }
 
   /* Opt in only short callouts; long appendix callouts must remain splittable. */
@@ -121,11 +129,6 @@
   }
 
   .markdown-preview-view.textbook-math .callout[data-callout-metadata~="page"] {
-    break-before: page;
-    page-break-before: always;
-  }
-
-  .markdown-preview-view.textbook-math h2[data-heading^="附录 B"] {
     break-before: page;
     page-break-before: always;
   }

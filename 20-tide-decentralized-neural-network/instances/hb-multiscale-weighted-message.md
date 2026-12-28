@@ -1,6 +1,7 @@
 ---
 type: mathematical-instance
 status: active
+cssclasses: [textbook-math]
 tags: [tide, hb, weighted-message]
 ---
 
@@ -18,10 +19,10 @@ tags: [tide, hb, weighted-message]
 
 | 接口 | 完整选择 |
 |---|---|
-| Agg | agg_mode=source_residual，[来源分类聚合](../local-semantics/weighted-message/architecture-learning-note.md#21-来源分类与聚合)，类别与共享见下文，$\alpha_{\mathrm{agg}}=1$；自注意力替换见 §1.1 |
+| Agg | `agg_mode=source_residual`，[来源分类聚合](../local-semantics/weighted-message/architecture-learning-note.md#21-来源分类与聚合)，类别与共享见下文，$\alpha_{\mathrm{agg}}=1$；自注意力替换见 §1.1 |
 | $S_v,q_v^{\mathrm{init}}$, Upd, Mem, $p_v,G_v$ | D 取 KV 的相应函数，H 取 SSD；参数见 §2 |
 | Describe, Read | Read$^+$，local_score=encoded、region_score=self_attention，使用 §1.2 的共同编码与区域块；角色分配向描述增加上下界 |
-| SelStep | 默认 role_bounded_quad、区间模式、lower_base=received、固定增益 $\gamma=\gamma_{\max}=2$、固定阈值 $\eta=0$、$\tau_{\mathrm{sel}}=1$；三种分配对照和预算见 §3 |
+| SelStep | 默认 `role_bounded_quad`、区间模式、`lower_base=received`、固定增益 $\gamma=\gamma_{\max}=2$、固定阈值 $\eta=0$、$\tau_{\mathrm{sel}}=1$；三种分配对照和预算见 §3 |
 | Next | 全部候选保留 Upd；$Y_j=\{*\}$，正典容量 $K_j=\lvert\mathcal R_j\rvert$ |
 | Full | 在本次新状态上求 $G_v$，向所有出边／输出端口广播 $(c_v,G_v)$；$c_v=0$ 不执行 Full |
 | 输入 | 每个首层现存节点的入口注入 $(1,E_{\mathrm{role}(v)}x_t)$，两个 $E\in\mathbb R^{d\times d_{\mathrm{in}}}$ 为共享有限矩阵 |
@@ -71,7 +72,7 @@ $$
 
 **KV。** 采用 [KV 教材](../local-semantics/weighted-message/kv-memory-learning-note.md)的空缓存初态、Upd、sum 描述和完整 Attention／前馈内容函数。$H_{\mathrm{att}}=4,d_h=32$；共享配置默认 $r_a=8$（尺寸对照取 $\min(r_{\mathrm{ad}},d)$），独立配置按 §4 取 $r_a=d$ 的完整投影表示；窗口为 $T_v=128P_{\mathrm{in}}$ 个逻辑时间，短期率 $\beta_{\mathrm{short}}=\log2/(8P_{\mathrm{in}})$、长期率零。Full 每头旋转全部 32 维，频率 $10^{-4\cdot2(a-1)/32}$；距离偏置取零，$\alpha_{\mathrm{att}}=\alpha_{\mathrm{ff}}=1$。sum 描述不额外使用查询旋转。其余投影、摘要与前馈矩阵按教材给定形状，是有限可训练参数。
 
-**SSD。** 采用 [SSD 教材](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md)的零矩阵、零摘要与空缓存初态，全部 Upd、state 描述及内容公式。4 头、1 组、$d_m=32,d_k=32$，短卷积 conv_size=4；矩阵被动衰减零，摘要短期率 $\log2/(8P_{\mathrm{in}})$、长期率零，output_norm_eps=$10^{-5}$，$\alpha_{\mathrm{mem}}=\alpha_{\mathrm{ff}}=1$。有限的投影、卷积系数、$A^{\log},b^\Delta,D_h$、归一化尺度、读取与前馈矩阵均按教材形状给定。
+**SSD。** 采用 [SSD 教材](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md)的零矩阵、零摘要与空缓存初态，全部 Upd、state 描述及内容公式。4 头、1 组、$d_m=32,d_k=32$，短卷积 `conv_size=4`；矩阵被动衰减零，摘要短期率 $\log2/(8P_{\mathrm{in}})$、长期率零，`output_norm_eps`=$10^{-5}$，$\alpha_{\mathrm{mem}}=\alpha_{\mathrm{ff}}=1$。有限的投影、卷积系数、$A^{\log},b^\Delta,D_h$、归一化尺度、读取与前馈矩阵均按教材形状给定。
 
 位置和卷积有两种明确的对照口径。主候选采用输入周期换算：Timed 的 $\operatorname{Pos}_v(\theta)=(\theta-1)/P_{\mathrm{in}}$；Settle 用 $(\theta-r_v)/P_{\mathrm{in}}$，故对齐作用处为输入位置 $t$。相对旋转中逐节点常数偏移抵消。Timed 的 conv_stride=1，覆盖相邻逻辑槽；Settle 的 conv_stride=$D$，覆盖相邻输入位置。如此比较的是各时间结构下的实用局部配置。若要**只改边时延**，在共同 $D>M$ 下比较 Timed 与 Settle，须给两侧固定相同日程以及相同 Pos、逻辑窗口、衰减、conv_stride。两种口径分别标注，不把多项变化归因于一项。
 
@@ -113,18 +114,14 @@ $$
 
 ## 5. 精确求值与输出依赖
 
-HB 全部边增加区域秩。给定完整外部输入窗口及左切面，可以按区域序先收齐该区整个时间窗口的驱动，再调用 KV／SSD 的精确块构造，产生所有 Read、选择、Full 和下游消息。区域头无持久历史，Upd 不依赖选择结果；SSD 已知驱动后可使用仿射复合，KV 使用带原时间的写入前缀及查询。因此满足分块教材的局部见证与严格分层整块定理。这里没有承诺任何特定内核的吞吐或串行深度。
+HB 的每条边都严格增加区域秩。给定外部输入窗口和左切面，按区域序收齐每区整窗驱动，即可用 KV／SSD 的精确块构造求出全部 Read、选择、Full 和下游消息。区域头无持久历史，Upd 不依赖选择。SSD 用仿射复合，KV 用带原时间的写入前缀及查询，满足分块教材的局部见证与严格分层整块定理。定理不限定内核吞吐或串行深度。
 
-切面继续保存每节点状态、单点区域历史和在途消息；在 Timed 的输入周期边界通常仍有迟到消息，不能清空。严格 Settle 在完整输入位置的间隔切面没有跨位置消息，但节点记忆仍传递历史。
+切面保存节点状态、单点区域历史和在途消息。Timed 的周期边界可能仍有迟到消息。严格 Settle 的位置间切面没有在途消息，节点记忆仍传递历史。
 
-输出就绪不增加另一项语义规则。完整驱动、旧状态、Read、SelStep 和 Full 已决定端口值何时可以精确求出。以输入在时刻 0、4 的示意为例：旧输入经时延 6、新输入经时延 2 在时刻 6 合并，聚合只写一次；Settle 版中同源各路径一起到达，则会形成不同的写入和选择。Settle 版仍从历史状态读取旧输入，并非完全没有跨 token 信息。
+端口值何时确定取决于完整驱动、旧状态、Read、SelStep 和 Full。例如时刻 0、4 的输入分别经时延 6、2 在时刻 6 合并，聚合只写一次。Settle 中同源各路径同时到达，写入和选择可能不同，旧输入仍可经历史状态读出。
 
-若节点时刻 5 的接收更新尚未求出，时刻 6 读取其新旧记忆的结果也尚未确定；这不要求等待时刻 5 的 Full，因为本支线 Next 直接保留 Upd。若同区 A、B 都是时刻 6 的候选，A 的控制可依赖 B 的描述，即使没有 B 到 A 的消息边；不要求先求 B 的 Full。若潜在父节点 P 的选择尚未决定，就还不知道 P 会不会在该时刻发送：选择确定 $c_P=0$ 后可以确认缺席，无需执行一个不存在的 Full。区域拆分能去掉共同选择的依赖，仍保留真实消息和自身历史的依赖。
+时刻 6 读取记忆须等时刻 5 的接收更新，因 Next 直接保留 Upd，无需等时刻 5 的 Full。若 A、B 同为时刻 6 的区域候选，即便没有 B 到 A 的边，A 的控制也可依赖 B 的描述，无需先求 B 的 Full。父节点 P 的选择未定时，发送也可能未定。一旦 $c_P=0$，即可确认缺席并跳过 Full。拆分区域可移除共同选择的依赖，消息和自身历史的依赖仍在。
 
-这些区别说明最短消息路径不是自动的物理时延保证。它也不意味着所有输出都要等整张网络：只要本输出的完整依赖已求出，就可产生该端口记录，无关的更晚消息可继续推进。
+只要一个端口的完整依赖已求出，就可交付该端口记录，无关消息可继续推进。最短消息路径不保证物理低时延。语言任务可用 Pronounce 读取记录，窗口、prefill／decode 组织、状态和 next-token 规则由下游确定。
 
-语言任务外接 Pronounce 可消费这些记录；其窗口、prefill／decode 组织、状态和 next-token 规则属于下游，本仓库不进一步设计该头。
-
-连接和时间核对见[HB／LH 程序](../examples/hb_lh_checks.py)；局部公式沿各记忆教材与角色分配的核对程序验证。这里没有执行整网神经数值实现或训练。
-
-尺寸扩展、FC 统一绑定、二次幂预算及主干参数范围统一见[比较绑定](backbone-comparison.md)；原宽图主配置不被窄图覆盖。
+[HB／LH 程序](../examples/hb_lh_checks.py)核对连接和时间，各记忆与角色分配程序核对局部公式。这里未实现或训练整网。尺寸扩展、FC 统一绑定、二次幂预算及主干参数范围见[比较绑定](backbone-comparison.md)，窄图与原宽图主配置并存。

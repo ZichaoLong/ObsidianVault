@@ -1,6 +1,7 @@
 ---
 type: mathematical-research-memo
 status: retained-derivation
+cssclasses: [textbook-math]
 tags:
   - tide
   - mathematics

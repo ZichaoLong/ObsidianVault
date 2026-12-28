@@ -339,7 +339,7 @@ $$
 \qquad \mathcal K_K=\operatorname{RefBlock}_K.
 $$
 
-$\operatorname{BatchState}_K,\operatorname{BatchNode}_K,\operatorname{BatchRegionState}_K,\operatorname{BatchRegion}_K$ 分别表示节点状态、节点状态与输出、区域状态、区域状态与输出见证。下面用 $(v,\Theta)$ 或 $(j,I)$ 写出常用范围的别名；窗口、边界签名和覆盖的准备／选择作用一经固定，两种写法表示同一个函数。
+对单个节点，用 $\operatorname{BatchState}_K$ 表示状态见证，同时求完整输出时用 $\operatorname{BatchNode}_K$。对整个区域，相应的见证为 $\operatorname{BatchRegionState}_K$ 和 $\operatorname{BatchRegion}_K$。下面用 $(v,\Theta)$ 或 $(j,I)$ 写出常用范围的别名；窗口、边界签名和覆盖的准备／选择作用一经固定，两种写法表示同一个函数。
 
 ### 3.1 语义作用与成本标记
 
@@ -1181,7 +1181,7 @@ $$
 \tag{36}
 $$
 
-每段可以使用不同的精确联合契约，只要结果满足同一接口。正时延图教材 §7 采用完全相同的定义，允许有限输入 DAG 以外的规格。
+每段可以使用不同的精确联合契约，只要结果满足同一接口。[[positive-delay-graph-finite-cut-learning-note#4.6 跨过几个切面|正时延图教材 §4.6]] 用同一复合规则处理带反馈的区间。
 
 ### 8.2 输入前缀不变性
 
