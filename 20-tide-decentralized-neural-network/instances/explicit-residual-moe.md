@@ -41,7 +41,7 @@ $A$ 是本次激活的专家集合；$a_i$ 是本次控制，不是持久状态�
 
 ## 3. 无状态绑定
 
-以下给出[节点接口](../timed-dag-region-selector-learning-note.md#4-节点的局部函数)与[区域接口](../timed-dag-region-selector-learning-note.md#5-区域候选集合选择函数选择历史与状态采用)的全部取值。各节点状态集合与区域历史集合均为单点，初态为 $*$；Upd、Next 恒返回 $*$，$\kappa=1$，描述模式取 Read$^0$。所有控制集合取 $\mathbb R$。
+以下给出[节点接口](../tide-learning-note.md#4-节点的局部函数)与[区域接口](../tide-learning-note.md#5-区域候选集合选择函数选择历史与状态采用)的全部取值。各节点状态集合与区域历史集合均为单点，初态为 $*$；Upd、Next 恒返回 $*$，$\kappa=1$，描述模式取 Read$^0$。所有控制集合取 $\mathbb R$。
 
 ### 3.1 接收与描述
 

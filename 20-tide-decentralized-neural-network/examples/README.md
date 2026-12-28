@@ -4,7 +4,7 @@
 
 | 程序 | 核对范围 |
 |---|---|
-| [conditional_composition_checks.py](conditional_composition_checks.py) | [条件内容](../instances/conditional-compositions.md)的独立标量递归与正时延图求值比较，逐时刻中断，包含平局、缺席、零强度、私有写入与通路交换 |
+| [conditional_composition_checks.py](conditional_composition_checks.py) | [共同教材 §8.6](../tide-learning-note.md#86-手算一次中断)的五条在途消息与错误边界反例。[条件内容](../instances/conditional-compositions.md)的独立标量递归与正时延图求值比较，逐时刻中断，包含平局、缺席、零强度、私有写入与通路交换 |
 | [positive_delay_graph_reference.py](positive_delay_graph_reference.py) | 正时延图的有限切面、规范记录与分段继续 |
 | [explicit_residual_moe_checks.py](explicit_residual_moe_checks.py) | 专家贡献、显式残差合并、两轮局部状态与工作量；展示也读取其轨迹 |
 | [region_allocation_checks.py](region_allocation_checks.py) | 区域发送公式、独立活动集求解、导数与零温边界 |

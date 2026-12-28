@@ -37,7 +37,7 @@ tags:
 
 SettleGraph 向 TimedDAG 保留图对象、端口和局部函数，重索引位置坐标并补齐空档状态；TimedDAG 记录逐切面限制后得到 PositiveDelayGraph 的相容记录族。分块求值研究固定语义下的联合函数。
 
-局部架构是这些正典允许的一条特化支线。[共同架构 §6](../local-semantics/weighted-message/architecture-learning-note.md#6-数值性质的组合)给出局部条件与组合结论；[区域分配 §7—8](../local-semantics/weighted-message/allocation-analysis-learning-note.md#7-温度极限与硬选择)验证具体发送函数的适用范围。
+两条局部支线选择同一组类型中的不同函数。带权消息的[共同架构 §6](../local-semantics/weighted-message/architecture-learning-note.md#6-数值性质的组合)给出局部条件与组合结论；[分析篇 §7—8](../local-semantics/weighted-message/allocation-analysis-learning-note.md#7-温度极限与硬选择)验证具体发送函数的适用范围。
 
 共同语义是类型与因果顺序的定义处。下文 $A$ 在图元组中表示边集，选择结果写 $\mathcal A_{j,\theta}$。$P$ 是载荷集合，$P_{v,\theta}$ 是准备作用。参数统计另用 $P_{\rm bb},A_{\rm bb}$。$\rho$ 将节点映到区域。$K_i$ 在输入端口上表示位置域，$K_j$ 在区域上表示激活容量，按对象类型区分。$[L]$ 从零开始，若专家编号为 $1,\ldots,n$ 则显式写出。$W_b$ 按到达时间含等号，$Q_b$ 用 Next 后的持久状态。
 
@@ -51,7 +51,7 @@ SettleGraph 向 TimedDAG 保留图对象、端口和局部函数，重索引位�
 | $\mathsf I,\mathsf O,\gamma,\varepsilon$ | 输入／输出端口及其所属节点 |
 | $\operatorname{In}(v),\operatorname{Out}(v),\operatorname{InPort}(v),\operatorname{OutPort}(v)$ | 节点的入边、出边、输入端口与输出端口集合 |
 | $J,\rho,\mathcal R_j$ | 区域标识、节点归属与区域成员 |
-| $\theta,t,\iota_i(k)$ | 逻辑时间、输入位置、端口位置的注入时间 |
+| $\theta,t,K_i,\iota_i(k)$ | 逻辑时间、输入位置、输入端口的位置域、第 $k$ 个位置的注入时间 |
 | $P,P_\bot$ | 消息承载值空间及增加缺席标记后的空间 |
 | $\mathsf{Atom}_v,B_{v,\theta}$ | 可到达节点的带来源原子、完整时间纤维 |
 | $\mathcal C_{j,\theta},\mathcal A_{j,\theta}$ | 候选集合、激活集合 |
@@ -61,11 +61,21 @@ SettleGraph 向 TimedDAG 保留图对象、端口和局部函数，重索引位�
 
 SettleGraph 用 $\theta_{v,t}=Dt+r_v$ 与端口日程对齐；$q_v^{[t]}=q_v^{Dt}$、$y_j^{[t]}=y_j^{Dt}$ 是位置边界状态。其简写 $h_{v,t}$ 等均表示时间 $\theta_{v,t}$ 的同名坐标。一般图的状态上标 $\theta$ 始终为逻辑时间。
 
-局部支线的正典容量 $K_j$ 由所选发送函数绑定：基础硬选择及区域阈值的配对硬函数取 $k_j$，其余已定义函数取区域大小，包含指定总量的零温函数。$k_j$ 在约束分配和按比例分配中限制发送强度之和，在前两种硬函数中限制激活数。选择温度 $\tau_{\mathrm{sel}}$ 与描述模式 $\tau_j$ 分别命名。
+带权消息支线的正典容量 $K_j$ 由所选发送函数绑定：基础硬选择及区域阈值的配对硬函数取 $k_j$，其余已定义函数取区域大小，包含指定总量的零温函数。$k_j$ 在约束分配和按比例分配中限制发送强度之和，在前两种硬函数中限制激活数。选择温度 $\tau_{\mathrm{sel}}$ 与描述模式 $\tau_j$ 分别命名。
 
 ## 局部支线的符号与定义归属
 
-### 共同接口与状态
+### 基础传播与条件内容
+
+| 符号 | 含义与定义入口 |
+|---|---|
+| $s,e_i,m$ | [一段条件计算](../local-semantics/conditional-residual/conditional-residual-learning-note.md#11-输入边与时间)的入口、内容节点与汇合点。各自的区域分别选择 |
+| $a,I(a),B(x),b$ | [寻址与基础值](../local-semantics/conditional-residual/conditional-residual-learning-note.md#12-基础值与可用候选)中的地址、地址给出的候选编号集、基础函数值和发送的向量。这里 $b$ 为向量，区间转导处的 $b$ 为时间切面 |
+| $\eta,k,N,g_i$ | [选择与返回](../local-semantics/conditional-residual/conditional-residual-learning-note.md#13-从得分到返回值)的严格阈值、激活数上界、分母所用的集合与贡献系数。$N$ 可取全部候选或仅取入选者 |
+| $H,B_s,H_i$ | [历史的归属](../local-semantics/conditional-residual/conditional-residual-learning-note.md#3-历史应放在哪里)中入口更新、入口可见表示与各支路更新。状态在各自节点上保存 |
+| $h,R,L,n$ | [有限分发图](../topologies/local-lanes.md#2-全部节点与区域)的树高、位置数、轮数与每个内容区的节点数。$R=2^h$ |
+
+### 带权消息的共同接口与状态
 
 | 符号或函数 | 含义与唯一的定义入口 |
 |---|---|
@@ -83,17 +93,17 @@ SettleGraph 用 $\theta_{v,t}=Dt+r_v$ 与端口日程对齐；$q_v^{[t]}=q_v^{Dt
 |---|---|
 | $w_v,\mu_v^{\max}$ | [区域分配 §2.1](../local-semantics/weighted-message/region-allocation-learning-note.md#21-接收与发送上限)：截断接收量与固定最大倍率给出的节点发送上限 |
 | $\operatorname{Score}_v,s_v^{\mathrm{loc}}$ | [区域分配 §2.3](../local-semantics/weighted-message/region-allocation-learning-note.md#23-节点评分与节点描述)：从当前接收、当前特征与记忆描述产生实数评分的函数及其输出 |
-| $f_v$ | [区域分配 §3.1](../local-semantics/weighted-message/region-scoring-learning-note.md#31-拼接评分)：供拼接评分、拼接区域证据、拼接上下文增益及 [encoded 编码](../local-semantics/weighted-message/region-scoring-learning-note.md#371-节点编码与局部读出)使用的特征 |
-| $E_v^{h,g}$ | [区域分配 §3.2](../local-semantics/weighted-message/region-scoring-learning-note.md#32-分组匹配评分)：当前内容、记忆、统计的分组编码；score、reg、key 用途默认参数独立，key 只使用 mem 组 |
-| $s_v^{\mathrm{cat}},s_v^{\mathrm{match}}$ | [区域分配 §3.1—3.3](../local-semantics/weighted-message/region-scoring-learning-note.md#33-所选局部评分)：拼接与分组匹配两种构造所得评分；match 独立编码内容、记忆与统计量 |
-| $x_v^{\mathrm{sel}},K_v^{\mathrm{sel}}$ | [区域分配 §3.6](../local-semantics/weighted-message/region-scoring-learning-note.md#36-区域-attention-评分)：区域 Attention 评分所需的当前内容投影与记忆 key；后者选择 content_stats／content，宽度相同 |
-| $z_v^E,\widehat z_v$ | [区域分配 §3.7](../local-semantics/weighted-message/region-scoring-learning-note.md#37-共同编码与候选自注意力)：共同编码与候选自注意力的区域表示；编码供局部读出及可选证据复用，$\widehat z_v$ 仅用于修正评分，不传给 Full |
+| $f_v$ | [评分篇 §3.1](../local-semantics/weighted-message/region-scoring-learning-note.md#31-拼接评分)：供拼接评分、拼接区域证据、拼接上下文增益及 [encoded 编码](../local-semantics/weighted-message/region-scoring-learning-note.md#371-节点编码与局部读出)使用的特征 |
+| $E_v^{h,g}$ | [评分篇 §3.2](../local-semantics/weighted-message/region-scoring-learning-note.md#32-分组匹配评分)：当前内容、记忆、统计的分组编码；score、reg、key 用途默认参数独立，key 只使用 mem 组 |
+| $s_v^{\mathrm{cat}},s_v^{\mathrm{match}}$ | [评分篇 §3.1—3.3](../local-semantics/weighted-message/region-scoring-learning-note.md#33-所选局部评分)：拼接与分组匹配两种构造所得评分；match 独立编码内容、记忆与统计量 |
+| $x_v^{\mathrm{sel}},K_v^{\mathrm{sel}}$ | [评分篇 §3.6](../local-semantics/weighted-message/region-scoring-learning-note.md#36-区域-attention-评分)：区域 Attention 评分所需的当前内容投影与记忆 key；后者选择 content_stats／content，宽度相同 |
+| $z_v^E,\widehat z_v$ | [评分篇 §3.7](../local-semantics/weighted-message/region-scoring-learning-note.md#37-共同编码与候选自注意力)：共同编码与候选自注意力的区域表示；编码供局部读出及可选证据复用，$\widehat z_v$ 仅用于修正评分，不传给 Full |
 | $\Phi_v,z_v^{\mathrm{reg}}$ | [区域分配 §2.2](../local-semantics/weighted-message/region-allocation-learning-note.md#22-由节点特征确定发送总量)：从当前接收、当前特征与记忆描述产生区域证据的函数及其输出；cat／grouped 见[§3.4](../local-semantics/weighted-message/region-scoring-learning-note.md#34-区域证据)，复用编码的 encoded 见[§3.7.4](../local-semantics/weighted-message/region-scoring-learning-note.md#374-描述控制与一次计算)；固定控制取零证据 |
 | $D_v^{\mathrm{reg,ind}},D_v^{\mathrm{reg,att}}$ | [§2.3](../local-semantics/weighted-message/region-allocation-learning-note.md#23-节点评分与节点描述)的四元组与[§3.6.3](../local-semantics/weighted-message/region-scoring-learning-note.md#363-扩展节点描述)的六元组：cat／match 配 ind／att 时，供指定总量与区域阈值使用的节点描述 |
 | $\gamma_v,\mu_v,D_v^{\mathrm{ind}},D_v^{\mathrm{att}}$ | [区域分配 §4.1.3](../local-semantics/weighted-message/region-allocation-learning-note.md#413-节点增益与固定阈值分配)：固定或拼接上下文增益、接收相关发送量，以及 cat／match 配 ind／att 时的三元组／五元组描述 |
-| $D_v^E,D_v^{E,\mathrm{role}}$ | [区域分配 §3.7.4](../local-semantics/weighted-message/region-scoring-learning-note.md#374-描述控制与一次计算)：encoded 配 ind／self_attention 时的四元组描述及角色边界扩展；区域证据按所选发送规则追加 |
+| $D_v^E,D_v^{E,\mathrm{role}}$ | [评分篇 §3.7.4](../local-semantics/weighted-message/region-scoring-learning-note.md#374-描述控制与一次计算)：encoded 配 ind／self_attention 时的四元组描述及角色边界扩展；区域证据按所选发送规则追加 |
 | $\operatorname{Describe}_v[\operatorname{Mem}_v,p_v]$ | [区域分配 §5.1](../local-semantics/weighted-message/region-allocation-learning-note.md#51-从所选函数得到完整返回)：选定各部件后，组装所需描述的完整函数 |
-| $Q_j^{\mathrm{sel}}$ | [区域分配 §3.6.4](../local-semantics/weighted-message/region-scoring-learning-note.md#364-query-与最终评分)：att 的共同 query；区域控制与角色分配按 $w_v$ 汇集，节点增益描述另可选 $\mu_v$ |
+| $Q_j^{\mathrm{sel}}$ | [评分篇 §3.6.4](../local-semantics/weighted-message/region-scoring-learning-note.md#364-query-与最终评分)：att 的共同 query；区域控制与角色分配按 $w_v$ 汇集，节点增益描述另可选 $\mu_v$ |
 | $s_v$ | 最终评分：ind 直接取 $s_v=s_v^{\mathrm{loc}}$；att 使用[§3.6.4](../local-semantics/weighted-message/region-scoring-learning-note.md#364-query-与最终评分)的共同 query 匹配；self_attention 使用[§3.7.3](../local-semantics/weighted-message/region-scoring-learning-note.md#373-逐候选加工与最终评分)的逐候选关系修正 |
 | $W^{\mathrm{recv}},M^{\max},b^{\mathrm{recv}},U$ | [区域分配 §2.1](../local-semantics/weighted-message/region-allocation-learning-note.md#21-接收与发送上限)：截断接收之和、节点上限之和，以及允许发送总量的下界与上界 |
 | $\bar z_j^{\mathrm{reg}},f_j^{\mathrm{reg}},\xi_j,B$ | [区域分配 §2.2](../local-semantics/weighted-message/region-allocation-learning-note.md#22-由节点特征确定发送总量)：接收加权证据、区域头输入、区间内比例与指定总量；$B=b^{\mathrm{recv}}+\xi_j(U-b^{\mathrm{recv}})$ |
@@ -105,9 +115,9 @@ SettleGraph 用 $\theta_{v,t}=Dt+r_v$ 与端口日程对齐；$q_v^{[t]}=q_v^{Dt
 | $c^0$ | [区域分配 §4.4.2](../local-semantics/weighted-message/region-allocation-learning-note.md#442-指定总量的零温分配)：指定总量的零温分配，按评分依次填入节点允许的发送量 |
 | $F(\mu),b,k,\eta,(t_v),\tau_{\mathrm{sel}}$ | [区域分配 §4.1.3](../local-semantics/weighted-message/region-allocation-learning-note.md#413-节点增益与固定阈值分配)：节点增益与固定阈值分配的可行集、总量下限 $b=\min(1,M)$、上限、阈值、调整后评分和温度 |
 | $a_v,Z,p_v^{\mathrm{sel}}$ | [Attention 份额](../local-semantics/weighted-message/region-allocation-learning-note.md#42-通过-attention-份额分配)：三种 Attention 发送规则共同使用的基权重、归一化分母与内部份额 |
-| $\lambda,T$ | [区域分配 §6.1—6.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#61-一个标量乘子)：求解器乘子与当前由等式固定的总量；$T$ 可为起作用的上下界或模型指定的 $B$ |
-| $x_v^{\mathrm{resp}},a_v^{\mathrm{resp}},e_v^{\mathrm{resp}}$ | [区域分配 §6.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#62-约束分配的反向)：实际响应点 $t_v-\lambda$ 及在此处对自变量、发送上限的响应导数 |
-| $x_v^{\mathrm{bracket}}$ | [区域分配附录 S.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s2-标量求解与隐式反向)：用于构造求根区间的逆响应点 |
+| $\lambda,T$ | [分析篇 §6.1—6.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#61-一个标量乘子)：求解器乘子与当前由等式固定的总量；$T$ 可为起作用的上下界或模型指定的 $B$ |
+| $x_v^{\mathrm{resp}},a_v^{\mathrm{resp}},e_v^{\mathrm{resp}}$ | [分析篇 §6.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#62-约束分配的反向)：实际响应点 $t_v-\lambda$ 及在此处对自变量、发送上限的响应导数 |
+| $x_v^{\mathrm{bracket}}$ | [分析篇附录 S.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s2-标量求解与隐式反向)：用于构造求根区间的逆响应点 |
 
 ### 记忆模块与共用部件
 
@@ -132,17 +142,17 @@ SettleGraph 用 $\theta_{v,t}=Dt+r_v$ 与端口日程对齐；$q_v^{[t]}=q_v^{Dt
 |---|---|
 | memory_family、read_mode 与完整组合 | [共同架构附录 S.1](../local-semantics/weighted-message/architecture-learning-note.md#s1-配置对应)；read_mode 对应描述模式，指定 Read 所用的快照 |
 | memory_read、记忆尺寸、窗口和位置 | 各记忆教材附录；memory_read 指定该模块的 Mem 读取函数 |
-| local_score、region_score、region_key、region_evidence | [区域分配附录 S.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)；分别选择局部评分、区域评分、记忆 key 与区域证据 |
+| local_score、region_score、region_key、region_evidence | [分析篇附录 S.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)；分别选择局部评分、区域评分、记忆 key 与区域证据 |
 | selection_mode、区域控制、增益、温度与正则 | 同一[配置表](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)，同时列出配对函数、描述类型与容量 |
-| role_bounded_quad／role_bounded_shannon、bound_role、beta／alpha、total_mode、lower_base | [区域分配 S.4](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s4-角色分配的配置与边界)；普通、固定通过与有限保底，区间或指定总量，接收／增益上限下界 |
-| encoded、self_attention 及描述／区域尺寸 | [区域分配 S.5](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s5-编码与区域自注意力)；节点编码、局部读出与区域关系块 |
+| role_bounded_quad／role_bounded_shannon、bound_role、beta／alpha、total_mode、lower_base | [分析篇 S.4](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s4-角色分配的配置与边界)；普通、固定通过与有限保底，区间或指定总量，接收／增益上限下界 |
+| encoded、self_attention 及描述／区域尺寸 | [分析篇 S.5](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s5-编码与区域自注意力)；节点编码、局部读出与区域关系块 |
 | conv_stride 及其时间单位 | [短卷积附录 S](../local-semantics/weighted-message/recurrent-memory/causal-convolution-learning-note.md#附录-s配置表示与继续) |
 
 SettleGraph 的 $r_v$ 保持节点秩的含义；带权消息的接收强度统一记为 $r_v^{\mathrm{in}}$。边集沿用 $A$，激活集合沿用 $\mathcal A$。
 
 ## 局部函数
 
-类型定义见 [TimedDAG §4--5](../timed-dag-region-selector-learning-note.md#4-节点的局部函数)、[SettleGraph §3--5](../settlegraph-learning-note.md#3-来源原子与时间纤维) 与 [正时延图 §1](../positive-delay-graph-finite-cut-learning-note.md#14-内部消息输出和局部函数)。
+类型与顺序见[共同语义 §4--5](../tide-learning-note.md#4-节点的局部函数)。分工见[同篇 §5.7](../tide-learning-note.md#57-节点为什么可以有不同职责)。在特定图上使用这些函数见[SettleGraph §3--5](../settlegraph-learning-note.md#3-来源原子与时间纤维) 与 [正时延图 §1](../positive-delay-graph-finite-cut-learning-note.md#14-内部消息输出和局部函数)。
 
 | 名称 | 定义域与值域 |
 |---|---|
@@ -158,11 +168,11 @@ SettleGraph 的 $r_v$ 保持节点秩的含义；带权消息的接收强度统�
 
 $\mathsf{Allowed}_{j,C}=\{A'\subseteq C:|A'|\le K_j\}$。空候选返回 $(\varnothing,(),y)$。Next 的调用为 $\operatorname{Next}_v(q,q^{\mathrm{cmp}},\theta,h,a,c)$；Full 的调用为 $\operatorname{Full}_v(q^{\mathrm{cmp}},\theta,h,c)$。Next 与下一选择历史只使用 Full 以前确定的量，不调用或重算 Full。节点状态与区域历史分别归属，固定参数可以共享。
 
-三层均保留上述类型。广播实例另选 $\operatorname{EmitValue}_v:S_v\times\mathbb N\times X_v\times\mathsf C_v\to P$，并取 $\operatorname{Full}_v=\Delta_v\circ\operatorname{EmitValue}_v$。[共同架构 §3—5](../local-semantics/weighted-message/architecture-learning-note.md#3-状态与记忆描述)给出函数绑定与描述空间相容性，区域分配教材给出 SelStep 的数值函数。记忆模块分别提供状态、Upd、Mem 和 Full 所用的内容函数。
+各图结构都保留上述类型。广播实例另选 $\operatorname{EmitValue}_v:S_v\times\mathbb N\times X_v\times\mathsf C_v\to P$，并取 $\operatorname{Full}_v=\Delta_v\circ\operatorname{EmitValue}_v$。[共同架构 §3—5](../local-semantics/weighted-message/architecture-learning-note.md#3-状态与记忆描述)给出函数绑定与描述空间相容性，区域分配教材给出 SelStep 的数值函数。记忆模块分别提供状态、Upd、Mem 和 Full 所用的内容函数。
 
 ## 作用、结果与调用标签
 
-定义见 [TimedDAG §6.4](../timed-dag-region-selector-learning-note.md#64-节点事件区域选择事件与四类作用)。
+四类作用与调用标签见[共同语义 §6.4](../tide-learning-note.md#64-节点事件区域选择事件与四类作用)。[TimedDAG §6.4](../timed-dag-region-selector-learning-note.md#64-节点事件区域选择事件与四类作用)另定义联合记录与投影。
 
 | 作用坐标 | 规范结果 $\mathcal T_x^{\mathrm{act}}$ | 调用标签 |
 |---|---|---|
@@ -191,7 +201,7 @@ $\operatorname{res}_P,\operatorname{res}_S$ 取标签的结果三元组。Next �
 
 纤维关闭要求 $\lambda(v)>\theta$。Completed 只要求作用完成，PublishedDone 还要求消息齐备；PDG 的强部分截面与 TimedDAG 的细粒度暴露通过这些条件对应。
 
-区间接口在 [TimedDAG §11.5](../timed-dag-region-selector-learning-note.md#115-区间转导与记录粘合)、[分块 §8.1](../timed-dag-chunk-prefill-learning-note.md#81-输入分块组合) 与 [PDG §7](../positive-delay-graph-finite-cut-learning-note.md#7-区间转导与复合) 同义。关闭证据与数值输入分别给出。空区间记录只含共同边界状态，是粘合的单位元。
+区间接口定义在[共同语义 §8](../tide-learning-note.md#8-怎样在两个时间之间继续计算)。[TimedDAG §11.5](../timed-dag-region-selector-learning-note.md#115-区间转导与记录粘合)、[分块 §8.1](../timed-dag-chunk-prefill-learning-note.md#81-输入分块组合) 与 [PDG §7](../positive-delay-graph-finite-cut-learning-note.md#7-区间转导与复合) 同义。关闭证据与数值输入分别给出。空区间记录只含共同边界状态，是粘合的单位元。
 
 ## 联合求值
 

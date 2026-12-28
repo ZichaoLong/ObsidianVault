@@ -12,7 +12,7 @@ from itertools import product
 from random import Random
 
 from positive_delay_graph_reference import (
-    Edge, External, Output, Spec, run_partitioned, message_time,
+    Edge, External, Output, Spec, run_partitioned, run_window, message_time, sum_payloads,
 )
 
 
@@ -235,6 +235,57 @@ def evaluate(case, inputs, expected=None):
     return trace
 
 
+def common_example_checks():
+    """Common text §§5.6 and 8.6. Two consecutive inputs overlap in flight."""
+    nodes = ("s", "u", "v", "m")
+    edges = tuple(Edge(a+b, a, b, delay) for a, b, delay in
+                  (("s", "u", 1), ("s", "v", 1), ("s", "m", 2),
+                   ("u", "m", 1), ("v", "m", 1)))
+    groups = {"entry": ("s",), "pair": ("u", "v"), "exit": ("m",)}
+
+    def describe(v, old, proposal, theta, x):
+        return {"u": x, "v": -x}.get(v, 0)
+
+    def choose(group, history, theta, scores):
+        winner = min(scores, key=lambda v: (-scores[v], v))
+        return (winner,), dict.fromkeys(scores, 0), history
+
+    def send(v, q, theta, x, control):
+        if v == "s":
+            return {"su": x, "sv": x, "sm": x}, {}
+        if v == "m":
+            return {}, {"out": x}
+        return {v+"m": 2*x if v == "u" else -x}, {}
+
+    spec = Spec(nodes, edges, {"in": "s"}, {"out": "m"}, groups,
+                dict.fromkeys(groups, 1), dict.fromkeys(groups, True),
+                dict.fromkeys(nodes, 0), dict.fromkeys(groups, ()),
+                sum_payloads, lambda v, q, t, x: q, describe, choose, send)
+    ext = [External("in", 0, 0, 3), External("in", 1, 1, -2)]
+    trace, state = run_partitioned(spec, ext, [0, 4])
+    assert trace.outputs == (Output(2, "out", 9), Output(3, "out", 0))
+    assert trace.active["pair", 2] == ("v",) and not state.pending
+
+    spec = replace(spec, update=lambda v, q, t, x: q+x if v == "s" else q,
+                   full=lambda v, q, t, x, c: send(v, q, t, q if v == "s" else x, c))
+    trace, state = run_partitioned(spec, ext, [0, 4])
+    assert (trace, state) == run_partitioned(spec, ext, [0, 1, 2, 2, 3, 4])
+    assert trace.outputs == (Output(2, "out", 9), Output(3, "out", 3))
+    assert trace.active["pair", 2] == ("u",) and not state.pending
+    _, cut = run_partitioned(spec, ext, [0, 2])
+    assert cut.node_state["s"] == 1
+    arrivals = sorted((message_time(spec, m), m.edge, m.value) for m in cut.pending)
+    assert arrivals == [(2, "sm", 3), (2, "su", 1), (2, "sv", 1),
+                        (2, "um", 6), (3, "sm", 1)]
+    _, next_cut = run_window(spec, cut, [], 3)
+    assert sorted(m.value for m in next_cut.pending) == [1, 2]
+    # The incorrect strict inequality loses both boundary deliveries to m
+    # and both branch inputs. The second direct message survives.
+    lost = replace(cut, pending=tuple(m for m in cut.pending
+                                      if message_time(spec, m) > cut.cut))
+    assert run_window(spec, lost, [], 4)[0].outputs == (Output(3, "out", 1),)
+
+
 def structural_checks():
     for h in range(6):
         for n in (1, 4, 16):
@@ -296,6 +347,7 @@ def control_checks():
 
 
 def main():
+    common_example_checks()
     control_checks()
     structural_checks()
     evaluate(Case("address"), [(5, 1), (5, -1), (5, 0)], [Q(29,9), Q(-11,3), 0])
@@ -320,8 +372,19 @@ def main():
         edges, out = original(v, q, theta, x, g)
         return {e: z for e, z in edges.items() if not e.startswith("s0.0>e")}, out
 
-    spec = replace(spec, full=absent)
+    # The other way to receive no increment is to reject all *present*
+    # candidates. Here the best score equals the strict threshold.
     ext = [External("input", 0, 1, (0, Q(2)))]
+    def threshold(region, history, theta, scores):
+        if region.startswith("bank") and max(scores.values()) <= 4:
+            return (), dict.fromkeys(scores, 0), history
+        return spec.select(region, history, theta, scores)
+
+    rejected = replace(spec, select=threshold)
+    tr, _ = run_partitioned(rejected, ext, [0, period])
+    assert len(tr.candidates["bank0.0", 2]) == 2 and not tr.active["bank0.0", 2]
+    assert tr.outputs == (Output(3, "output", 4),)
+    spec = replace(spec, full=absent)
     tr, state = run_partitioned(spec, ext, [0, 3])
     assert len(state.pending) == 1 and message_time(spec, state.pending[0]) == 3
     assert not tr.candidates["bank0.0", 2]
@@ -332,7 +395,7 @@ def main():
     for case in cases:
         for _ in range(12):
             evaluate(case, [(rng.randrange(32), rng.randrange(-4, 5)) for _ in range(4)])
-    print("PASS: addressed, shared/private memory, exchange, weighted links, "
+    print("PASS: five in-flight messages, addressed, shared/private memory, exchange, weighted links, "
           "neutral and empty branches, every cut and 72 seeded sequences")
 
 
