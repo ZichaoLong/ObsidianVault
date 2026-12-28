@@ -10,7 +10,7 @@ tags:
 
 # 语义版本差异与下游采用
 
-本页记录影响采用的语义差异、配置迁移与有来源的采用声明。数学定义见[接口索引](../reference/semantic-interface-index.md)所列教材；编辑历程见[文档修订记录](history/document-revisions.md)。
+逐项比较见[数学结论对照](mathematical-results.md)。本页记录影响采用的语义差异、配置迁移与有来源的采用声明。数学定义见[接口索引](../reference/semantic-interface-index.md)所列教材；编辑历程见[文档修订记录](history/document-revisions.md)。
 
 ## 核心语义
 
