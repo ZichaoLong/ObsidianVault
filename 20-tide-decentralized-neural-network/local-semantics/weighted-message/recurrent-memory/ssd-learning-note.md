@@ -67,8 +67,7 @@ $$
 
 给定聚合 $(r^{\mathrm{in}},u)$，令 $w=\min(1,(r^{\mathrm{in}})_+)$、$x_0=\mathcal N_d(u)$。取矩阵 $P_v\in\mathbb R^{d_s\times d}$，以 $p_v(u)=P_vx_0$ 实现架构的当前内容特征，同一特征用于下面的摘要写入。
 
-取输入投影矩阵
-$U\in\mathbb R^{(2d_{\mathrm{inner}}+2n_{\mathrm{group}}d_k+n_{\mathrm{head}})\times d}$，按以下顺序拆分其输出：
+取输入投影矩阵 $U\in\mathbb R^{(2d_{\mathrm{inner}}+2n_{\mathrm{group}}d_k+n_{\mathrm{head}})\times d}$，按以下顺序拆分其输出：
 
 $$
 Ux_0=[z^o,(\widehat\nu_h)_h,(\widehat B_g)_g,(\widehat C_g)_g,(\widehat\Delta_h)_h],

@@ -61,6 +61,7 @@ def check_layout(name, text, errors, *, textbook=False):
 
     display = None
     h1 = depth = columns = 0
+    previous_paragraph = -1
     lines = dict(prose_lines(text))
     for line_no, line in lines.items():
         location = f"{name}:{line_no}"
@@ -70,6 +71,11 @@ def check_layout(name, text, errors, *, textbook=False):
             continue
         if display is not None:
             continue
+        if (textbook and h1 and line and
+                not re.match(r"^(?:\s|[#>|<^*-]|\+ |\d+\. )", line)):
+            if previous_paragraph == line_no - 1:
+                errors.append(f"{location}: ordinary paragraph split across source lines")
+            previous_paragraph = line_no
         heading = re.match(r"^(#{1,6})\s+", line)
         if heading:
             level = len(heading[1])
@@ -100,24 +106,103 @@ def check_layout(name, text, errors, *, textbook=False):
         errors.append(f"{name}: expected one top-level heading, found {h1}")
 
 
-def check_formulas(path, errors, *, canonical=False):
-    """Check local numbered equations and TeX grouping, not their semantics."""
-    text = "\n".join(line for _, line in prose_lines(path.read_text()))
-    pattern = r"\\tag\{([^}]+)\}"
-    tags = re.findall(pattern, text)
-    if len(set(tags)) != len(tags):
-        errors.append(f"{path.relative_to(ROOT)}: duplicate equation tag")
-    if not canonical and tags != [str(i + 1) for i in range(len(tags))]:
-        errors.append(f"{path.relative_to(ROOT)}: equation tags are not consecutive")
-    if text.count("$$") % 2:
-        errors.append(f"{path.relative_to(ROOT)}: unmatched display delimiter")
-    common = set(re.findall(pattern, (BASE / "tide-learning-note.md").read_text()))
+# Names used in unlinked references. Markdown links have their own anchor check.
+OWNERS = {
+    "共同": "tide", "共同语义": "tide", "共同教材": "tide",
+    "TimedDAG": "timed-dag-region-selector",
+    "分块": "timed-dag-chunk-prefill", "分块篇": "timed-dag-chunk-prefill",
+    "分块教材": "timed-dag-chunk-prefill", "正时延图教材": "positive-delay-graph-finite-cut",
+    "共同架构": "architecture", "架构": "architecture",
+    "KV": "kv-memory",
+    "评分篇": "region-scoring", "分配篇": "region-allocation", "分析篇": "allocation-analysis",
+}
+OWNER = r"(?P<owner>" + "|".join(sorted(OWNERS, key=len, reverse=True)) + r")?\s*"
+SECTION = r"\d+(?:\.\d+)*"
+RANGE = r"(?:--|—|–|、)"
+EQUATION = r"\(\d+[a-z]?\)"
+RESULT = r"(?:引理|定理|命题|推论)"
+SECTION_REF = re.compile(OWNER + r"(?:§(?P<short>" + SECTION + "(?:" + RANGE + "§?" + SECTION + r")*)"
+                         r"|第 (?P<long>" + SECTION + "(?:" + RANGE + SECTION + r")*) 节)")
+FORMULA_REF = re.compile(OWNER + r"式\s*(?P<items>" + EQUATION + "(?:" + RANGE + EQUATION + r")*)")
+RESULT_REF = re.compile(OWNER + r"(?P<kind>" + RESULT + r") (?P<items>\d+(?:、\d+)*)")
+STATEMENT = re.compile(r"^(?:> \[![^]]+\] |\*\*)(" + RESULT + r") (\d+)[：。]")
+
+
+def reading_lines(text):
+    """Keep source line numbers. Skip fenced code, links and math as reference sources."""
+    display = False
     for number, line in prose_lines(text):
-        for prefix, first, last in re.findall(
-                r"(共同)?式\s*\((\d+[a-z]?)\)(?:--\((\d+[a-z]?)\))?", line):
-            for value in filter(None, (first, last)):
-                if value not in (common if prefix else tags):
-                    errors.append(f"{path.relative_to(ROOT)}:{number}: missing {prefix}式 ({value})")
+        if line.lstrip(" >").strip() == "$$":
+            display = not display
+        elif not display:
+            yield number, re.sub(r"`[^`]*`|\[\[.*?\]\]|\[[^\]]*\]\([^)]+\)|"
+                                 r"(?<!\\)\$(?:\\.|[^$])*(?<!\\)\$", " ", line)
+
+
+def numbering(name, text, errors):
+    """Build per-book lookup tables and check numbered section and statement order."""
+    sections, results = set(), []
+    count = defaultdict(int)
+    previous = ""
+    for n, line in reading_lines(text):
+        heading = re.match(r"^(#+) (" + SECTION + r")\.? ", line)
+        if heading:
+            number = heading[2]
+            parent, _, index = number.rpartition(".")
+            count[parent] += 1
+            if ((parent and not (previous + ".").startswith(parent + "."))
+                    or len(heading[1]) != 2 + number.count(".")
+                    or int(index) != count[parent]):
+                errors.append(f"{name}:{n}: unexpected section number {number}")
+            sections.add(number)
+            previous = number
+        statement = STATEMENT.match(line)
+        if statement:
+            kind, number = statement.groups()
+            results.append((kind, number))
+            if int(number) != len(results):
+                errors.append(f"{name}:{n}: unexpected statement number {number}")
+    tags = re.findall(r"\\tag\{([^}]+)\}", "\n".join(line for _, line in prose_lines(text)))
+    expected = [str(i + 1) for i in range(len(tags))]
+    if name == "tide":
+        # The two inserted equations retain their established references.
+        expected = [str(i) for i in range(1, 42)]
+        expected.insert(expected.index("18"), "17a")
+        expected.insert(expected.index("25"), "25a")
+    if tags != expected:
+        errors.append(f"{name}: unexpected equation tag sequence")
+    return sections, set(tags), set(results)
+
+
+def check_references(name, text, books, errors):
+    """Check explicit references, without inferring the intended mathematical dependency."""
+    def source(match):
+        target = OWNERS.get(match["owner"], name)
+        return target, books.get(target, (set(), set(), set()))
+
+    for n, line in reading_lines(text):
+        if re.search(r"(?:前置教材|上篇|前篇)式\s*\(", line):
+            errors.append(f"{name}:{n}: name the textbook for this equation")
+        for m in SECTION_REF.finditer(line):
+            target, entries = source(m)
+            for value in re.findall(SECTION, m["short"] or m["long"]):
+                if value not in entries[0]:
+                    errors.append(f"{name}:{n}: missing {target} §{value}")
+        for m in FORMULA_REF.finditer(line):
+            target, entries = source(m)
+            for value in re.findall(EQUATION, m["items"]):
+                if value[1:-1] not in entries[1]:
+                    errors.append(f"{name}:{n}: missing {target} 式 {value}")
+        for m in RESULT_REF.finditer(line):
+            target, entries = source(m)
+            for value in m["items"].split("、"):
+                if (m["kind"], value) not in entries[2]:
+                    errors.append(f"{name}:{n}: missing {target} {m['kind']} {value}")
+
+
+def check_formulas(path, errors):
+    """Check TeX grouping. Numbered references are checked across books."""
+    text = "\n".join(line for _, line in prose_lines(path.read_text()))
     for match in re.finditer(r"\$\$[\s\S]*?\$\$|\$(?!\$)[^\n$]*\$", text):
         formula = match[0]
         level = 0
@@ -205,10 +290,11 @@ def main():
             if source in canonical and destination not in canonical:
                 errors.append(f"{location}: canonical textbook refers to downstream material: {raw}")
 
-    for path in sorted(canonical):
-        check_formulas(path, errors, canonical=True)
-    for path in local_notes:
+    sources = {p.name.removesuffix("-learning-note.md"): p for p in sorted(textbooks)}
+    books = {name: numbering(name, p.read_text(), errors) for name, p in sources.items()}
+    for name, path in sources.items():
         check_formulas(path, errors)
+        check_references(name, path.read_text(), books, errors)
     for path in BASE.rglob("*"):
         if path.is_dir() and not any(path.iterdir()) and not registry.recognizes(path):
             errors.append(f"{path.relative_to(ROOT)}: empty directory")
@@ -219,7 +305,8 @@ def main():
     print(f"PASS: {len(canonical)} canonical editions match and refer only to canonical textbooks")
     print(f"PASS: {links} local Markdown/wiki links ({inbound} incoming) across {documents} Tide documents")
     print(f"PASS: frontmatter, headings, table columns and math delimiters in {layout_count} sources")
-    print(f"PASS: numbered equations and TeX grouping in {len(local_notes)} local textbooks; no empty directories")
+    print(f"PASS: explicit references and TeX grouping in {len(books)} textbooks, "
+          f"{sum(len(b[1]) for b in books.values())} numbered equations; no empty directories")
     print("PASS: no retired sending configuration names in current noncanonical documents")
     print(f'{"PENDING" if pending else "PASS"}: {len(pending)} registered outputs await local build')
     return 0

@@ -176,9 +176,7 @@ $$
 
 ## 5. 区域头函数
 
-下面实现分配篇 §2.2 的区域头 $H_j$。取
-$W_j^H\in\mathbb R^{d_r\times(d_{\mathrm{reg}}+2)}$、
-$a_j^H,b_j^{H,h}\in\mathbb R^{d_r}$ 和标量 $b_j^{H,\mathrm{out}}$，定义
+下面实现分配篇 §2.2 的区域头 $H_j$。取 $W_j^H\in\mathbb R^{d_r\times(d_{\mathrm{reg}}+2)}$、 $a_j^H,b_j^{H,h}\in\mathbb R^{d_r}$ 和标量 $b_j^{H,\mathrm{out}}$，定义
 
 $$
 H_j(f)=b_j^{H,\mathrm{out}}+

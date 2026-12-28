@@ -57,8 +57,7 @@ $$
 
 ### 1.2 约束分配的反向
 
-固定温度和正则形状。在保持零、内部、上限状态及总和约束松紧不变的光滑分支上，记
-$x_v^{\mathrm{resp}}=t_v-\lambda$，并在此处求响应导数 $a_v^{\mathrm{resp}}=\partial g/\partial x$、$e_v^{\mathrm{resp}}=\partial g/\partial\mu$。
+固定温度和正则形状。在保持零、内部、上限状态及总和约束松紧不变的光滑分支上，记 $x_v^{\mathrm{resp}}=t_v-\lambda$，并在此处求响应导数 $a_v^{\mathrm{resp}}=\partial g/\partial x$、$e_v^{\mathrm{resp}}=\partial g/\partial\mu$。
 
 | 分支 | $a_v^{\mathrm{resp}}$ | $e_v^{\mathrm{resp}}$ |
 |---|---|---|
@@ -165,16 +164,14 @@ $$
 \tag{5}
 $$
 
-对直接 Attention 的 $a=\mu$，这给出
-$\partial c_v/\partial\mu_u=2p_v^{\mathrm{sel}}\mathbf1[v=u]-c_ve^{s_u/\tau}/Z$；$a=w$ 时固定 $w,s$ 则为 $p_v^{\mathrm{sel}}\mathbf1[v=u]$。评分 Jacobian 分别为 $\operatorname{diag}(\mu)J_p/\tau$、$J_p/\tau$、$BJ_p/\tau$。由 $\|J_p\|_2\le1/2$ 得到相应范数界。固定总强度的评分反向为
+对直接 Attention 的 $a=\mu$，这给出 $\partial c_v/\partial\mu_u=2p_v^{\mathrm{sel}}\mathbf1[v=u]-c_ve^{s_u/\tau}/Z$；$a=w$ 时固定 $w,s$ 则为 $p_v^{\mathrm{sel}}\mathbf1[v=u]$。评分 Jacobian 分别为 $\operatorname{diag}(\mu)J_p/\tau$、$J_p/\tau$、$BJ_p/\tau$。由 $\|J_p\|_2\le1/2$ 得到相应范数界。固定总强度的评分反向为
 
 $$
 \frac{\partial\mathcal L}{\partial s_v}
  =\frac{p_v^{\mathrm{sel}}}{\tau}\left(g_v^{\mathcal L}-\sum_up_u^{\mathrm{sel}}g_u^{\mathcal L}\right).
 $$
 
-这些局部公式还须沿评分、基权重与增益的真实依赖回传。全零权重处，固定总强度的 $a=\mu$ 不连续；直接 Attention 与总量缩放 Attention 连续但一般不可微。例如直接 Attention 的 $a=\mu$ 分支沿 $\mu=\varepsilon\delta$ 的方向导数为
-$\delta_v^2e^{s_v/\tau}/\sum_u\delta_ue^{s_u/\tau}$，一般不关于方向 $\delta$ 线性。
+这些局部公式还须沿评分、基权重与增益的真实依赖回传。全零权重处，固定总强度的 $a=\mu$ 不连续；直接 Attention 与总量缩放 Attention 连续但一般不可微。例如直接 Attention 的 $a=\mu$ 分支沿 $\mu=\varepsilon\delta$ 的方向导数为 $\delta_v^2e^{s_v/\tau}/\sum_u\delta_ue^{s_u/\tau}$，一般不关于方向 $\delta$ 线性。
 
 ### 1.4 评分与记忆的依赖
 
@@ -270,8 +267,7 @@ $$
 
 ### 2.2 指定总量的零温分配
 
-分配篇 §4.4.2 的零温函数求解线性问题
-$\max\{s\cdot c:0\le c_v\le\mu_v^{\max},\ \sum c_v=B\}$。
+分配篇 §4.4.2 的零温函数求解线性问题 $\max\{s\cdot c:0\le c_v\le\mu_v^{\max},\ \sum c_v=B\}$。
 
 交换较低评分节点的发送与较高评分节点的剩余容量，可知该函数返回的向量最大化线性目标。所有有效评分互异足以保证唯一性；更一般地只需可交换的分配边界有严格评分间隔。全零或全部上限的单点情形不需要评分条件。同分固定序给出了确定函数，但线性问题多解时，正则极限未必选择该序对应的顶点。
 
@@ -410,7 +406,7 @@ $$
 
 在分配篇 §4.1.5 的全输入可行条件下，角色 Shannon 对连续的接收、角色边界与有效评分连续，并允许增删零接收候选。
 
-**证明。** 平移 $x=c-\underline c$ 只用于构造可行恢复列；上下限及总量相应平移。按附录 A.1 的方法得到收敛的可行列，再移回 $c$。目标中的 Shannon 熵在 $[0,1]$ 连续且有界；参数收敛时可用最优性不等式取极限，严格凹性确定唯一极限解。弱坐标的控制由 $\overline c\le\gamma_{\max}w$ 趋零，有界评分使其线性目标贡献消失。编码自注意力或原 query／证据的弱候选影响分别由评分篇 §7.5、§3.1 保证。$\square$
+**证明。** 平移 $x=c-\underline c$ 只用于构造可行恢复列；上下限及总量相应平移。按附录 A.1 的方法得到收敛的可行列，再移回 $c$。目标中的 Shannon 熵在 $[0,1]$ 连续且有界；参数收敛时可用最优性不等式取极限，严格凹性确定唯一极限解。弱坐标的控制由 $\overline c\le\gamma_{\max}w$ 趋零，有界评分使其线性目标贡献消失。编码自注意力或原 query／证据的弱候选影响分别由评分篇 §7.5 和本篇 §3.1 保证。$\square$
 
 若 $U>\sum\underline c$，每个正上界坐标均存在使其严格为正的可行向量；可从下界向各上界补量，并在需要时达到 $L$。对这些向量取平均得到所有正上界坐标均正的可行向量。若最优控制有可改变的零坐标，朝该向量作小凸组合，其零端熵增益为正的 $\varepsilon|\log\varepsilon|$ 量级，支配其余有限斜率项，产生矛盾。若 $U=\sum\underline c$，唯一可行控制就是下界。指定总量的证明将 $L=U=B$ 代入即可。此论证解释了角色保底耗尽预算时的例外。
 
@@ -462,11 +458,9 @@ $$
  \frac{s\cdot(c^0-v)}{\|c^0-v\|_1}>0.
 $$
 
-将任意 $c\in P$ 写成顶点的凸组合，得到
-$s\cdot(c^0-c)\ge\delta\|c^0-c\|_1$。
-quad 与固定 $\alpha>1$ 的 ent 在 $[0,1]^{|C|}$ 上有有界一阶导数，故存在有限 $L_R>0$，使
-$|R(c)-R(c^0)|\le L_R\|c-c^0\|_1$。
-当 $0<\tau<\delta/L_R$ 时，任意 $c\ne c^0$ 都有严格较小的正则目标，故正温度解精确为 $c^0$。
+将任意 $c\in P$ 写成顶点的凸组合，得到 $s\cdot(c^0-c)\ge\delta\|c^0-c\|_1$。
+
+quad 与固定 $\alpha>1$ 的 ent 在 $[0,1]^{|C|}$ 上有有界一阶导数，故存在有限 $L_R>0$，使 $|R(c)-R(c^0)|\le L_R\|c-c^0\|_1$。当 $0<\tau<\delta/L_R$ 时，任意 $c\ne c^0$ 都有严格较小的正则目标，故正温度解精确为 $c^0$。
 
 Shannon 与 bern 在端点的斜率无界，不能使用这个证明。它们在非单点可行集上的正支持也说明，含零分量的线性最优解通常只能在零温极限达到。$\square$
 

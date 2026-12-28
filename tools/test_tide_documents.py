@@ -58,3 +58,59 @@ $$x$$
     def test_display_delimiters(self):
         self.assertIn("separate lines", self.check("$$x^2$$"))
         self.assertIn("unterminated", self.check("$$\nx^2\n"))
+
+    def test_textbook_paragraphs_and_code(self):
+        self.assertIn("paragraph split", self.check("First\nline.\n"))
+        self.assertEqual(self.check("First.\n\nSecond.\n\n> A\n> B\n\n- A\n- B"), "")
+
+
+class NumberingTests(unittest.TestCase):
+    def test_hierarchy_and_order(self):
+        errors = []
+        checker.numbering("example", r"""## 1. First
+### 1.1 Start
+> [!theorem|keep] 定理 1：区间
+**推论 2。** 结论
+$$
+x=y \tag{1}
+$$
+""", errors)
+        self.assertFalse(errors)
+        checker.numbering("example", r"""## 2. First
+### 3.1 Missing parent
+**推论 3。** 缺少前两项
+$$
+x=y \tag{2}
+$$
+""", errors)
+        self.assertEqual(len(errors), 4)
+        self.assertIn("statement number", errors[2])
+        self.assertIn("equation tag sequence", errors[3])
+
+    def test_numbered_heading_belongs_to_current_parent(self):
+        errors = []
+        checker.numbering("example", "## 1. A\n## 2. B\n### 1.1 Wrong", errors)
+        self.assertIn("section number 1.1", errors[0])
+
+    def test_target_and_kind(self):
+        books = {"example": ({"1", "1.1"}, {"1"}, {("定理", "1")}),
+                 "tide": ({"2"}, {"2", "3", "3a"}, {("定理", "2"), ("推论", "3")}),
+                 "allocation-analysis": ({"2.2", "2.4", "2.5"}, set(), set())}
+        errors = []
+        checker.check_references("example", """第 1.1 节，式 (1)，定理 1。
+共同教材 §2，分析篇 §2.2、§2.4—2.5。共同式 (2)--(3a)，共同定理 2，共同推论 3。
+[示例 §8](other.md#8-示例) `式 (9)`
+~~~
+### 5.3 跳号
+引理 3
+~~~
+""", books, errors)
+        self.assertFalse(errors)
+        checker.check_references("example", """第 1--3 节与共同教材 §1。
+共同定理 2、3，推论 1，式 (1)、(3)，共同式 (2)--(4)。
+前置教材式 (1)
+""", books, errors)
+        self.assertEqual(len(errors), 7)
+        for excerpt in ("example §3", "tide §1", "tide 定理 3", "example 推论 1",
+                        "example 式 (3)", "tide 式 (4)", "name the textbook"):
+            self.assertTrue(any(excerpt in item for item in errors), excerpt)

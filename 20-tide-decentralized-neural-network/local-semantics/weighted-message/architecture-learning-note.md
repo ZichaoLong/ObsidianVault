@@ -572,8 +572,7 @@ $$
 =\operatorname{RefRegionState}_{j,I}.
 $$
 
-再固定节点 $v$ 的实际激活时刻集 $\Theta$，给定各时刻的
-$(q_{v,\theta}^{\mathrm{cmp}},\theta,h_{v,\theta},c_{v,\theta})$。令 $K^F_{v,\Theta}$ 为这些 Full 作用坐标，$\operatorname{RefBlock}_{K^F_{v,\Theta}}$ 为逐次求 Full 并展开消息、端口记录的函数。完整输出联合函数要求
+再固定节点 $v$ 的实际激活时刻集 $\Theta$，给定各时刻的 $(q_{v,\theta}^{\mathrm{cmp}},\theta,h_{v,\theta},c_{v,\theta})$。令 $K^F_{v,\Theta}$ 为这些 Full 作用坐标，$\operatorname{RefBlock}_{K^F_{v,\Theta}}$ 为逐次求 Full 并展开消息、端口记录的函数。完整输出联合函数要求
 
 $$
 \operatorname{BatchFull}_{v,\Theta}
