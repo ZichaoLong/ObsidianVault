@@ -581,11 +581,13 @@ $$
 定义区域状态—输出联合见证
 
 $$
+\begin{aligned}
 \operatorname{BatchRegion}_{j,I}
-=\operatorname{BatchRegion}_{K^{RF}_{j,I}}:
-\mathsf{AdmIn}(K^{RF}_{j,I})\to\mathsf{BlockOut}(K^{RF}_{j,I}),
-\qquad
-\operatorname{BatchRegion}_{j,I}=\operatorname{RefBlock}_{K^{RF}_{j,I}}.
+ &=\operatorname{BatchRegion}_{K^{RF}_{j,I}}:
+ \mathsf{AdmIn}(K^{RF}_{j,I})\to\mathsf{BlockOut}(K^{RF}_{j,I}),\\
+\operatorname{BatchRegion}_{j,I}
+ &=\operatorname{RefBlock}_{K^{RF}_{j,I}}.
+\end{aligned}
 $$
 
 它与 BatchRegionState 都归为 $R$ 类契约，实际覆盖由各自作用范围明确区分。这里的完整纤维必须在调用前取得。若区域内部的发送还会驱动本窗口，须另给只依赖区外驱动的签名并在块内生成内部消息，或拆成更小的块。实际 $P/S/U/F$ 支持集随联合记录返回。
@@ -616,7 +618,7 @@ $$
 \tag{17}
 $$
 
-四部分分别由式 (11)、(14)、(15)、(16) 型见证组成；$\mathfrak B^R$ 也可以包含第 3.5 节的区域状态—输出见证。可以只选择其中一部分。例如，只给出 $\mathfrak B^F$ 时，后文算法退化为先求状态与选择，再批量求完整输出；给出 $\mathfrak B^U$ 或 $\mathfrak B^{UF}$ 时，状态递归本身也获得显式时间块。
+四类的基本形式分别见式 (11)、(14)、(15)、(16)。此外，$\mathfrak B^R$ 也可以包含第 3.5 节的区域状态—输出见证，各类还允许下述显式登记的单作用限制。可以只选择其中一部分。例如，只给出 $\mathfrak B^F$ 时，后文算法退化为先求状态与选择，再批量求完整输出；给出 $\mathfrak B^U$ 或 $\mathfrak B^{UF}$ 时，状态递归本身也获得显式时间块。
 
 **单作用后备。** 这是对已登记见证的额外要求。对于每个主要作用，在其单步自变量和存在性已知时，都有只覆盖它的精确调用。单个 $F$ 是式 (11) 的单点情形，单个 $U$ 可接收已经完成的准备和选择。若 $P$ 或 $S$ 也标作主要作用，须显式登记相应的单步限制，按节点状态类 $U$ 或区域类 $R$ 计一次，并注明实际范围。仅登记整个 $P/S/U$ 窗口的契约，并不自动提供这项后备。若不登记这些限制，则须直接证明所用契约族的进展条件。
 
