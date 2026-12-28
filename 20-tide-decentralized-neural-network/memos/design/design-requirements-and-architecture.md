@@ -96,7 +96,7 @@ Tide 希望在扩大容量时保持分布式处理、局部通信和稀疏参与
 
 脑科学中的局部回路、群体活动、长程通路和多种时间尺度，以及物理中的相关性与宏观统计，都可以启发新的能力设想。可以先保存观察、类比和直觉，再逐步寻找可表达的机制；尚未形成完整公式的想法仍有讨论价值。[脑科学启发](neuroscience-inspired-model-questions.md)与[路由统计](routing-statistics-and-physical-analogies.md)分别记录这些问题，外部事实、设计假设、数学结论与 Tide 实测各按自身依据理解。
 
-探索会在语义和应用之间往返。大量候选准备或昂贵 Mem 查询可能推动重选邻域、区域粒度和描述函数；KV 与循环矩阵的差异可以由共同 Mem／Describe 接口承接，再比较信息与成本。相同接口容纳不同候选的依据见[共同架构 §3—5](../../local-semantics/weighted-message/architecture-learning-note.md#3-状态与记忆描述)。若希望让本次 Full 结果直接改变下一状态，就触及另一项核心依赖，需按 [TimedDAG §13.4](../../timed-dag-region-selector-learning-note.md#134-让完整输出改变后续状态或选择)重新分析。
+探索会在语义和应用之间往返。大量候选准备或昂贵 Mem 查询可能推动重选邻域、区域粒度和描述函数；KV 与循环矩阵的差异可以由共同 Mem／Describe 接口承接，再比较信息与成本。相同接口容纳不同候选的依据见[共同架构 §3—5](../../local-semantics/weighted-message/architecture-learning-note.md#3-状态与记忆描述)。若希望让本次 Full 结果直接改变下一状态，就触及另一项核心依赖，需按 [TimedDAG §8.4](../../timed-dag-region-selector-learning-note.md#84-让完整输出改变后续状态或选择)重新分析。
 
 以后新增配置或构造时，保留它想改善的问题、采用的支撑、接受的取舍及可比较的替代方案即可。当前方案未产生收益时，可以修改机制、组合、训练或适用任务，再判断意图是否值得继续；某个方案退出默认值，其回应的问题和已有证据仍可保留。参数表列出的尺寸与组合提供选取入口，后续也可以提出新的意图、新拓扑或新局部函数。
 

@@ -172,7 +172,7 @@ $\mathsf{Allowed}_{j,C}=\{A'\subseteq C:|A'|\le K_j\}$。空候选返回 $(\varn
 
 ## 作用、结果与调用标签
 
-四类作用与调用标签见[共同语义 §6.4](../tide-learning-note.md#64-节点事件区域选择事件与四类作用)。[TimedDAG §6.4](../timed-dag-region-selector-learning-note.md#64-节点事件区域选择事件与四类作用)另定义联合记录与投影。
+四类作用与调用标签见[共同语义 §6.4](../tide-learning-note.md#64-节点事件区域选择事件与四类作用)。[TimedDAG §7.4](../timed-dag-region-selector-learning-note.md#74-联合记录怎样对应逐次作用)另定义联合记录与投影。
 
 | 作用坐标 | 规范结果 $\mathcal T_x^{\mathrm{act}}$ | 调用标签 |
 |---|---|---|
@@ -201,7 +201,7 @@ $\operatorname{res}_P,\operatorname{res}_S$ 取标签的结果三元组。Next �
 
 纤维关闭要求 $\lambda(v)>\theta$。Completed 只要求作用完成，PublishedDone 还要求消息齐备；PDG 的强部分截面与 TimedDAG 的细粒度暴露通过这些条件对应。
 
-区间接口定义在[共同语义 §8](../tide-learning-note.md#8-怎样在两个时间之间继续计算)。[TimedDAG §11.5](../timed-dag-region-selector-learning-note.md#115-区间转导与记录粘合)、[分块 §8.1](../timed-dag-chunk-prefill-learning-note.md#81-输入分块组合) 与 [PDG §7](../positive-delay-graph-finite-cut-learning-note.md#7-区间转导与复合) 同义。关闭证据与数值输入分别给出。空区间记录只含共同边界状态，是粘合的单位元。
+区间接口定义在[共同语义 §8](../tide-learning-note.md#8-怎样在两个时间之间继续计算)。[TimedDAG §6.5](../timed-dag-region-selector-learning-note.md#65-区间转导与记录粘合)、[分块 §8.1](../timed-dag-chunk-prefill-learning-note.md#81-输入分块组合) 与 [PDG §7](../positive-delay-graph-finite-cut-learning-note.md#7-区间转导与复合) 同义。关闭证据与数值输入分别给出。空区间记录只含共同边界状态，是粘合的单位元。
 
 ## 联合求值
 
@@ -226,7 +226,7 @@ $\operatorname{res}_P,\operatorname{res}_S$ 取标签的结果三元组。Next �
 
 PDG 增加 Full 解释参数 $\mathbf F$，写作 $\operatorname{RefBlock}_K^{\mathbf F}$ 等；固定解释后省略上标。$\Lambda_v^F(I;\mathbf F,\omega)$ 的上标 $F$ 始终表示作用种类。PDG 的性能比较固定其余局部函数，属于分块教材共同规格族的特例。批数和阶段数同时依赖规格、输入、策略和契约族。
 
-TimedDAG §10.7、§12.4 的 StatePath 只返回一般递归的状态轨迹；BatchState 返回完整规范块，其状态投影才是该轨迹。
+TimedDAG §5.4、§7.4 的 StatePath 只返回一般递归的状态轨迹；BatchState 返回完整规范块，其状态投影才是该轨迹。
 
 ## 附录：实现对应的验证关系
 

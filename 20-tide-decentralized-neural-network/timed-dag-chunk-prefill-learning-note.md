@@ -414,7 +414,7 @@ h_{v,\theta},c_{v,\theta})
 \tag{12}
 $$
 
-$\operatorname{ExpandFull}_{v,\Theta}$ 是固定的记录展开函数：每个 $\operatorname{Full}_v$ 值放到相应 $F_{v,\theta}$ 标签上，并按前置教材式 (27)--(28) 展开成由它确定的消息与外部输出坐标。式 (12) 的各输入坐标在调用前均已知，因而它描述相互独立的函数求值组成的时间批。
+$\operatorname{ExpandFull}_{v,\Theta}$ 是固定的记录展开函数：每个 $\operatorname{Full}_v$ 值放到相应 $F_{v,\theta}$ 标签上，并按共同式 (27)--(28) 展开成由它确定的消息与外部输出坐标。式 (12) 的各输入坐标在调用前均已知，因而它描述相互独立的函数求值组成的时间批。
 
 ### 3.3 因果状态块契约
 
@@ -1114,7 +1114,7 @@ $$
 
 ### 8.1 输入分块组合
 
-沿用前置教材 §11.5 的共同区间接口。固定规格与全部类型正确输入的集合 $\mathfrak X$，令
+沿用TimedDAG §6.5 的共同区间接口。固定规格与全部类型正确输入的集合 $\mathfrak X$，令
 
 $$
 \operatorname{Reach}_a=\{Q_a(x):x\in\mathfrak X\},\qquad

@@ -25,15 +25,15 @@ from document_links import anchors, prose_lines, references, resolve
 
 CANONICAL_HASHES = {
     "positive-delay-graph-finite-cut-learning-note.md":
-        "3861de699b79c00619c054bda61db6c151214bcd5a6846682ee5fffd2411e430",
+        "c19504c2567590d6437faa7e410a497c10c3c037cca190446c00ed72d42d0e57",
     "settlegraph-learning-note.md":
         "b55c177e8e73f0b787c52708db710a450b44df328254ae571b71aaf8ff74a261",
     "tide-learning-note.md":
         "e3792c709fc78d48f06fe0595a6ae12949b44784840cd5e304ee134ecf03d9dc",
     "timed-dag-chunk-prefill-learning-note.md":
-        "c29eb15266b0a3c1004bbb8d9ac24ac957310fadddedcadbebc9b6b12c40a0a6",
+        "66918f597c5a136a1654f76dc0a46efaac6181c40caa8696b43baa5217da346a",
     "timed-dag-region-selector-learning-note.md":
-        "85918dac2b3c8b762d3b9c60ef4742ea5ccf0f69e915a0d59370595c42aa95d2",
+        "59d6e128fb57ad8daa00abf05976752d9a8916b80e067c06a8d99cc5e8e2ae1b",
 }
 REMOVED_ENTRIES = {
     "semantics-anchor",
