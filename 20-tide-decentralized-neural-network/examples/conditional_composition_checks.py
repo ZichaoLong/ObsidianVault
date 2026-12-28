@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from itertools import product
+from math import exp, isclose, log
 from random import Random
 
 from positive_delay_graph_reference import (
@@ -348,6 +349,60 @@ def schedule_and_state_checks():
     assert [o.value for o in gap.outputs] == [4, 25]
 
 
+def gate_checks():
+    """Conditional content §§1.3, 2: the loser changes the denominator, not the winner."""
+    def value(loser, all_candidates):
+        scores = (log(3), loser)
+        winner = max(range(2), key=scores.__getitem__)
+        assert winner == 0 and min(scores) > -1
+        normalizer = scores if all_candidates else (scores[winner],)
+        return 3 + 6 * exp(scores[winner]) / sum(map(exp, normalizer))
+
+    step = 1e-5
+    for use_all, expected, slope in ((True, 7.5, -9/8), (False, 9, 0)):
+        assert isclose(value(0, use_all), expected)
+        derivative = (value(step, use_all) - value(-step, use_all)) / (2 * step)
+        assert isclose(derivative, slope, abs_tol=1e-9)
+
+
+def weighted_history_checks():
+    """Weighted architecture §1.2: distinguish an unselected write from a zero input."""
+    nodes = ("a", "b", "c")
+
+    def aggregate(node, theta, atoms):
+        entries = [(max(0, item.value[0]), item.value[1]) for item in atoms]
+        total = sum(w for w, _ in entries)
+        return total, sum(w * z for w, z in entries) / total if total else 0
+
+    def choose(group, history, time, reports):
+        positive = [v for v in reports if reports[v][1] > 0]
+        if not positive:
+            return (), dict.fromkeys(reports, 0), history
+        first = min(positive, key=lambda v: (-reports[v][0], v))
+        controls = {v: reports[v][1] if v == first else 0 for v in reports}
+        return (first,), controls, history
+
+    ports = {"a": "a", "a2": "a", "b": "b", "c": "c"}
+    spec = Spec(nodes, (), ports, {"out_" + v: v for v in nodes},
+                {"j": nodes}, {"j": 1}, {"j": True}, dict.fromkeys(nodes, 0), {"j": ()},
+                aggregate, lambda v, q, t, x: q + min(1, x[0]) * x[1],
+                lambda v, q, proposal, t, x: (proposal, min(1, x[0])), choose,
+                lambda v, q, t, x, c: ({}, {"out_" + v: (c, q + x[1])}))
+    ext = [External(port, 0, 0, (Q(1, 2), 1)) for port in ("a", "a2")]
+    ext += [External("b", 0, 0, (Q(1), -1)), External("c", 0, 0, (Q(0), 9)),
+            External("a", 1, 1, (Q(1), 0)), External("b", 1, 1, (Q(1), 3))]
+    trace, right = run_partitioned(spec, ext, [0, 2])
+    assert (trace, right) == run_partitioned(spec, ext, [0, 1, 2])
+    assert tuple(trace.states[v, 1] for v in nodes) == (1, -1, 0)
+    assert trace.outputs == (Output(0, "out_a", (1, 2)), Output(1, "out_b", (1, 5)))
+    reduced, _ = run_partitioned(spec, [e for e in ext if e.port != "c"], [0, 2])
+    assert trace.buckets != reduced.buckets and trace.states == reduced.states
+    assert trace.outputs == reduced.outputs
+    changed = replace(spec, next_state=lambda v, q, cmp, t, x, active, c: cmp if active else q)
+    other, _ = run_partitioned(changed, ext, [0, 2])
+    assert other.outputs == (Output(0, "out_a", (1, 2)), Output(1, "out_b", (1, 6)))
+
+
 def branch_checks():
     """The two independent branch histories in conditional content §3.2."""
     nodes = ("s", "u", "v", "m")
@@ -405,6 +460,8 @@ def control_checks():
 
 def main():
     common_example_checks()
+    gate_checks()
+    weighted_history_checks()
     schedule_and_state_checks()
     branch_checks()
     control_checks()
@@ -454,6 +511,7 @@ def main():
     for case in cases:
         for _ in range(12):
             evaluate(case, [(rng.randrange(32), rng.randrange(-4, 5)) for _ in range(4)])
+    print("PASS: two gate denominators and slopes, simultaneous ports and retained writes")
     print("PASS: five in-flight messages, addressed, shared/private memory, exchange, weighted links, "
           "neutral and empty branches, every cut and 72 seeded sequences")
 

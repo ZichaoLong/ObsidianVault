@@ -175,6 +175,15 @@ def run(family, events, taps, stride, state=None):
 
 
 def check_convolution(rng):
+    # §2.1 needs the left endpoint even after the second write.
+    taps = ((1,), (1,))
+    old = conv_write({}, 0, 1, (3,), 2, 2)
+    current = conv_write(old, 2, 0.5, (5,), 2, 2)
+    assert conv(old, 2, (5,), taps, 2) == conv(current, 2, (5,), taps, 2) == (8,)
+    assert conv(current, 3, (0,), taps, 2) == (0,)
+    assert conv(current, 4, (0,), taps, 2) == (2.5,)
+    assert conv({2: current[2]}, 2, (5,), taps, 2) == (5,)
+
     for size in range(1, 6):
         for stride in (1, 2, 5):
             taps = tuple(tuple(rng.uniform(-1, 1) for _ in range(3)) for _ in range(size))

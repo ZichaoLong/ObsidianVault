@@ -10,13 +10,13 @@ tags: [tide, examples]
 
 | 程序 | 核对范围 |
 |---|---|
-| [conditional_composition_checks.py](conditional_composition_checks.py) | [共同教材 §8.6](../tide-learning-note.md#86-手算一次中断)的五条在途消息与错误边界反例。另核对注入日程、分块篇的前缀和与两种支路更新。[条件内容](../instances/conditional-compositions.md)的独立标量递归与正时延图求值比较，逐时刻中断，包含平局、缺席、零强度、私有写入与通路交换 |
+| [conditional_composition_checks.py](conditional_composition_checks.py) | [共同教材 §8.6](../tide-learning-note.md#86-手算一次中断)的五条在途消息与错误边界反例。另核对注入日程、分块篇的前缀和、两种支路更新、两种分母下的读数与导数，以及[带权架构 §1.2](../local-semantics/weighted-message/architecture-learning-note.md#12-三个节点连续接收两次)的连续读数。[条件内容](../instances/conditional-compositions.md)的独立标量递归与正时延图求值比较，逐时刻中断，包含平局、缺席、零强度、私有写入与通路交换 |
 | [chunk_contract_checks.py](chunk_contract_checks.py) | 两节点选择与分段继续，固定宏图的最少阶段数，整窗分层与极大不交族的边界 |
 | [positive_delay_graph_reference.py](positive_delay_graph_reference.py) | 正时延图的有限切面、规范记录与分段继续 |
 | [explicit_residual_moe_checks.py](explicit_residual_moe_checks.py) | 专家贡献、显式残差合并、两轮局部状态与工作量；展示也读取其轨迹 |
 | [region_allocation_checks.py](region_allocation_checks.py) | 区域发送公式、独立活动集求解、导数与零温边界 |
 | [role_bounded_allocation_checks.py](role_bounded_allocation_checks.py) | 角色 quad／Shannon、received 下界、独立活动面、全输入可行性、缺席及光滑分支导数 |
-| [recurrent_memory_checks.py](recurrent_memory_checks.py) | 短卷积、Delta／SSD 公式、弱事件与分段继续 |
+| [recurrent_memory_checks.py](recurrent_memory_checks.py) | 短卷积快照左端点、Delta／SSD 公式、弱事件与分段继续 |
 | [hb_lh_checks.py](hb_lh_checks.py) | HB 构图与时间、分区、hub 删除；LH-DAG／PDG 教学构造和标量继续 |
 | [hb_settle_checks.py](hb_settle_checks.py) | Lattice 字地址、Exchange 位覆盖、度数与 Settle 对齐 |
 | [hb_compact_checks.py](hb_compact_checks.py) | 紧凑图相位、来源覆盖、独立交换轮数及深度扩展 |
