@@ -8,7 +8,8 @@ tags:
 
 # 文档排版规范
 
-本规范以四份 TIDE 数学教材为基准：
+本规范采用五份 Tide 正典教材的排版约定。
+[[20-tide-decentralized-neural-network/tide-learning-note|共同语义]]、
 [[20-tide-decentralized-neural-network/settlegraph-learning-note|SettleGraph]]、
 [[20-tide-decentralized-neural-network/timed-dag-region-selector-learning-note|TimedDAG 区域选择]]、
 [[20-tide-decentralized-neural-network/timed-dag-chunk-prefill-learning-note|TimedDAG 分块预填充]]、

@@ -17,273 +17,31 @@ tags:
 
 # 正时延有向图的有限切面语义：从 TimedDAG 到有环 Graph
 
-> [!summary] 本文的阅读前提
-> 本文以 [[timed-dag-region-selector-learning-note|《带区域选择的 TimedDAG：从零开始的数学定义》]] 为前置。读者应当已经知道时间纤维、节点状态、区域选择、选择历史和正整数边时延的定义；本文会重新写出全部固定数据与主递归。
->
-> 第 10 节在文内定义外层分块与性能概念；更多 DAG 正例见 [[timed-dag-chunk-prefill-learning-note|TimedDAG 分块预填充教材]]。
->
-> 本文允许固定节点图含有向环，但仍要求每条边具有严格正时延。核心对象是每个有限逻辑时间切面以下的唯一记录。
+本篇采用 [[tide-learning-note|Tide 的共同数学语义]] 的全部规格，考察空间上允许反馈时怎样确认一个有限前缀已经完成。[[timed-dag-region-selector-learning-note|TimedDAG]] 用空间路径长度取得最后切面。这里一条消息可以永久沿环传播，问题随之变为每一个给定切面能否到达，以及一次能够联合求出多少作用。
 
-> [!tip] 建议分三次阅读
-> 第一次读第 1--4 节，目标是理解为什么一个全局永不结束的自环仍在每个有限切面上存在唯一有限结果。第二次读第 5--8 节，手算封闭下界、在途消息和两段继续。第三次读第 9--10 节的强连通分量与节点时间批。
-
-本文将固定消息图推广到正时延有向图，保留以下约束：
-
-1. 节点、边、端口和区域的集合有限；
-2. 每条消息边的时延属于 $\mathbb N_{>0}$；
-3. 每个节点在同一逻辑时间至多处理一个完整时间纤维；
-4. 一次完整输出作用在每条出边、每个输出端口上至多产生一个值；
-5. 节点状态由节点唯一持有，选择历史由区域唯一持有；
-6. 所有局部函数和选择函数都是确定的全函数。
-
-这组约束足以证明：即使一条消息可以沿环永久传播，每个有限切面以前仍只有有限多个函数作用，并且它们的值唯一。
+先在第 3 节手算一次自环，再按第 5--7 节追踪在线封闭与在途消息。第 9--10 节讨论怎样取分量、怎样刻画局部函数允许的批次。共同式与共同定理均指共同教材。
 
 ## 1. 正时延图与共同局部函数
 
 ### 1.1 基础记号
 
-沿用：
-
-$$
-\begin{gathered}
-\mathbb N=\{0,1,2,\ldots\},
-\qquad
-\mathbb N_{>0}=\{1,2,3,\ldots\},\\
-[r,s)=\{\theta\in\mathbb N\mid r\le\theta<s\},
-\end{gathered}
-$$
-
-以及有限子集集合 $\mathcal P_{\mathrm{fin}}(X)$。固定非空承载值集合 $P$，另取 $\bot\notin P$，并令 $P_\bot=P\cup\{\bot\}$。
-
-对 $L\in\mathbb N$，本文写：
-
-$$
-[L]=\{0,1,\ldots,L-1\};
-$$
-
-特别地，$[0]=\varnothing$。
-
-**逻辑时间切面** $b\in\mathbb N$ 将逻辑时间分成 $[0,b)$ 与 $[b,\infty)$。
+沿用共同教材 §1 和 §6 的时间、空坐标族及有限切面 $b$。下标 $<b$ 对事件按发生时间截断，对消息按发送时间截断。
 
 ### 1.2 允许有环的正时延消息图
 
-给定：
-
-$$
-G=(V,A,\operatorname{src},\operatorname{dst},\delta),
-\qquad
-\delta:A\to\mathbb N_{>0}.
-\tag{1}
-$$
-
-其中 $V$ 是有限非空节点集合，$A$ 是有限边标识符集合，$\operatorname{src},\operatorname{dst}:A\to V$ 分别给出边的起点与终点。不同边可以有相同起点和终点；边标识符仍然不同。
-
-式 (1) 单独称为**正时延消息图**。本文所说的一个完整 **PositiveDelayGraph 规格**，则由式 (1) 连同第 1.3--1.5 节的端口、输入时间、区域、状态空间和全部函数共同组成。因而“消息图有环”只陈述 $G$ 的性质，不会抹去选择函数或状态带来的依赖。
-
-与 TimedDAG 唯一的图结构差别是：本文不要求 $G$ 无环。例如，允许：
-
-```text
-v ──a──> v
-```
-
-也允许：
-
-```text
-u ──a──> v ──c──> u
-```
-
-但若一条消息在逻辑时间 $\eta$ 沿边 $a$ 产生，它只能在：
-
-$$
-\eta+\delta(a)>\eta
-$$
-
-到达。因此，空间上返回旧节点不表示逻辑时间返回过去。
-
-若消息图 $G$ 无环、第 1.3 节的输出端口集合 $\mathsf O\ne\varnothing$，并且每个输入位置集合都是非空有限初始区间，则恰好得到前置教材中的 TimedDAG 特例。本文还允许个别输入端口的历史为空（$L_i=0$），以及 $\mathsf O=\varnothing$。函数、调用顺序及返回值族与前置教材相同。
-
-对 $v\in V$ 定义 $\operatorname{In}(v)$ 与 $\operatorname{Out}(v)$，含义分别是以 $v$ 为终点和起点的边集合。游走、路径、闭游走和零长度路径沿用 TimedDAG §2.2 的约定；在有环图中，游走可以重复经过节点。
+采用共同式 (1)，保留平行边及自环。称这张图连同共同教材 §2--5 的端口、区域、时刻、初态和局部函数为 **PositiveDelayGraph 规格**。任一非空闭游走都使逻辑时间严格增加。节点可以重复，节点与时刻组成的一对不会沿消息链重复。
 
 ### 1.3 端口、区域与局部有限输入历史
 
-给定有限非空输入端口集合 $\mathsf I$、有限输出端口集合 $\mathsf O$，以及：
-
-$$
-\gamma:\mathsf I\to V,
-\qquad
-\varepsilon:\mathsf O\to V.
-$$
-
-再给定有限非空区域标识符集合 $J$ 和满射 $\rho:V\to J$。令：
-
-$$
-\mathcal R_j=\{v\in V\mid\rho(v)=j\}.
-$$
-
-每个节点恰属一个 $\mathcal R_j$。区域给出共同选择的节点范围，消息沿 $A$ 中的边传递。
-
-为了同时覆盖有限输入与可以继续增长的输入流，对每个 $i\in\mathsf I$ 选择一个位置集合 $K_i$：它或者等于某个有限初始区间 $[L_i]$（其中 $L_i\in\mathbb N$），或者等于 $\mathbb N$。再给定：
-
-$$
-x_i:K_i\to P,
-\qquad
-\iota_i:K_i\to\mathbb N,
-\qquad
-k<k'\Longrightarrow\iota_i(k)<\iota_i(k').
-\tag{2}
-$$
-
-定义可能的外部输入记录集合与本次实际输入历史：
-
-$$
-\begin{aligned}
-\mathsf{Ext}
-&=\{(\mathrm{ext},i,k,y)\mid
-i\in\mathsf I,\ k\in K_i,\ y\in P\},\\
-E_x
-&=\{(\mathrm{ext},i,k,x_i(k))\mid
-i\in\mathsf I,\ k\in K_i\}.
-\end{aligned}
-\tag{3}
-$$
-
-若 $e=(\mathrm{ext},i,k,y)$，定义：
-
-$$
-\operatorname{target}(e)=\gamma(i),
-\quad
-\operatorname{time}(e)=\iota_i(k),
-\quad
-\operatorname{value}(e)=y.
-$$
-
-式 (2) 保证每个端口在任意有界时间区间内只有有限条输入记录。它不要求整个 $E_x$ 有限。
+允许端口历史为空，也允许 $K_i=\mathbb N$，所有到达都仍满足共同式 (4)。没有输出端口时可以单独研究状态演化。固定图无环，输入位置集合均有限非空，输出端口集合非空，就得到 TimedDAG。
 
 ### 1.4 内部消息、输出和局部函数
 
-定义内部消息：
-
-$$
-\begin{aligned}
-\mathsf{Msg}
-&=\{(\mathrm{msg},\eta,a,y)\mid
-\eta\in\mathbb N,\ a\in A,\ y\in P\},\\
-\operatorname{send}(\mathrm{msg},\eta,a,y)&=\eta,\\
-\operatorname{edge}(\mathrm{msg},\eta,a,y)&=a,\\
-\operatorname{target}(\mathrm{msg},\eta,a,y)&=\operatorname{dst}(a),\\
-\operatorname{time}(\mathrm{msg},\eta,a,y)&=\eta+\delta(a),\\
-\operatorname{value}(\mathrm{msg},\eta,a,y)&=y.
-\end{aligned}
-\tag{4}
-$$
-
-外部输出记录仍写成 $(\mathrm{out},\theta,o,y)$；它的输出时间、端口和值分别是 $\theta,o,y$。
-
-令 $\mathsf{Atom}=\mathsf{Ext}\cup\mathsf{Msg}$，并令 $\mathsf{Atom}_v$ 是目标为 $v$ 的原子集合。对每个 $v\in V$，定义：
-
-$$
-\operatorname{OutPort}(v)
-=\{o\in\mathsf O\mid\varepsilon(o)=v\}.
-$$
-
-再给定四个非空集合：节点状态集合 $S_v$、本地内容集合 $X_v$、描述量集合 $D_v$ 和选择控制量集合 $\mathsf C_v$，以及初态 $q_v^{\mathrm{init}}\in S_v$。控制量可以是软门控系数，也可以是包含多个控制字段的元组。给定以下全函数：
-
-$$
-\begin{aligned}
-\operatorname{Agg}_v&:
-\mathbb N\times\mathcal P_{\mathrm{fin}}(\mathsf{Atom}_v)
-\to X_v,\\
-\operatorname{Upd}_v&:
-S_v\times\mathbb N\times X_v\to S_v,\\
-\operatorname{Read}_v^0&:
-\mathbb N\times X_v\to D_v,\\
-\operatorname{Read}_v^-&:
-S_v\times\mathbb N\times X_v\to D_v,\\
-\operatorname{Read}_v^+&:
-S_v\times\mathbb N\times X_v\to D_v,\\
-\operatorname{Next}_v&:
-S_v\times S_v\times\mathbb N\times X_v\times\{0,1\}\times\mathsf C_v
-\to S_v,\\
-\operatorname{Full}_v&:
-S_v\times\mathbb N\times X_v\times\mathsf C_v
-\to(P_\bot)^{\operatorname{Out}(v)}
-\times(P_\bot)^{\operatorname{OutPort}(v)}.
-\end{aligned}
-\tag{5}
-$$
-
-$\operatorname{Agg}_v$ 虽然在所有有限子集上有定义，正文只在非空、同一时间的纤维上调用它。
-
-$\operatorname{Next}_v(q,q^{\mathrm{cmp}},\theta,h,a,c)$ 的六个自变量依次是旧持久状态、本次完整计算读取的状态快照、统一逻辑时间、本地内容、是否被选择的指示值和本次选择控制量。它产生下一时刻的持久状态。$\operatorname{Full}_v(q^{\mathrm{cmp}},\theta,h,c)$ 则只产生消息与外部输出，不回写状态。两个函数可以读取同一个 $c$，但 $\operatorname{Next}$ 不读取或在内部重新求值本次 $\operatorname{Full}$。
-
-这些函数共同定义规范状态与输出。第 10 节另给作用成本标记，并分别为状态递归、完整输出以及二者的联合求值定义精确契约。
+共同式 (7) 中一条自环发出的值最快也要到下一时刻才能回来。即使目标又是同一节点，本次 Full 也不能借这条边改写当前纤维。沿用共同教材 §4 的所有载荷和函数坐标。
 
 ### 1.5 选择历史、控制量与两种状态
 
-对每个 $j\in J$，给定：
-
-- 非空历史状态集合 $Y_j$ 与初态 $y_j^{\mathrm{init}}$；
-- 容量 $1\le K_j\le|\mathcal R_j|$；
-- 描述量模式 $\tau_j\in\{0,-,+\}$；
-- 状态采用模式 $\kappa_j\in\{0,1\}$。
-
-对每个 $C\subseteq\mathcal R_j$，定义
-
-$$
-\mathsf{Allowed}_{j,C}
-=\{A'\subseteq C\mid |A'|\le K_j\}.
-$$
-
-给定确定的全函数：
-
-$$
-\operatorname{SelStep}_{j,C}:
-Y_j\times\mathbb N\times\prod_{v\in C}D_v
-\to
-\mathsf{Allowed}_{j,C}
-\times\prod_{v\in C}\mathsf C_v
-\times Y_j,
-\tag{6}
-$$
-
-它同时返回激活集合、每个候选节点的控制量和下一选择历史。控制量不改变约束 $A'\subseteq C$，也不允许未选择节点执行 $\operatorname{Full}$。对空候选集合，空坐标族记为 $()$，并规定：
-
-$$
-\operatorname{SelStep}_{j,\varnothing}(y,\theta,())=(\varnothing,(),y).
-$$
-
-若 $C$ 是候选集合、$A\subseteq C$ 是激活集合，定义本次快照采用候选新状态的节点集合：
-
-$$
-O_j(C,A)
-=
-\begin{cases}
-A,&\kappa_j=0,\\
-C,&\kappa_j=1.
-\end{cases}
-\tag{7}
-$$
-
-固定一个区域及其非空候选集合 $C$。用 $q,B,h,\widetilde q,d,c$ 分别简写该区域的节点坐标族，用 $y$ 表示旧选择历史。同一时间的依赖次序是：
-
-$$
-\begin{aligned}
-(q,B)&\longrightarrow(h,\widetilde q,d),\\
-(y,d)&\longrightarrow(A,c,y'),\\
-(A,q,\widetilde q,h,c)&\longrightarrow(q^{\mathrm{cmp}},q^{\mathrm{next}}),\\
-(q_v^{\mathrm{cmp}},h_v,c_v)&\longrightarrow\operatorname{Full}_v
-\qquad(v\in A).
-\end{aligned}
-\tag{8}
-$$
-
-式 (8) 省略了共同的时间自变量，并以 $c=(c_v)_{v\in C}$ 简写带名字的控制族；选择的完整返回值仍为 $(A,(c_v)_{v\in C},y')$。$q^{\mathrm{cmp}}$ 是本次 Full 使用的只读快照，$q^{\mathrm{next}}$ 才是以后节点事件读取的持久状态。二者可以不同；例如本次读取累积记忆，而选择以后将下一状态清零。令每个 $\mathsf C_v=\{*\}$、所有函数忽略该控制量，并取 $\operatorname{Next}_v(q,q^{\mathrm{cmp}},\theta,h,a,*)=q^{\mathrm{cmp}}$，就得到 SD/BO 的默认状态采用规则。
-
-一般 Next 下，$\kappa$ 只决定本次快照，不单独决定最终状态。若 $\kappa=0$ 且还要求未选候选的持久状态保持，就应另要求 $\operatorname{Next}_v(q,q,\theta,h,0,c)=q$；默认 Next 满足这个条件。未选候选与没有任何输入的非候选节点也必须区分：后者始终保持状态，根本不调用 Next。
-
-节点持久状态 $q_v$ 只属于节点 $v$，历史 $y_j$ 只属于选择函数 $j$。控制量和本次快照都是当前事件的值。多个局部函数可以使用同一个固定参数对象；参数在一次前向中保持不变，这种共享保持式 (8) 的依赖关系。共享可变状态的扩展须另行定义其唯一归属与读写次序。
-
-本教材只纳入能在完整输出以前确定的后续状态。依赖 Full 结果的状态回写，以及仅供本节点以后 Full 使用的递归私有状态，都需要扩展事件依赖与切面状态。
+依共同教材 §5，Next 确定持久状态，Full 使用只读快照。区域历史只有一个归属。消息图分成几块时，一个选择器仍可能同时需要几块的描述。第 9 节将给出这种跨界的反例。
 
 ### 1.6 例：按统一逻辑时间读取衰减状态
 
@@ -302,268 +60,9 @@ $$
 
 ## 2. 有限切面以前的直接递归
 
-### 2.1 输入前缀是有限的
+对每个 $b$ 取共同教材 §6 的 $\mathcal T_{x,<b}$。即使 $x$ 无限，所用输入至多 $b|\mathsf I|$ 条。由共同定理 1、推论 2 及定理 3，记录存在、唯一、有限，切面间相容，且由外部前缀决定。以下沿用这三项的编号。它们只要求正时延，证明中追溯到更早的时间，无须追溯到空间拓扑序更小的节点。
 
-对 $b\in\mathbb N$ 定义：
-
-$$
-E_{x,<b}=\{e\in E_x\mid\operatorname{time}(e)<b\}.
-$$
-
-由于同一端口的输入时间严格递增：
-
-$$
-|E_{x,<b}|\le b|\mathsf I|<\infty.
-\tag{9}
-$$
-
-不同端口可以在同一时间各提供一条记录，所以式 (9) 中保留 $|\mathsf I|$。
-
-### 2.2 逐逻辑时间递归
-
-固定切面 $b\in\mathbb N$。令：
-
-$$
-q_v^0=q_v^{\mathrm{init}},
-\qquad
-y_j^0=y_j^{\mathrm{init}},
-\qquad
-M_{<0}^{\mathrm{send}}=\varnothing.
-$$
-
-依次对 $\theta\in[0,b)$ 定义以下对象。假定所有发送时间小于 $\theta$ 的消息已经定义，令：
-
-$$
-B_{v,\theta}
-=
-\{z\in E_x\cup M_{<\theta}^{\mathrm{send}}
-\mid
-\operatorname{target}(z)=v,
-\ \operatorname{time}(z)=\theta\}.
-\tag{10}
-$$
-
-对每个 $j\in J$，定义候选集合；并对其中每个节点定义本地内容与候选新状态：
-
-$$
-\begin{aligned}
-\mathcal C_{j,\theta}
-&=\{v\in\mathcal R_j\mid B_{v,\theta}\ne\varnothing\},\\
-h_{v,\theta}
-&=\operatorname{Agg}_v(\theta,B_{v,\theta}),\\
-\widetilde q_{v,\theta}
-&=\operatorname{Upd}_v(q_v^\theta,\theta,h_{v,\theta})
-\qquad(v\in\mathcal C_{j,\theta}).
-\end{aligned}
-\tag{11}
-$$
-
-按区域的模式定义描述量：
-
-$$
-d_{v,\theta}
-=
-\begin{cases}
-\operatorname{Read}_v^0(\theta,h_{v,\theta}),&\tau_j=0,\\
-\operatorname{Read}_v^-(q_v^\theta,\theta,h_{v,\theta}),&\tau_j=-,\\
-\operatorname{Read}_v^+(\widetilde q_{v,\theta},\theta,h_{v,\theta}),&\tau_j=+.
-\end{cases}
-\tag{12}
-$$
-
-每个区域在时间 $\theta$ 应用一次式 (6)：
-
-$$
-\left(\mathcal A_{j,\theta},
-(c_{v,\theta})_{v\in\mathcal C_{j,\theta}},y_j^{\theta+1}\right)
-=
-\operatorname{SelStep}_{j,\mathcal C_{j,\theta}}
-\left(
-y_j^\theta,
-\theta,
-(d_{v,\theta})_{v\in\mathcal C_{j,\theta}}
-\right).
-\tag{13}
-$$
-
-对每个 $v\in\mathcal C_{j,\theta}$，令 $a_{v,\theta}=1$ 当 $v\in\mathcal A_{j,\theta}$，其余候选取 $a_{v,\theta}=0$。先定义本次计算快照：
-
-$$
-q^{\mathrm{cmp}}_{v,\theta}
-=
-\begin{cases}
-\widetilde q_{v,\theta},
-&v\in O_j(\mathcal C_{j,\theta},\mathcal A_{j,\theta}),\\
-q_v^\theta,&\text{其余情形}.
-\end{cases}
-\tag{14}
-$$
-
-再对全部 $v\in\mathcal R_j$ 定义下一持久状态：
-
-$$
-q_v^{\theta+1}
-=
-\begin{cases}
-\operatorname{Next}_v
-\left(q_v^\theta,q^{\mathrm{cmp}}_{v,\theta},\theta,
-h_{v,\theta},a_{v,\theta},c_{v,\theta}\right),
-&v\in\mathcal C_{j,\theta},\\
-q_v^\theta,&v\notin\mathcal C_{j,\theta}.
-\end{cases}
-\tag{14a}
-$$
-
-式 (14) 与式 (14a) 都不需要本次完整输出。即使二者给出不同状态，Full 仍只读取式 (14) 的快照。非候选节点不调用 $\operatorname{Next}$，也不定义本次 $c$ 或 $q^{\mathrm{cmp}}$。
-
-只有 $v\in\mathcal A_{j,\theta}$ 时，才定义：
-
-$$
-(f^A_{v,\theta},f^O_{v,\theta})
-=
-\operatorname{Full}_v
-\left(q^{\mathrm{cmp}}_{v,\theta},\theta,h_{v,\theta},c_{v,\theta}\right).
-\tag{15}
-$$
-
-令该时间新产生的消息与外部输出为：
-
-$$
-\begin{aligned}
-M_\theta
-=\{&(\mathrm{msg},\theta,a,z)\mid
-v\in\mathcal A_{\rho(v),\theta},
-a\in\operatorname{Out}(v),
-f^A_{v,\theta}(a)=z\in P\},\\
-Z_\theta
-=\{&(\mathrm{out},\theta,o,z)\mid
-v\in\mathcal A_{\rho(v),\theta},
-o\in\operatorname{OutPort}(v),
-f^O_{v,\theta}(o)=z\in P\},\\
-M_{<\theta+1}^{\mathrm{send}}
-&=M_{<\theta}^{\mathrm{send}}\cup M_\theta.
-\end{aligned}
-\tag{16}
-$$
-
-由严格正时延立即得到：
-
-$$
-m\in M_\theta
-\Longrightarrow
-\operatorname{time}(m)
-=\theta+\delta(\operatorname{edge}(m))>\theta.
-\tag{17}
-$$
-
-所以 $M_\theta$ 不会反过来改变式 (10) 中已经取出的时间 $\theta$ 纤维。这个事实不使用空间图无环。
-
-### 2.3 切面记录包含什么
-
-定义：
-
-$$
-M_{<b}^{\mathrm{send}}=\bigcup_{\theta<b}M_\theta,
-\qquad
-Z_{<b}=\bigcup_{\theta<b}Z_\theta.
-\tag{18}
-$$
-
-注意 $M_{<b}^{\mathrm{send}}$ 按**发送时间**截断。某条消息即使到达时间不小于 $b$，只要由 $\theta<b$ 的事件产生，也已经属于这个集合。
-
-定义切面 $b$ 以下的完整记录：
-
-$$
-\begin{aligned}
-\mathcal T_{x,<b}
-=\bigl(&
-(B_{v,\theta})_{v\in V,\,\theta<b},
-(\mathcal C_{j,\theta},\mathcal A_{j,\theta})_{j\in J,\,\theta<b},\\
-&(h_{v,\theta},\widetilde q_{v,\theta},d_{v,\theta},
-c_{v,\theta},q^{\mathrm{cmp}}_{v,\theta})_
-{\theta<b,\,v\in\mathcal C_{\rho(v),\theta}},\\
-&(q_v^\theta)_{v\in V,\,0\le\theta\le b},
-(y_j^\theta)_{j\in J,\,0\le\theta\le b},\\
-&(f^A_{v,\theta},f^O_{v,\theta})_
-{\theta<b,\,v\in\mathcal A_{\rho(v),\theta}},
-M_{<b}^{\mathrm{send}},Z_{<b}
-\bigr).
-\end{aligned}
-\tag{19}
-$$
-
-这一定义没有要求 $\mathcal T_{x,<b}$ 以后最终出现一个“最后事件”。其中 $c$ 和 $q^{\mathrm{cmp}}$ 按实际候选事件记录，$q$ 则保存最终持久状态，包括没有事件的空闲时刻；两者不能互相替代。
-
-定义切面内的节点事件集合与选择事件集合：
-
-$$
-\mathcal E^{\mathrm{node}}_{x,<b}
-=\{(v,\theta)\in V\times[0,b)\mid B_{v,\theta}\ne\varnothing\},
-$$
-
-$$
-\mathcal E^{\mathrm{sel}}_{x,<b}
-=\{(j,\theta)\in J\times[0,b)\mid
-\mathcal C_{j,\theta}\ne\varnothing\}.
-$$
-
-### 2.4 有限切面的主定理
-
-> [!theorem] 定理 1：每个有限切面的记录存在、有限且唯一
-> 固定第 1 节的全部集合、函数、参数和式 (2) 的输入历史。对每个 $b\in\mathbb N$，式 (10)--(19) 唯一确定一个有限记录 $\mathcal T_{x,<b}$。此外：
->
-> $$
-> \begin{aligned}
-> |E_{x,<b}|&\le b|\mathsf I|,\\
-> |\mathcal E^{\mathrm{node}}_{x,<b}|&\le b|V|,\\
-> |\mathcal E^{\mathrm{sel}}_{x,<b}|&\le b|J|,\\
-> |M_{<b}^{\mathrm{send}}|&\le b|A|,\\
-> |Z_{<b}|&\le b|\mathsf O|.
-> \end{aligned}
-> \tag{20}
-> $$
-
-**证明。** 对 $\theta\in[0,b)$ 归纳。
-
-在 $\theta=0$，没有发送时间更小的内部消息。式 (10) 的每个纤维由时间为 $0$ 的外部输入唯一确定，而且由式 (9) 为有限集合。式 (5)--(7) 中全函数按式 (11)--(16) 的顺序给出唯一结果。
-
-假设所有发送时间小于 $\theta$ 的消息，以及当前旧状态与旧历史都已唯一确定。式 (17) 表明时间 $\theta$ 的纤维只可能包含外部输入和更早时间产生的消息；这些对象已经确定且只有有限多个。随后只需有限次已给全函数的求值，所以时间 $\theta$ 的全部坐标唯一。
-
-固定 $v,\theta$ 至多有一个节点事件，固定 $j,\theta$ 至多有一个选择事件。固定 $\theta$ 的激活节点在每条出边上至多产生一条消息；因为每条边只有一个源节点，所以固定 $(a,\theta)$ 至多对应一条消息。输出端口同理。结合式 (9)，便得到式 (20)，从而整个记录有限。$\square$
-
-定理 1 中的“有限”首先表示有限集合与有限次抽象函数作用。若要进一步断言某台机器能在有限墙钟时间内算完，还必须假设式 (5)--(6) 的每个全函数都有一个会终止的实现。集合论中的全函数不会自动附送算法与复杂度界。
-
-### 2.5 不同切面彼此相容
-
-若 $0\le c<b$，令 $\operatorname{Res}_c(\mathcal T_{x,<b})$ 表示：保留所有逻辑时间小于 $c$ 的函数作用坐标、发送时间小于 $c$ 的消息、输出时间小于 $c$ 的输出，以及状态和历史的 $0,\ldots,c$ 坐标。
-
-> [!corollary] 推论 2：切面限制相容
-> 对任意 $0\le c<b$：
-> $$
-> \operatorname{Res}_c(\mathcal T_{x,<b})
-> =\mathcal T_{x,<c}.
-> \tag{21}
-> $$
-
-**证明。** 两边在时间 $0$ 使用相同输入与初态；若在所有更小时间相同，则式 (10)--(16) 的自变量逐项相同。因此对 $\theta<c$ 归纳即可。$\square$
-
-所以一次可能无限延续的计算可以严格定义为相容族：
-
-$$
-(\mathcal T_{x,<b})_{b\in\mathbb N}.
-$$
-
-这里每个成员都有限；整个族不必在某个有限 $b$ 后保持不变。
-
-> [!theorem] 定理 3：输入前缀不变性
-> 若两份输入历史 $x,x'$ 满足 $E_{x,<b}=E_{x',<b}$，而固定图、局部函数、初始节点状态与初始选择历史相同，则：
-> $$
-> \mathcal T_{x,<b}=\mathcal T_{x',<b}.
-> $$
-
-**证明。** 再次对 $\theta<b$ 归纳。未来时间不小于 $b$ 的外部记录从未进入式 (10) 的当前纤维；由更早时间产生的内部消息又由归纳假设相同。$\square$
-
-这个定理只比较两个完整数学输入历史：若它们在切面左侧相同，未来输入就不能改变左侧记录。第 5 节用输入封闭下界给出在线求值时确认前缀完整的方法。
+因此无限运行可以逐段问值。对固定边 $a$，只要切面越过发送时刻，就已经知道本次是否发送。若还要知道接收节点如何使用它，需要把切面推进到到达时刻以后。第 5 节另证在线求值者何时能确认这两个事实。
 
 ## 3. 最小例子与状态快照
 
@@ -669,162 +168,15 @@ Full 向本节点输出端口给出 $c\,q^{\mathrm{cmp}}$。此外，只有 $u$ 
 
 ### 4.1 四类事件
 
-固定 $b$ 与 $\mathcal T_{x,<b}$，并取四个两两不同的标签 $\mathrm{prep},\mathrm{select},\mathrm{adopt},\mathrm{full}$。若 $B_{v,\theta}\ne\varnothing$，定义本地准备与状态采用事件：
-
-$$
-P_{v,\theta}=(\mathrm{prep},v,\theta),
-\qquad
-U_{v,\theta}=(\mathrm{adopt},v,\theta).
-$$
-
-这里 $U_{v,\theta}$ 同时确定式 (14) 的本次计算快照与式 (14a) 的下一持久状态，二者都在不读取完整输出的条件下求出。
-
-若 $\mathcal C_{j,\theta}\ne\varnothing$，定义选择事件：
-
-$$
-S_{j,\theta}=(\mathrm{select},j,\theta).
-$$
-
-它一次给出式 (13) 的激活集合、完整候选控制量族和下一历史。
-
-若 $v\in\mathcal A_{j,\theta}$，定义完整输出事件：
-
-$$
-F_{v,\theta}=(\mathrm{full},v,\theta).
-$$
-
-其中都要求 $\theta<b$。相应的四个事件集合是：
-
-$$
-\begin{aligned}
-\mathscr V^P_{x,<b}
-&=\{P_{v,\theta}\mid(v,\theta)\in\mathcal E^{\mathrm{node}}_{x,<b}\},\\
-\mathscr V^U_{x,<b}
-&=\{U_{v,\theta}\mid(v,\theta)\in\mathcal E^{\mathrm{node}}_{x,<b}\},\\
-\mathscr V^S_{x,<b}
-&=\{S_{j,\theta}\mid(j,\theta)\in\mathcal E^{\mathrm{sel}}_{x,<b}\},\\
-\mathscr V^F_{x,<b}
-&=\{F_{v,\theta}\mid
-\theta<b, v\in\mathcal A_{\rho(v),\theta}\}.
-\end{aligned}
-$$
-
-四类有序组的首坐标不同，因而这些集合两两不交。写 $\sqcup$ 表示不交并，并定义：
-
-$$
-\mathscr V^{\mathrm{ev}}_{x,<b}
-=\mathscr V^P_{x,<b}\sqcup\mathscr V^S_{x,<b}
-\sqcup\mathscr V^U_{x,<b}\sqcup\mathscr V^F_{x,<b}.
-$$
-
-四类作用的规范结果逐项沿用 TimedDAG：
-
-$$
-\begin{aligned}
-\mathcal T_x^{\mathrm{act}}(P_{v,\theta})&=(h_{v,\theta},\widetilde q_{v,\theta},d_{v,\theta}),\\
-\mathcal T_x^{\mathrm{act}}(S_{j,\theta})&=(\mathcal A_{j,\theta},(c_{v,\theta})_{v\in\mathcal C_{j,\theta}},y_j^{\theta+1}),\\
-\mathcal T_x^{\mathrm{act}}(U_{v,\theta})&=(q^{\mathrm{cmp}}_{v,\theta},q_v^{\theta+1}),\\
-\mathcal T_x^{\mathrm{act}}(F_{v,\theta})&=(f^A_{v,\theta},f^O_{v,\theta}).
-\end{aligned}
-$$
-
-准备调用标签另保留输入：$\operatorname{Lab}_P=(B,q,h,\widetilde q,d)$；选择调用标签为 $\operatorname{Lab}_S=(\mathcal C,y,(d_v),\mathcal A,(c_v),y')$。投影到各自最后三项得到上述结果，$U,F$ 标签直接取结果。旧状态由状态边界传入并保留在准备标签，供同刻 Next 使用。
+按共同教材 §6.4 取 $P,S,U,F$ 的不交并 $\mathscr V^{\mathrm{ev}}_{x,<b}$。例如自环中 $F_{v,0}$ 已经发生，目标时间若不小于 $b$，本图中便没有对应的接收作用。消息仍属于本段记录。
 
 ### 4.2 直接依赖边
 
-本节的事件图采用**边关系**表示：边集是下列笛卡尔积的一个子集：
-
-$$
-\mathscr V^{\mathrm{ev}}_{x,<b}
-\times\mathscr V^{\mathrm{ev}}_{x,<b}.
-$$
-
-与式 (1) 的消息图不同，每条事件边没有另设边标识符。
-
-函数作用事件之间只加入以下直接依赖：
-
-1. 同一时间的函数依赖：
-   $$
-   P_{v,\theta}\longrightarrow S_{j,\theta}
-   \longrightarrow U_{v,\theta},
-   \qquad
-   P_{v,\theta}\longrightarrow U_{v,\theta},
-   $$
-   其中 $j=\rho(v)$、$v\in\mathcal C_{j,\theta}$；若 $v$ 激活，再加入：
-   $$
-   U_{v,\theta}\longrightarrow F_{v,\theta},
-   \qquad
-   P_{v,\theta}\longrightarrow F_{v,\theta},
-   \qquad
-   S_{j,\theta}\longrightarrow F_{v,\theta}.
-   $$
-   其中 $P_{v,\theta}\to U_{v,\theta}$ 记录快照与 Next 对准备调用所保留旧状态、本地内容和候选新状态的读取，$P_{v,\theta}\to F_{v,\theta}$ 记录完整输出读取本地内容，$S_{j,\theta}\to F_{v,\theta}$ 记录完整输出直接读取控制量；
-2. 同一节点相邻两个实际节点事件之间的状态边：
-   $$
-   U_{v,\theta}\longrightarrow P_{v,\theta'}
-   \qquad(\theta<\theta');
-   $$
-3. 同一区域相邻两个实际选择事件之间的历史边：
-   $$
-   S_{j,\theta}\longrightarrow S_{j,\theta'}
-   \qquad(\theta<\theta');
-   $$
-4. 若 $F_{u,\eta}$ 沿 $a$ 产生一条在切面内到达 $v$ 的消息，则加入：
-   $$
-   F_{u,\eta}\longrightarrow
-   P_{v,\eta+\delta(a)}.
-   $$
-
-第 2、3 项中的“相邻”表示两者之间没有同一节点或同一区域的另一个实际事件。即使 $P\to U$、$P\to F$ 与 $S\to F$ 已被同刻路径蕴含，仍因它们表示直接函数自变量而保留；其余间接依赖只由有向路径表示，不重复加入全部远距离边。
-
-跨时间状态边仍从 $U$ 出发，因为下一持久状态由 Next 确定。Full 不回写状态或本次选择历史；其结果若影响后续选择，只能先经已声明的正时延消息进入后续纤维。
-
-令：
-
-$$
-\mathscr A^{\mathrm{ev}}_{x,<b}
-\subseteq
-\mathscr V^{\mathrm{ev}}_{x,<b}
-\times\mathscr V^{\mathrm{ev}}_{x,<b}
-$$
-
-**恰好**由上述四类有序事件对组成，并正式定义有限切面函数作用事件图：
-
-$$
-\mathscr G^{\mathrm{ev}}_{x,<b}
-=\bigl(\mathscr V^{\mathrm{ev}}_{x,<b},
-\mathscr A^{\mathrm{ev}}_{x,<b}\bigr).
-$$
-
-“恰好”排除了任何未声明的依赖边；间接依赖只由这张图中的有向路径表示。
+取共同教材 §7.1 的全部边。同刻准备通向选择与采用，三者都可通向完整输出。跨时刻只连相邻实际状态、相邻实际选择历史和实际到达的消息。第 9 节给静态分量加边时须覆盖这四种依赖，尤其要包含区域内不同节点通过选择发生的影响。
 
 ### 4.3 事件秩
 
-定义：
-
-$$
-\begin{aligned}
-\operatorname{rank}(P_{v,\theta})&=(\theta,0),\\
-\operatorname{rank}(S_{j,\theta})&=(\theta,1),\\
-\operatorname{rank}(U_{v,\theta})&=(\theta,2),\\
-\operatorname{rank}(F_{v,\theta})&=(\theta,3),
-\end{aligned}
-\tag{23}
-$$
-
-并在 $\mathbb N\times\{0,1,2,3\}$ 上使用字典序：$(\theta,r)<_{\mathrm{lex}}(\theta',r')$ 当且仅当 $\theta<\theta'$，或 $\theta=\theta'$ 且 $r<r'$。
-
-> [!theorem] 定理 4：有限切面事件图是有限 DAG
-> 第 4.1--4.2 节定义的事件图有限，并且每条依赖边都严格增加式 (23) 的秩。因此它不含有向环。
-
-**证明。** 有限性由定理 1 得到。同刻依赖严格增加第二坐标；节点状态边和选择历史边严格增加第一坐标；消息边由 $\delta(a)>0$ 严格增加第一坐标。因此每条边都严格增加字典序。若存在有向环，沿环严格增加秩以后又回到原秩，矛盾。$\square$
-
-所以必须区分：
-
-- **空间有向环**：固定消息图 $G$ 中的有向环；
-- **有限切面事件 DAG**：一次输入、一个切面所实例化的有限函数依赖图。
-
-空间图可以含环，有限切面的事件图按逻辑时间与作用次序严格递增。
+沿用共同定理 4 的编号。有限切面事件图是 DAG，因为四类作用的序号为 $0,1,2,3$，依赖严格提高时间与序号的字典序。一个节点沿自环返回时，后一准备虽是序号 $0$，时间却已严格增加。
 
 ### 4.4 零时延为什么不在本文内
 
@@ -837,7 +189,7 @@ P_{v,\theta}\longrightarrow S_{j,\theta}
 \longrightarrow P_{v,\theta}.
 $$
 
-式 (23) 的最后一条边会从 $(\theta,3)$ 返回 $(\theta,0)$。这时必须另给固定点、方程求解或有限轮迭代语义；把 $0$ 代入式 (1) 并不能继续使用定理 1 与定理 4。
+共同式 (34) 的最后一条边会从 $(\theta,3)$ 返回 $(\theta,0)$。这时必须另给固定点、方程求解或有限轮迭代语义；把 $0$ 代入共同式 (1) 并不能继续使用定理 1 与定理 4。
 
 ## 5. 封闭下界、关闭与有限切面进展
 
@@ -973,7 +325,7 @@ $$
 
 **证明。** 式 (26) 给出每个 $v\in\mathcal R_j$ 都满足 $\lambda_\xi(v)>\theta$；逐节点应用引理 5，再比较纤维是否为空。$\square$
 
-定理 6 只关闭候选集合。应用式 (13) 以前，还必须知道每个候选节点的旧状态 $q_v^\theta$，并完成同一区域在所有更小逻辑时间的实际选择作用，从而得到唯一的 $y_j^\theta$。输入关闭、节点状态就绪和选择历史就绪是三个不同命题。
+定理 6 只关闭候选集合。应用共同式 (24) 以前，还必须知道每个候选节点的旧状态 $q_v^\theta$，并完成同一区域在所有更小逻辑时间的实际选择作用，从而得到唯一的 $y_j^\theta$。输入关闭、节点状态就绪和选择历史就绪是三个不同命题。
 
 ### 5.3 节点完成怎样推出出边封闭下界
 
@@ -1052,7 +404,7 @@ $$
 > \tag{29}
 > $$
 
-**证明。** 任取沿 $a$ 到达时间小于 $r+\delta(a)$ 的实际消息 $m$。由式 (4)：
+**证明。** 任取沿 $a$ 到达时间小于 $r+\delta(a)$ 的实际消息 $m$。由共同式 (7)：
 
 $$
 \operatorname{send}(m)+\delta(a)<r+\delta(a),
@@ -1099,7 +451,7 @@ H_0=\varnothing,
 \mathsf{PublishedDone}_0=\varnothing.
 $$
 
-式 (30) 证明这些初始封闭下界有效；输入端口封闭下界也严格大于时间 $0$，且式 (28a) 的源消息等式在两个空集之间成立。因此 $\operatorname{AdmissiblePartial}_{\mathcal T_x}(\Xi_0)$。所以所有时间 $0$ 的节点纤维和区域候选集合都由引理 5、定理 6 关闭。先准备全部候选，再为每个区域应用式 (13)，最后应用式 (14)--(16) 并立即把实际消息纳入 $H_1$。
+式 (30) 证明这些初始封闭下界有效；输入端口封闭下界也严格大于时间 $0$，且式 (28a) 的源消息等式在两个空集之间成立。因此 $\operatorname{AdmissiblePartial}_{\mathcal T_x}(\Xi_0)$。所以所有时间 $0$ 的节点纤维和区域候选集合都由引理 5、定理 6 关闭。先准备全部候选，再为每个区域应用共同式 (24)，最后应用共同式 (25a) 至共同式 (28) 并立即把实际消息纳入 $H_1$。
 
 更一般地，在开始处理时间 $\theta<b$ 时使用以下归纳不变量：$\operatorname{AdmissiblePartial}_{\mathcal T_x}(\Xi_\theta)$、$H_\theta=\bigcup_{\eta<\theta}M_\eta$，而且每条边 $a$ 已有有效封闭下界：
 
@@ -1111,9 +463,9 @@ $$
 
 完成以后，对每条 $c\in\operatorname{In}(v)$ 都有 $\sigma^A_\theta(c)=\theta+\delta(c)\ge\theta+1$；输入端口封闭下界也至少为 $b\ge\theta+1$。所以 $\lambda_\theta(v)\ge\theta+1$。令 $\Xi_\theta^+ =(E^\circ,H_{\theta+1},\sigma^{\mathrm{in}}, \sigma^A_\theta,\mathsf{PublishedDone}_{\theta+1})$。扩大 $H$ 不会破坏旧封闭下界，且新消息与新完成事件恰满足式 (28a)，所以 $\operatorname{AdmissiblePartial}_{\mathcal T_x}(\Xi_\theta^+)$，并且 $\operatorname{PublishedDoneTo}_{\mathcal T_x} (\Xi_\theta^+;v,\theta+1)$ 对每个 $v$ 成立。逐边应用引理 7，并令 $\sigma^A_{\theta+1}(a)=\theta+1+\delta(a)$，正好建立 $\operatorname{AdmissiblePartial}_{\mathcal T_x}(\Xi_{\theta+1})$ 及下一时间的不变量。
 
-直到 $b-1$ 的归纳产生定理 1 的唯一记录。以后任何节点事件的输出时间都不小于 $b$，所以不能新增输出时间小于 $b$ 的记录。有限函数作用数由式 (20) 得到。$\square$
+直到 $b-1$ 的归纳产生定理 1 的唯一记录。以后任何节点事件的输出时间都不小于 $b$，所以不能新增输出时间小于 $b$ 的记录。有限函数作用数由共同式 (32) 得到。$\square$
 
-若式 (5)--(6) 的局部函数各有终止的参考程序，定理 8 立即给出一个会终止的参考求值。若它们只是抽象全函数，定理只给出有限的函数作用结构，不声称机器已经知道怎样计算每个函数值。
+若共同教材 §4--5 的局部函数各有终止的参考程序，定理 8 立即给出一个会终止的参考求值。若它们只是抽象全函数，定理只给出有限的函数作用结构，不声称机器已经知道怎样计算每个函数值。
 
 ### 5.5 两个不能混淆的反例
 
@@ -1138,71 +490,15 @@ $$
 M_{<b}^{\mathrm{send}}\subseteq H.
 $$
 
-外部输出则是这些已完成 $\operatorname{Full}$ 值中的 $Z_{<b}$ 坐标；若另设当前已交付输出集合 $Z^\circ$，外部交付完成还要单独要求 $Z_{<b}\subseteq Z^\circ$。它不参与本文的未来递归。因此，$\operatorname{CutDone}_{\mathcal T_x}(\Xi;b)$ 不允许停在一次式 (13) 的中间，也不允许把已经求出但尚未纳入 $H$ 的内部消息留在隐藏临时变量中。
+外部输出则是这些已完成 $\operatorname{Full}$ 值中的 $Z_{<b}$ 坐标；若另设当前已交付输出集合 $Z^\circ$，外部交付完成还要单独要求 $Z_{<b}\subseteq Z^\circ$。它不参与本文的未来递归。因此，$\operatorname{CutDone}_{\mathcal T_x}(\Xi;b)$ 不允许停在一次共同式 (24) 的中间，也不允许把已经求出但尚未纳入 $H$ 的内部消息留在隐藏临时变量中。
 
 ### 6.2 跨越切面的在途消息
 
-定义：
-
-$$
-W_b
-=\{m\in M_{<b}^{\mathrm{send}}
-\mid
-\operatorname{time}(m)\ge b\}.
-\tag{31}
-$$
-
-由于 $m\in M_{<b}^{\mathrm{send}}$ 已经蕴含 $\operatorname{send}(m)<b$，式 (31) 等价于：
-
-$$
-W_b
-=\{m\in M^\infty\mid
-\operatorname{send}(m)<b\le\operatorname{time}(m)\}.
-$$
-
-边界必须包含等号：恰在时间 $b$ 到达的消息还没有被时间小于 $b$ 的节点事件消费。
-
-当前节点规格还能给出一个与 $b$ 无关的界：
-
-$$
-|W_b|\le\sum_{a\in A}\delta(a).
-\tag{32}
-$$
-
-**证明。** 固定边 $a$。跨越切面的消息发送时间 $\eta$ 必须满足：
-
-$$
-\max(0,b-\delta(a))\le\eta<b.
-$$
-
-其中至多有 $\delta(a)$ 个自然数。每个 $(a,\eta)$ 至多产生一条消息；再对全部边求和。$\square$
-
-式 (32) 依赖“每个节点事件在每条出边上至多产生一条消息”。若以后允许一次产生任意大小批，这个界必须重证，不能只保留同一个 $W_b$ 名字。
+取共同式 (35) 的 $W_b$。由共同式 (36)，$|W_b|\le\sum_{a\in A}\delta(a)$。自环可以永久发送，边界上保存的消息条数仍有这个与 $b$ 无关的界。它没有限制单条消息的字节数或节点状态大小。
 
 ### 6.3 切面状态
 
-定义切面 $b$ 的未来计算状态：
-
-$$
-Q_b
-=
-\left(
-b,
-(q_v^b)_{v\in V},
-(y_j^b)_{j\in J},
-W_b
-\right).
-\tag{33}
-$$
-
-四个坐标分别保存：
-
-1. 绝对逻辑时间；
-2. 每个节点完成所有逻辑时间 $\theta<b$ 的 Next 后所得持久状态；
-3. 每个区域完成所有逻辑时间 $\theta<b$ 的选择作用后所得历史；
-4. 已由左侧产生、但将在右侧到达的消息。
-
-因为这里停在完整切面，左侧的所有 Full 已经使用完各自的 $q^{\mathrm{cmp}}$ 与 $c$。这两个当前事件坐标不再是未来递归的独立输入，所以不加入 $Q_b$；它们仍属于完整历史记录。保存 $q^{\mathrm{cmp}}$ 而漏掉 Next 的最终状态，会破坏第 3.4 节的恢复结果。
+共同式 (37) 的 $Q_b$ 取最终持久状态和选择历史。第 3.4 节的本次快照已经用完。若把它误作持久状态，恢复时会读回原先已经清空的数值。
 
 把第 3.3 节的单节点自环继续手算三步，可以同时看见这些对象。设唯一外部输入在时间 $0$ 到达，输入端口封闭下界为 $\infty$，$\delta(a)=2$，并记时间 $0,2$ 发出的消息为 $m_0,m_2$。完成 $[0,b)$ 后可取 $H_b=\bigcup_{\eta<b}M_\eta$、$\sigma_b^A(a)=b+2$。令 $\xi_b$ 为相应封闭下界截面并简写 $\lambda_b=\lambda_{\xi_b}$，于是 $\lambda_b(v)=b+2$。令 $\Xi_b$ 表示由这些集合、封闭下界和 $\mathsf{PublishedDone}_b=\mathcal E^{\mathrm{node}}_{x,<b}$ 组成的式 (28a) 部分状态。因为只有一个节点和一个区域，表中省略状态族的下标。前四个切面为：
 
@@ -1215,58 +511,20 @@ $$
 
 $H_b$ 是累计记录，所以 $m_0$ 在时间 $2$ 被消费后仍留在其中；$W_b$ 只保留跨越当前切面的消息。$\sigma_b^A,\lambda_b$ 是从完成事实推出的进展证书，可由切面完成条件重建。
 
-$b$ 不能一般地从其余坐标恢复，因为式 (5)--(6) 的函数允许显式读取逻辑时间。$Q_b$ 也没有保存过去输出 $Z_{<b}$：这些输出不参与未来节点递归。若目标还包括恢复完整输出日志或保证外部恰好一次交付，则必须另存 $Z_{<b}$ 或一份交付账本。
+$b$ 不能一般地从其余坐标恢复，因为共同教材 §4--5 的函数允许显式读取逻辑时间。$Q_b$ 也没有保存过去输出 $Z_{<b}$：这些输出不参与未来节点递归。若目标还包括恢复完整输出日志或保证外部恰好一次交付，则必须另存 $Z_{<b}$ 或一份交付账本。
 
 $Q_b$ 保存的是规范递归在时间 $b$ 的坐标。若某个求值次序已经处理了时间不小于 $b$ 的事件，提取 $Q_b$ 时仍须取这些规范坐标，不能用更晚的节点状态或历史代替它们。
 
-下一节先假定未来区间的输入已经完整给定，证明 $Q_b$ 足以决定后续值。在线求值者怎样证明未来区间的输入已经收齐，则在第 6.5 节单独讨论。
+下一节假定区间输入已经完整给定，说明 $Q_b$ 足以决定后续值。在线求值者怎样证明未来区间的输入已经收齐，则在第 6.5 节单独讨论。
 
 ### 6.4 从切面状态恢复
 
-固定 $c\ge b$。给定 $Q_b$ 与未来外部记录：
-
-$$
-E_{x,[b,c)}
-=\{e\in E_x\mid b\le\operatorname{time}(e)<c\}.
-$$
-
-从 $q_v^b,y_j^b$ 开始，对 $\theta\in[b,c)$ 把式 (10) 改成：
-
-$$
-\begin{aligned}
-B^{b\to c}_{v,\theta}
-=\{z\in
-E_{x,[b,c)}\cup W_b
-\cup\bigcup_{\eta\in[b,\theta)}M^{b\to c}_\eta
-\mid{}&
-\operatorname{target}(z)=v,\\
-&\operatorname{time}(z)=\theta\}.
-\end{aligned}
-\tag{34}
-$$
-
-其余步骤按式 (11)--(16) 原样执行。在终点 $c$，对旧在途消息与本段新消息的整个并集按到达时间过滤，定义：
-
-$$
-W_c
-=
-\left\{m\in
-W_b\cup\bigcup_{\eta\in[b,c)}M^{b\to c}_\eta
-\;\middle|\;
-\operatorname{time}(m)\ge c
-\right\}.
-$$
-
-因此，已经在 $[b,c)$ 到达并被消费的旧 $W_b$ 消息不会继续留在 $W_c$。
-
-当 $c=b$ 时，区间为空；约定不调用任何局部函数，并原样返回 $Q_b$。
-
 > [!theorem] 定理 9：切面状态的充分性
-> 若两段合法过去在同一个切面 $b$ 上得到相同 $Q_b$，并且随后得到相同的外部输入记录，则式 (34) 在任意未来有限区间中产生相同的时间纤维、全部式 (11)--(16) 坐标与下一切面状态。这包括候选集合、控制量、计算快照、持久状态、选择历史、消息和输出。
+> 对第 6.1 节确认完成的切面，给定 $Q_b$ 和接下来的完整区间输入，按共同式 (38) 恢复可得唯一的后续记录及终点切面。
 
-**证明。** 在时间 $b$，两次恢复具有相同绝对时间、节点状态、选择历史、跨界消息与当前外部输入，所以式 (34) 相同。式 (11)--(16) 都是确定函数，因而本时刻结果相同。对后续时间作归纳即可。$\square$
+**证明。** 完成条件使所有左侧发送都能按到达时间过滤得到精确 $W_b$，节点与选择历史也已具备。共同定理 5 的全部条件成立。$\square$
 
-所以 $Q_b$ 是本文未来语义的一个充分统计量；本文没有声称它是所有等价编码中最小的。若实现中的函数还能读取隐藏日志、墙钟、未登记随机数发生器或共享可变状态，则式 (33) 将不再充分，那些对象必须显式进入状态或切面状态。
+在上表从 $b=1$ 续到 $2$ 时没有新发送，旧消息仍在途中。从 $2$ 到 $3$ 时消费旧消息，加入刚产生的消息。两个区间都没有新外部输入，结果却不同。
 
 ### 6.5 在线恢复所需的封闭证明
 
@@ -1305,115 +563,29 @@ $$
 
 ### 7.1 区间转导
 
-固定第 1 节除输入载荷函数以外的全部规格数据，包括 $(K_i,\iota_i)_{i\in\mathsf I}$。令 $\mathfrak X$ 为所有类型正确的输入历史 $x'=(x'_i:K_i\to P)_{i\in\mathsf I}$。第 2--3 节的规范递归为每个 $x'\in\mathfrak X$ 和有限切面 $a$ 唯一给出切面状态，以下写成 $Q_a(x')$。定义：
-
-$$
-\operatorname{Reach}_a
-=\{Q_a(x')\mid x'\in\mathfrak X\},
-$$
-
-以及对 $a\le b$ 定义相容、完整的区间输入域：
-
-$$
-\operatorname{Adm}_{a,b}
-=
-\left\{
-\bigl(Q_a(x'),E_{x',[a,b)}\bigr)
-\;\middle|\;
-x'\in\mathfrak X
-\right\}.
-\tag{35a}
-$$
-
-因此，“$Q_a$ 可达”现在精确表示 $Q_a\in\operatorname{Reach}_a$；“输入片段与过去相容且完整”精确表示相应二元组属于 $\operatorname{Adm}_{a,b}$。这里的完整性要求包含某个见证输入历史在整个区间中的全部记录。见证 $x'$ 本身不作为求值器可读的额外坐标。
-
-令 $\mathsf{Rec}_{a,b}$ 为所有具有下文所列标签、定义域和值域的区间记录元组所成的环境集合；这个环境集合只给函数一个共同余域，不另外加入“合法”谓词。定义区间转导：
-
-$$
-\begin{aligned}
-\Phi_{a,b}:
-\quad &\operatorname{Adm}_{a,b}
-\longrightarrow\mathsf{Rec}_{a,b}\times\operatorname{Reach}_b,\\
-\Phi_{a,b}
-\bigl(Q_a(x'),E_{x',[a,b)}\bigr)
-&=
-\bigl(\mathcal U_{x',[a,b)},Q_b(x')\bigr),
-\end{aligned}
-\tag{35}
-$$
-
-其中 $\mathcal U_{x',[a,b)}$ 保存本区间的全部式 (10)--(16) 坐标，包括 $a\le\theta<b$ 的纤维、本地量、候选、激活与作用结果，$a\le\theta\le b$ 的节点状态和历史，以及发送时间位于 $[a,b)$ 的新消息和输出时间位于 $[a,b)$ 的新输出。它不把 $W_a$ 重复登记成“本段新产生的消息”。若两个见证输入历史给出同一个 $(Q_a,E_{[a,b)})$，定理 9 对相同切面状态和相同区间输入的归纳给出相同的 $\mathcal U_{[a,b)}$ 与 $Q_b$，所以式 (35) 定义与见证选择无关的函数。输入封闭下界可用于证明二元组属于式 (35a)；$\Phi_{a,b}$ 的函数值由该二元组确定。
-
-对空区间定义：
-
-$$
-\Phi_{a,a}(Q_a,\varnothing)=(\mathcal U_{[a,a)},Q_a)
-\qquad(Q_a\in\operatorname{Reach}_a),
-$$
-
-其中第一项只含时间 $a$ 的边界状态与历史，是空区间的恒等记录。
-
-若第一段转导的输出切面状态与第二段转导的输入切面状态是同一个完整 $Q_b$，定义 $\mathcal U_{x,[a,b)}\odot_b\mathcal U_{x,[b,c)}$ 为两段区间记录的规范粘合：
-
-- 事件坐标按逻辑时间不交地并合；
-- 新消息按发送时间不交地并合；
-- 两份边界状态与选择历史在时间 $b$ 的共同坐标上识别一次；
-- $W_b$ 只作为第二段的输入边界，不作为本段新生成的记录重复出现。
-
-空区间记录是这个粘合的单位元。TimedDAG §11.5 与分块教材 §8.1 使用同一 $\Phi_{a,b}$、输入域、返回类型及 $\odot_b$。
+沿用共同教材 §8.4 的相容域和区间转导。即使本区间没有外部输入，$W_a$ 也可能非空。在第 3.1 节的自环中，若从时间 $1$ 开始把区间切成若干段，每段都将上段的在途消息作为已有输入。
 
 ### 7.2 复合定理
 
 > [!theorem] 定理 10：切面复合
-> 任取 $a\le b\le c$ 与 $x\in\mathfrak X$，并记 $Q_a=Q_a(x)$、$Q_b=Q_b(x)$、$Q_c=Q_c(x)$；因此下列三个输入对分别属于 $\operatorname{Adm}_{a,b}$、$\operatorname{Adm}_{b,c}$ 与 $\operatorname{Adm}_{a,c}$。若：
-> $$
-> \begin{aligned}
-> \Phi_{a,b}(Q_a,E_{x,[a,b)})
-> &=(\mathcal U_{x,[a,b)},Q_b),\\
-> \Phi_{b,c}(Q_b,E_{x,[b,c)})
-> &=(\mathcal U_{x,[b,c)},Q_c),
-> \end{aligned}
-> $$
-> 则：
-> $$
-> \Phi_{a,c}(Q_a,E_{x,[a,c)})
-> =
-> \left(
-> \mathcal U_{x,[a,b)}\odot_b\mathcal U_{x,[b,c)},
-> Q_c
-> \right).
-> \tag{36}
-> $$
+> 给定同一输入历史和 $a\le b\le c$，先后求两段并按 $\odot_b$ 粘合，等于直接求 $\Phi_{a,c}$，包括终点 $Q_c$。
 
-**证明。** 第一段在时间 $b$ 给出的节点状态与选择历史，按定义就是一次执行到达同一切面时的相应坐标。第一段给出的 $W_b$ 恰好包含所有更早产生而将在时间不小于 $b$ 到达的消息。
-
-因此，一次执行的式 (10) 与分段执行的式 (34) 虽取自不同的原始并集，但在时间 $b$ 按目标节点与到达时间过滤后产生相同纤维：第一段的 $W_b$ 恰好保留更早产生且到达时间不小于 $b$ 的消息，到达时间小于 $b$ 的记录则都被过滤掉。假设两者直到 $\theta-1$ 相同，则它们已经新产生的消息相同，时间 $\theta$ 的纤维以及式 (11)--(16) 的全部函数值也相同。对 $\theta\in[b,c)$ 归纳，得到两段未来记录相同。
-
-在切面 $c$，两种执行都对“先前 $W_a$ 与区间 $[a,c)$ 新消息”的整个并集应用 $\operatorname{time}(m)\ge c$ 这一过滤条件，所以最终 $W_c$、节点状态和选择历史也相同。规范粘合的定义随后给出式 (36)。$\square$
-
-令：
-
-$$
-Q_0=\left(0,(q_v^{\mathrm{init}})_{v\in V},
-(y_j^{\mathrm{init}})_{j\in J},\varnothing\right).
-$$
-
-反复应用定理 10，便得到“一次推进到 $c$”与“沿任意完整逻辑时间切面分块推进到 $c$”的精确等价。这个等式给出分块正确性；各块的工作量与并行深度另行分析。
+**证明。** 两段的共同边界来自同一个完整切面，且两段区间输入都完整，可直接用共同定理 6。空间闭游走横跨几段不会改变消息的发送时间或到达时间，故每条消息只登记一次。$\square$
 
 ### 7.3 为什么一般不能省略这些切面坐标
 
 - 丢掉 $W_b$：第 3.3 节的延迟自环在恢复后漏掉未来事件。
 - 丢掉某个 $q_v^b$：节点未来的 $\operatorname{Upd}_v$ 或 $\operatorname{Read}^{-}_v$ 可以改变。
-- 丢掉某个 $y_j^b$：后续式 (13) 的激活集合可以改变。
+- 丢掉某个 $y_j^b$：后续共同式 (24) 的激活集合可以改变。
 - 丢掉 $b$：若选择函数按时间奇偶选择，两个数值状态相同的切面仍可能有不同未来。
 
-若允许在非完整切面暂停，还必须保存仍将被使用的控制量、计算快照、未提交候选状态、部分选择函数输入或已求出但未纳入 $W_b$ 的消息。式 (33) 只为第 6.1 节定义的完整切面充分。
+若允许在非完整切面暂停，还必须保存仍将被使用的控制量、计算快照、未提交候选状态、部分选择函数输入或已求出但未纳入 $W_b$ 的消息。共同式 (37) 只为第 6.1 节定义的完整切面充分。
 
 ## 8. 合法调度与参考求值
 
 ### 8.1 参考递归与合法求值次序
 
-式 (10)--(16) 按时间写出，是为了给每个数学坐标一个无歧义值。先把“调度”拆成两个不同关系。令 $N=|\mathscr V^{\mathrm{ev}}_{x,<b}|$。对事件排列 $\pi=(e_1,\ldots,e_N)$，定义：
+共同式 (21)--(28) 按时间写出，是为了给每个数学坐标一个无歧义值。先把“调度”拆成两个不同关系。令 $N=|\mathscr V^{\mathrm{ev}}_{x,<b}|$。对事件排列 $\pi=(e_1,\ldots,e_N)$，定义：
 
 $$
 \begin{aligned}
@@ -1466,10 +638,10 @@ $$
 
 然后：
 
-1. 对 $\theta=a,a+1,\ldots,b-1$ 构造式 (34) 的全部纤维；
-2. 按式 (11)--(16) 完成该时间的准备、选择及控制量、计算快照、Next 与完整输出；
+1. 对 $\theta=a,a+1,\ldots,b-1$ 构造共同式 (38) 的全部纤维；
+2. 按共同式 (22)--(28) 完成该时间的准备、选择及控制量、计算快照、Next 与完整输出；
 3. 以 $(\operatorname{send}(m),\operatorname{edge}(m))$ 为稳定消息来源坐标；
-4. 返回完整区间记录与式 (33) 的 $Q_b$。
+4. 返回完整区间记录与共同式 (37) 的 $Q_b$。
 
 ### 8.3 记录相等与投影
 
@@ -1614,11 +786,11 @@ $$
 $$
 
 > [!theorem] 定理 12：区域包含于分量条件的精确外层切面调度
-> 假设式 (38) 成立。固定 $Q_a\in\operatorname{Reach}_a$、$a\le b$，并取 $(Q_a,E_{x,[a,b)})\in\operatorname{Adm}_{a,b}$。按定理 11 选择消息强连通分量的任一拓扑序；对每个 $C$，把 $q^a\!\downarrow_C$、$y^a\!\downarrow_C$、$W_a\!\downarrow_C$ 作为左边界，把 $E_{x,[a,b)}\!\downarrow_C$ 与所有前驱 $D$ 已产生的 $M^{D\to C}_{[a,b)}$ 作为输入，在 $C$ 内按式 (34) 的逻辑时间顺序推进到 $b$。按上述归属标识规则并合所得全图区间记录与 $Q_b$，恰等于式 (35) 的 $\Phi_{a,b}$。
+> 假设式 (38) 成立。固定 $Q_a\in\operatorname{Reach}_a$、$a\le b$，并取 $(Q_a,E_{x,[a,b)})\in\operatorname{Adm}_{a,b}$。按定理 11 选择消息强连通分量的任一拓扑序；对每个 $C$，把 $q^a\!\downarrow_C$、$y^a\!\downarrow_C$、$W_a\!\downarrow_C$ 作为左边界，把 $E_{x,[a,b)}\!\downarrow_C$ 与所有前驱 $D$ 已产生的 $M^{D\to C}_{[a,b)}$ 作为输入，在 $C$ 内按共同式 (38) 的逻辑时间顺序推进到 $b$。按上述归属标识规则并合所得全图区间记录与 $Q_b$，恰等于共同式 (40) 的 $\Phi_{a,b}$。
 
 **证明。** 对 SCC 的拓扑序归纳。一个 SCC 的所有跨边界输入消息只可能来自缩点图中的前驱；否则存在一条来自尚未处理后继的反向边，与拓扑序矛盾。归纳假设因此已经给出该 SCC 在区间内的全部跨边界消息，$W_a$ 又给出过去产生但尚未到达的消息。
 
-式 (38) 保证任何选择函数及其全部候选节点、历史状态和状态采用事件都在同一 SCC 内。固定一个 SCC 后，再对逻辑时间作归纳，式 (17) 保证内部反馈只从更小时间到更大时间。因此该 SCC 的受限记录逐项等于全图直接递归的相应投影。完成全部 SCC 后，按归属标识 SCC 不交并合便得到相同的节点、选择函数、消息与输出记录；节点状态与选择历史也按归属标识 SCC 并合，而式 (31) 给出的各 $W_b$ 投影按目标 SCC 并合，于是得到同一个 $Q_b$。$\square$
+式 (38) 保证任何选择函数及其全部候选节点、历史状态和状态采用事件都在同一 SCC 内。固定一个 SCC 后，再对逻辑时间作归纳，共同式 (29) 保证内部反馈只从更小时间到更大时间。因此该 SCC 的受限记录逐项等于全图直接递归的相应投影。完成全部 SCC 后，按归属标识 SCC 不交并合便得到相同的节点、选择函数、消息与输出记录；节点状态与选择历史也按归属标识 SCC 并合，而共同式 (35) 给出的各 $W_b$ 投影按目标 SCC 并合，于是得到同一个 $Q_b$。$\square$
 
 定理 12 给出精确外层框架，但没有证明 SCC 内的昂贵节点作用可以按时间整批暴露。把整个 SCC 放进一次联合函数调用，也可能只是在调用内部让控制作用与昂贵作用交替执行 $b-a$ 次。即使以后证明了这种整批暴露，也仍不自动得到低并行深度：选择历史的控制扫描可以保持线性。
 
@@ -1726,7 +898,7 @@ $$
 
 式 (39) 是安全但不必最小的静态包络：它不检查某类事件是否对所有合法输入都不可能出现。若另行证明某对归属标识之间的全部直接依赖在每个合法运行中都不会实例化，可以删去这对归属标识之间的静态边。只看到某次输入没有激活它，不足以这样做。若还要利用“选择函数在整个定义域上与某个输入坐标无关”来删边，则须先相应细化第 4.2 节的保守事件依赖关系，再对细化后的关系证明依赖完备。
 
-$G^\dagger$ 描述可能影响与状态归属。边 $v\leftrightarrow s_j$ 表示读取和控制依赖；实际同刻依赖按式 (23) 的 $P<S<U<F$ 阶段前进。命题 13 只证明它是安全的静态边界；它还丢弃了平行消息边的身份。后续宏执行器仍须保留每个 $a\in A$，并另外证明完整多端口契约与外层保块。
+$G^\dagger$ 描述可能影响与状态归属。边 $v\leftrightarrow s_j$ 表示读取和控制依赖；实际同刻依赖按共同式 (34) 的 $P<S<U<F$ 阶段前进。命题 13 只证明它是安全的静态边界；它还丢弃了平行消息边的身份。后续宏执行器仍须保留每个 $a\in A$，并另外证明完整多端口契约与外层保块。
 
 ### 9.5 默认静态分量的窗口调度
 
@@ -1866,7 +1038,7 @@ $$
 
 #### 10.2.2 可见区间输入与唯一参考记录
 
-固定 $\mathbf F,\mathbf L$ 与 $a<b$，并写 $T=b-a$。令 $Q_a^{\mathbf F}(x)$ 表示输入 $x=(x_i:[L_i]\to P)_{i\in\mathsf I}$ 的规范递归在完整切面 $a$ 上产生的式 (33) 切面状态。定义 $\omega=(Q_a,E,\sigma^{\mathrm{in}})\in\Omega_{\mathbf L,a,b}^{\mathbf F}$，当且仅当存在上述输入 $x$，使：
+固定 $\mathbf F,\mathbf L$ 与 $a<b$，并写 $T=b-a$。令 $Q_a^{\mathbf F}(x)$ 表示输入 $x=(x_i:[L_i]\to P)_{i\in\mathsf I}$ 的规范递归在完整切面 $a$ 上产生的共同式 (37) 切面状态。定义 $\omega=(Q_a,E,\sigma^{\mathrm{in}})\in\Omega_{\mathbf L,a,b}^{\mathbf F}$，当且仅当存在上述输入 $x$，使：
 
 $$
 \begin{aligned}
@@ -1903,7 +1075,7 @@ $$
 \Omega_{\mathbf L,a,b}^{\mathbf F}.
 $$
 
-相同可见元组在这个并集中只算同一个元素；可见坐标由 $\omega$ 给定，$\mathbf L$ 与 $x$ 仅用于见证其合法性。即使同一 $\omega$ 有两个不同的 $\mathbf L,x$ 见证，它们也从相同 $Q_a$ 和区间输入 $E$ 开始；输入封闭下界排除区间内遗漏输入，而两边的聚合都是同一个 $\operatorname{Agg}_v^\infty$ 在当前纤维上的值。按 $\theta=a,\ldots,b-1$ 归纳，式 (34) 与式 (11)--(16) 的全部坐标因此相同。所以对固定 $\mathbf F$，$\omega$ 唯一确定参考区间记录 $\mathcal U_{x,[a,b)}^{\mathbf F}$ 与 $Q_b^{\mathbf F}$。下文用 $q_v^\theta(\mathbf F,\omega)$、$q^{\mathrm{cmp}}_{v,\theta}(\mathbf F,\omega)$、$c_{v,\theta}(\mathbf F,\omega)$、$h_{v,\theta}(\mathbf F,\omega)$ 和 $\mathcal A_{j,\theta}^{\mathbf F}(\omega)$ 表示这份唯一参考记录中的相应坐标。
+相同可见元组在这个并集中只算同一个元素；可见坐标由 $\omega$ 给定，$\mathbf L$ 与 $x$ 仅用于见证其合法性。即使同一 $\omega$ 有两个不同的 $\mathbf L,x$ 见证，它们也从相同 $Q_a$ 和区间输入 $E$ 开始；输入封闭下界排除区间内遗漏输入，而两边的聚合都是同一个 $\operatorname{Agg}_v^\infty$ 在当前纤维上的值。按 $\theta=a,\ldots,b-1$ 归纳，共同式 (38) 与共同式 (22)--(28) 的全部坐标因此相同。所以对固定 $\mathbf F$，$\omega$ 唯一确定参考区间记录 $\mathcal U_{x,[a,b)}^{\mathbf F}$ 与 $Q_b^{\mathbf F}$。下文用 $q_v^\theta(\mathbf F,\omega)$、$q^{\mathrm{cmp}}_{v,\theta}(\mathbf F,\omega)$、$c_{v,\theta}(\mathbf F,\omega)$、$h_{v,\theta}(\mathbf F,\omega)$ 和 $\mathcal A_{j,\theta}^{\mathbf F}(\omega)$ 表示这份唯一参考记录中的相应坐标。
 
 定义激活时间集合：
 
@@ -1937,7 +1109,7 @@ a,b\in\mathbb N,\quad a<b,\\
 \right\}.
 $$
 
-元组一律按 $\theta$ 递增排列。记相应作用块为 $K^F_{v,\Theta}=\{F_{v,\theta}\mid\theta\in\Theta\}$。定义记录展开函数 $\operatorname{ExpandFull}_{v,\Theta}$：把各 $\mathcal O_v$ 值放到相应 $F_{v,\theta}$ 标签上，并按式 (15)--(16) 展开消息与外部输出。其值属于下文定义的 $\mathsf{BlockOut}(K^F_{v,\Theta})$。
+元组一律按 $\theta$ 递增排列。记相应作用块为 $K^F_{v,\Theta}=\{F_{v,\theta}\mid\theta\in\Theta\}$。定义记录展开函数 $\operatorname{ExpandFull}_{v,\Theta}$：把各 $\mathcal O_v$ 值放到相应 $F_{v,\theta}$ 标签上，并按共同式 (26)--(28) 展开消息与外部输出。其值属于下文定义的 $\mathsf{BlockOut}(K^F_{v,\Theta})$。
 
 一次显式批量调用写成 $\mathsf{Query}(v,\Theta,\xi)$，其中 $\xi=((s_\theta,\theta,h_\theta,c_\theta))_{\theta\in\Theta}$ 且 $\xi\in\mathsf{Adm}_{v,\Theta}^{\mathbf F}$。调用的语法不携带 $\mathbf F$；在解释 $\mathbf F$ 下，它的唯一精确回答由下列全函数给出：
 
@@ -2103,7 +1275,7 @@ $$
 \right)_{\mathbf F\in\mathfrak F}
 $$
 
-是一族在各自整个定义域等于 $\operatorname{RefBlock}_{K_B}^{\mathbf F}$ 的全函数。节点契约的归属标识是相应 $(\mathrm{node},v)$；区域契约的归属标识是相应 $(\mathrm{region},j)$。它与第 9.4 节作用级的 $\operatorname{own}$ 映射具有不同定义域。对逐坐标完整输出块 $K^F_{v,\Theta}$，输入签名取上述四元组族，故 $\mathsf{AdmIn}^{\mathbf F}(K^F_{v,\Theta})=\mathsf{Adm}_{v,\Theta}^{\mathbf F}$。保存完整前驱记录时，先投影到这组自变量。Full 值按作用标签排列，再由式 (15)--(16) 展开消息与外部输出，得到 $\mathsf{BlockOut}(K^F_{v,\Theta})$ 中的记录。相应归属标识为 $(\mathrm{node},v)$。
+是一族在各自整个定义域等于 $\operatorname{RefBlock}_{K_B}^{\mathbf F}$ 的全函数。节点契约的归属标识是相应 $(\mathrm{node},v)$；区域契约的归属标识是相应 $(\mathrm{region},j)$。它与第 9.4 节作用级的 $\operatorname{own}$ 映射具有不同定义域。对逐坐标完整输出块 $K^F_{v,\Theta}$，输入签名取上述四元组族，故 $\mathsf{AdmIn}^{\mathbf F}(K^F_{v,\Theta})=\mathsf{Adm}_{v,\Theta}^{\mathbf F}$。保存完整前驱记录时，先投影到这组自变量。Full 值按作用标签排列，再由共同式 (26)--(28) 展开消息与外部输出，得到 $\mathsf{BlockOut}(K^F_{v,\Theta})$ 中的记录。相应归属标识为 $(\mathrm{node},v)$。
 
 固定登记契约集合 $\mathfrak B$，并定义：
 
@@ -2431,7 +1603,7 @@ $$
 
 ### 11.3 建议练习
 
-1. 对第 3.1 节的自环手算 $\mathcal T_{x,<3}$、$W_1,W_2,W_3$，检查式 (32)。
+1. 对第 3.1 节的自环手算 $\mathcal T_{x,<3}$、$W_1,W_2,W_3$，检查共同式 (36)。
 2. 对第 3.2 节的两节点环分别在切面 $2$ 与切面 $5$ 停止，写出全部跨界消息。
 3. 不看证明，重新用 $\delta(a)>0$ 证明定理 4；指出证明的哪一步在 $\delta(a)=0$ 时失效。
 4. 构造一个 $q_v^b$ 全部相同但 $y_j^b$ 不同的例子，说明只保存节点状态为何不充分。
@@ -2470,9 +1642,9 @@ $$
 > **queue empty** 只描述某个当前编码中没有元素，不能证明式 (25) 中关于全部未来的全称命题。
 
 > [!info|keep]- S.3　state adoption、completed、hard watermark 与 no-backdating
-> **selection control** 对应式 (13) 的 $c_{v,\theta}\in\mathsf C_v$，例如一个软门控系数。它只对候选节点定义；有控制量不等于节点被选中。
+> **selection control** 对应共同式 (24) 的 $c_{v,\theta}\in\mathsf C_v$，例如一个软门控系数。它只对候选节点定义；有控制量不等于节点被选中。
 >
-> **state adoption / state commit** 对应事件 $U_{v,\theta}$：先按式 (14) 给出本次计算快照 $q^{\mathrm{cmp}}_{v,\theta}$，再按式 (14a) 的 Next 得到唯一的下一持久状态 $q_v^{\theta+1}$。Full 使用前者，未来准备使用后者。默认 Next 返回快照，二者相等。该事件的读写范围由上述函数类型与节点归属确定。
+> **state adoption / state commit** 对应事件 $U_{v,\theta}$：先按共同式 (25a) 给出本次计算快照 $q^{\mathrm{cmp}}_{v,\theta}$，再按共同式 (25) 的 Next 得到唯一的下一持久状态 $q_v^{\theta+1}$。Full 使用前者，未来准备使用后者。默认 Next 返回快照，二者相等。该事件的读写范围由上述函数类型与节点归属确定。
 >
 > 节点 **completed to $r$** 对应式 (28) 的复合谓词：输入纤维已经关闭，并且所有实际较早节点事件已经完成。本文的 $(v,\theta)\in\mathsf{PublishedDone}$ 还要求 active $\operatorname{Full}$ 所产生的每条内部消息已经属于 $H$；这比前置 TimedDAG 教材中允许消息稍后公开的 $\operatorname{Completed}_n$ 更强。
 >
@@ -2481,14 +1653,14 @@ $$
 > **no-backdating** 对应推论 2 与定理 3：合法未来扩展和继续不能改变 $\mathcal T_{x,<b}$。实现对应的记录须满足这一前缀等式。
 
 > [!info]- S.4　in-flight、continuation、checkpoint 与 resume
-> **in-flight message** 在 cut $b$ 对应式 (31) 的 $W_b$；它已经产生，但逻辑到达时间位于切面右侧。
+> **in-flight message** 在 cut $b$ 对应共同式 (35) 的 $W_b$；它已经产生，但逻辑到达时间位于切面右侧。
 >
-> **continuation** 对应式 (33) 的 $Q_b$。**checkpoint** 是 $Q_b$ 的无损编码；若保存函数和读取函数分别是 $\operatorname{save},\operatorname{load}$，最低要求是：
+> **continuation** 对应共同式 (37) 的 $Q_b$。**checkpoint** 是 $Q_b$ 的无损编码；若保存函数和读取函数分别是 $\operatorname{save},\operatorname{load}$，最低要求是：
 > $$
 > \operatorname{load}(\operatorname{save}(Q_b))=Q_b.
 > $$
 >
-> **resume** 对应式 (34)；**chunk composition** 对应式 (36)。外部交付的 exactly-once 语义还需要输出记录或交付账本，不由 $Q_b$ 自动提供。
+> **resume** 对应共同式 (38)；**chunk composition** 对应共同式 (41)。外部交付的 exactly-once 语义还需要输出记录或交付账本，不由 $Q_b$ 自动提供。
 
 > [!info]- S.5　structural SCC、macro 与 dependency-complete
 > **message structural SCC** 对应式 (37) 的 $\sim_G$ 等价类。**condensation DAG** 只给出这些等价类之间的消息方向。

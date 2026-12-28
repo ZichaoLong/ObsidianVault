@@ -24,14 +24,16 @@ from check_artifacts import ArtifactRegistry
 from document_links import anchors, prose_lines, references, resolve
 
 CANONICAL_HASHES = {
-    "settlegraph-learning-note.md":
-        "631bb877a197c2d5179b0fa17d4a74d2a294ed9e492278f4f040bb0b1925e362",
-    "timed-dag-region-selector-learning-note.md":
-        "5a9157fb8f76219d1aaa91a1dc9ed1c1bfc1902f4966e5e03ddee0abf2b24866",
     "positive-delay-graph-finite-cut-learning-note.md":
-        "042782c97a4e1f7ba357d3aca097196b00bb9bf25c816f02ed4c8e35238a6be2",
+        "ebdedca4f785fb654c9ad8c8a50150f111979c4b898066b1163871a21b4662a6",
+    "settlegraph-learning-note.md":
+        "1703e8312169a3a268d0f5f5534a8df14cf67e7c87423952cd820c4db72361b8",
+    "tide-learning-note.md":
+        "5381979ea8bd309dd0ea200e0a7b1e2c46a3614c26ba85d412e4495a49a388ab",
     "timed-dag-chunk-prefill-learning-note.md":
-        "5fc0deef0980ca4ea640fb165e2974e023a0754fca23bbbd051153cc9c2280b2",
+        "81be9e3fa2e7f9676a898cf400f6a26f0a26d8066aa641a54a438c77c913acbe",
+    "timed-dag-region-selector-learning-note.md":
+        "6c783e2f582e3ca458e5a03f9efe281d93bb15f3a0ff7d63b3284aa5c99eab4e",
 }
 REMOVED_ENTRIES = {
     "semantics-anchor",
@@ -45,16 +47,24 @@ RETIRED_CONFIG_NAMES = re.compile(
 )
 
 
-def check_formulas(path, errors):
+def check_formulas(path, errors, *, canonical=False):
     """Check local numbered equations and TeX grouping, not their semantics."""
     text = "\n".join(line for _, line in prose_lines(path.read_text()))
-    tags = [int(value) for value in re.findall(r"\\tag\{(\d+)\}", text)]
-    if tags != list(range(1, len(tags) + 1)):
+    pattern = r"\\tag\{([^}]+)\}"
+    tags = re.findall(pattern, text)
+    if len(set(tags)) != len(tags):
+        errors.append(f"{path.relative_to(ROOT)}: duplicate equation tag")
+    if not canonical and tags != [str(i + 1) for i in range(len(tags))]:
         errors.append(f"{path.relative_to(ROOT)}: equation tags are not consecutive")
+    if text.count("$$") % 2:
+        errors.append(f"{path.relative_to(ROOT)}: unmatched display delimiter")
+    common = set(re.findall(pattern, (BASE / "tide-learning-note.md").read_text()))
     for number, line in prose_lines(text):
-        for value in re.findall(r"式\s*\((\d+)\)", line):
-            if int(value) not in tags:
-                errors.append(f"{path.relative_to(ROOT)}:{number}: missing equation {value}")
+        for prefix, first, last in re.findall(
+                r"(共同)?式\s*\((\d+[a-z]?)\)(?:--\((\d+[a-z]?)\))?", line):
+            for value in filter(None, (first, last)):
+                if value not in (common if prefix else tags):
+                    errors.append(f"{path.relative_to(ROOT)}:{number}: missing {prefix}式 ({value})")
     for match in re.finditer(r"\$\$[\s\S]*?\$\$|\$(?!\$)[^\n$]*\$", text):
         formula = match[0]
         level = 0
@@ -135,7 +145,9 @@ def main():
             if source in canonical and destination not in canonical:
                 errors.append(f"{location}: canonical textbook refers to downstream material: {raw}")
 
-    local_notes = sorted((BASE / "local-semantics" / "weighted-message").rglob("*.md"))
+    local_notes = sorted((BASE / "local-semantics").rglob("*learning-note.md"))
+    for path in sorted(canonical):
+        check_formulas(path, errors, canonical=True)
     for path in local_notes:
         check_formulas(path, errors)
     for path in BASE.rglob("*"):
@@ -145,7 +157,7 @@ def main():
         print("\n".join(errors), file=sys.stderr)
         return 1
     documents = sum(path.is_relative_to(BASE) for path in paths)
-    print("PASS: four canonical editions match; canonical local references stay within the four textbooks")
+    print(f"PASS: {len(canonical)} canonical editions match and refer only to canonical textbooks")
     print(f"PASS: {links} local Markdown/wiki links ({inbound} incoming) across {documents} Tide documents")
     print(f"PASS: numbered equations and TeX grouping in {len(local_notes)} local textbooks; no empty directories")
     print("PASS: no retired sending configuration names in current noncanonical documents")

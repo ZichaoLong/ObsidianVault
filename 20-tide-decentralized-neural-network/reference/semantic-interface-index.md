@@ -9,15 +9,16 @@ tags:
 
 # 数学符号与函数对应索引
 
-本页汇集四篇正典、局部函数、拓扑与完整实例的共同名称。局部特化选择空间与函数，拓扑文档定义图与时间，实例引用这些定义并给定边界与参数。各定义的推导与证明由所列教材给出。
+本页汇集五篇正典、局部函数、拓扑与完整实例的共同名称。局部特化选择空间与函数，拓扑文档定义图与时间，实例引用这些定义并给定边界与参数。各定义的推导与证明由所列教材给出。
 
 ## 定义归属与适用条件
 
 | 教材 | 结构或函数条件 | 所承担的定义与结论 |
 |---|---|---|
-| [SettleGraph](../settlegraph-learning-note.md) | 严格区域分层，$\theta_{v,t}=Dt+r_v$，$\delta(a)=r_{\mathrm{dst}(a)}-r_{\mathrm{src}(a)}$，端口日程对齐 | 单次结算、位置继续与记录嵌入 |
+| [共同语义](../tide-learning-note.md) | 正时延、局部有限输入、确定全函数与唯一的状态归属 | §2--5 对象与函数，§6 递归与前缀，§7 作用依赖，§8 继续与复合 |
+| [SettleGraph](../settlegraph-learning-note.md) | 严格区域分层，$D>\max_v r_v$，$\theta_{v,t}=Dt+r_v$，$\delta(a)=r_{\mathrm{dst}(a)}-r_{\mathrm{src}(a)}$，端口日程对齐 | 单次结算、位置继续与记录嵌入 |
 | [TimedDAG](../timed-dag-region-selector-learning-note.md) | 有限无环消息图、有限输入及严格递增端口日程 | 唯一有限记录、规范作用、合法暴露、关闭与切面继续 |
-| [PositiveDelayGraph](../positive-delay-graph-finite-cut-learning-note.md) | 有限正时延消息图，输入局部有限，允许空间有环 | 相容有限切面、区间组合与强连通分量求值 |
+| [PositiveDelayGraph](../positive-delay-graph-finite-cut-learning-note.md) | 有限正时延消息图，输入局部有限，允许空间有环 | 反馈下的在线进展与强连通分量求值 |
 | [分块求值](../timed-dag-chunk-prefill-learning-note.md) | 固定图语义并给出精确联合契约 | 状态块、输出批、契约相对阶段与整窗口求值 |
 | [共同局部架构](../local-semantics/weighted-message/architecture-learning-note.md) | 带权载荷、接收驱动状态、标量控制与广播 | 完整计算过程、模块组合、局部条件到整网性质的推导、精确继续与联合求值 |
 | [区域分配](../local-semantics/weighted-message/region-allocation-learning-note.md) | 选定评分、节点上限、区域控制与发送函数 | Describe 与 SelStep 的具体定义、求解与导数；指定总量的线性最优极限，区域阈值、节点增益与固定阈值的单位输入硬化 |
@@ -33,6 +34,8 @@ tags:
 SettleGraph 向 TimedDAG 保留图对象、端口和局部函数，重索引位置坐标并补齐空档状态；TimedDAG 记录逐切面限制后得到 PositiveDelayGraph 的相容记录族。分块求值研究固定语义下的联合函数。
 
 局部架构是这些正典允许的一条特化支线。[共同架构 §6](../local-semantics/weighted-message/architecture-learning-note.md#6-数值性质的组合)给出局部条件与组合结论；[区域分配 §7—8](../local-semantics/weighted-message/region-allocation-learning-note.md#7-温度极限与硬选择)验证具体发送函数的适用范围。
+
+共同语义是类型与因果顺序的定义处。下文 $A$ 在图元组中表示边集，选择结果写 $\mathcal A_{j,\theta}$。$P$ 是载荷集合，$P_{v,\theta}$ 是准备作用。参数统计另用 $P_{\rm bb},A_{\rm bb}$。$\rho$ 将节点映到区域。$K_i$ 在输入端口上表示位置域，$K_j$ 在区域上表示激活容量，按对象类型区分。$[L]$ 从零开始，若专家编号为 $1,\ldots,n$ 则显式写出。$W_b$ 按到达时间含等号，$Q_b$ 用 Next 后的持久状态。
 
 ## 基础对象与时间
 

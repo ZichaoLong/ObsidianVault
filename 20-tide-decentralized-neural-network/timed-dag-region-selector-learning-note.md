@@ -14,722 +14,51 @@ tags:
   - learning-note
 ---
 
-# 带区域选择的 TimedDAG：从零开始的数学定义
+# 带区域选择的 TimedDAG
 
-本文从集合、函数、自然数、有限求和与数学归纳法出发，定义固定有向无环图上的有状态计算。外部值按指定时间进入端口，内部消息沿正时延边传播；同一节点、同一时间的全部输入组成时间纤维，同一区域的候选节点共同参加选择。
-
-局部语义依次产生本地内容、候选状态、描述量、激活与控制、计算快照、下一持久状态及完整输出。节点状态和区域选择历史连接不同时间的作用。各节点、端口、区域和函数均在文内定义，读者可独立阅读。
-
-第 1--6 节定义唯一完整记录，第 7 节给出手算。第 8--9 节研究完整记录怎样逐步暴露，并用封闭下界证明当前输入齐备；第 10--12 节研究依赖、切面继续和联合求值。系统术语及实现表示见附录 S。
-
-[[settlegraph-learning-note|SettleGraph]] 在这套局部语义上加入严格区域分层与时间对齐；[[positive-delay-graph-finite-cut-learning-note|正时延图]] 将空间图扩展到有环情形，以相容的有限切面记录描述计算。各层沿用相同的函数参数与返回值族。
+一条消息最晚何时到达？已看见许多到达时刻很晚的值，能否断定某个较早时刻的候选已经齐全？本篇从 [[tide-learning-note|Tide 的共同数学语义]] 出发，为第一个问题增加空间无环和有限输入条件，为第二个问题引入封闭下界。共同式与共同定理均指该教材。第 7 节给出一次多端口手算，第 8--12 节讨论怎样精确求出同一份记录。
 
 ## 1. 基础记号
 
-### 1.1 自然数、有限集合与半开区间
-
-定义：
-
-$$
-\mathbb N=\{0,1,2,\ldots\},
-\qquad
-\mathbb N_{>0}=\{1,2,3,\ldots\}.
-$$
-
-若 $L\in\mathbb N_{>0}$，定义：
-
-$$
-[L]=\{0,1,\ldots,L-1\}.
-$$
-
-若 $r,s\in\mathbb N$ 且 $r\le s$，定义：
-
-$$
-[r,s)=\{\theta\in\mathbb N\mid r\le\theta<s\}.
-$$
-
-对任意集合 $X$，用：
-
-$$
-\mathcal P_{\mathrm{fin}}(X)
-$$
-
-表示 $X$ 的所有有限子集所成的集合，用 $|X|$ 表示有限集合 $X$ 的元素个数。
-
-对任意集合 $E,Y$，定义：
-
-$$
-Y^E=\{f\mid f:E\to Y\}.
-$$
-
-也就是说，$Y^E$ 是所有从 $E$ 到 $Y$ 的函数所成的集合。
-
-本文说一个映射是**全函数**，只表示定义域中的每个元素都恰有一个函数值；它不表示这个函数一定容易计算。
-
-本文还使用以下逻辑记号：
-
-$$
-\forall x\in X,\ P(x)
-$$
-
-表示集合 $X$ 的每个元素都满足命题 $P$；记号 $\exists x\in X:P(x)$ 表示至少有一个元素满足它。若 $f:X\to Y$ 且 $D\subseteq Y$，定义 $D$ 在 $f$ 下的**逆像**：
-
-$$
-f^{-1}(D)=\{x\in X\mid f(x)\in D\}.
-$$
-
-逆像是一种集合构造，不要求 $f$ 可逆。例如，后文的 $\rho^{-1}(\{j\})$ 就是所有被 $\rho$ 映到 $j$ 的节点。
-
-对一个命题 $P$，记 $\mathbf1[P]$ 为它的指示值：$P$ 成立时取 $1$，不成立时取 $0$。例如 $\mathbf1[v\in A]$ 表示节点 $v$ 是否属于集合 $A$。
-
-若有限个集合 $X_1,\ldots,X_k$ 两两不交，记它们的并为：
-
-$$
-X_1\sqcup\cdots\sqcup X_k.
-$$
-
-符号 $\sqcup$ 强调每个元素的来源分支可以由元素本身唯一恢复。对未必两两不交的带标号集合族 $(X_i)_{i\in I}$，其带标号不交并写成：
-
-$$
-\bigsqcup_{i\in I}X_i
-=\{(i,x)\mid i\in I,\ x\in X_i\}.
-$$
-
-### 1.2 带名字的函数坐标
-
-设 $C$ 是有限集合，并且每个 $v\in C$ 都有一个集合 $D_v$。定义：
-
-$$
-\prod_{v\in C}D_v
-=
-\{d\mid d\text{ 是定义在 }C\text{ 上的函数，且 }d(v)\in D_v\}.
-$$
-
-因此，$(d_v)_{v\in C}$ 表示由 $v$ 标记的函数坐标族。若 $C=\{a,b\}$，那么 $(d_v)_{v\in C}$ 就是同时规定 $d(a)$ 与 $d(b)$；交换纸面上书写 $a,b$ 的顺序不会改变这个函数。
-
-当 $C=\varnothing$ 时，上式的积集合只含唯一的空函数；本文把这个空函数记为 $()$。
-
-### 1.3 一个表示“不产生值”的符号
-
-固定一个非空集合 $P$，其元素称为**承载值**。本文不限制 $P$ 是实数、向量还是别的集合。
-
-另取一个不属于 $P$ 的符号 $\bot$，定义：
-
-$$
-P_\bot=P\cup\{\bot\}.
-$$
-
-以后，一个以 $P_\bot$ 为值域的函数在某个坐标上取 $\bot$，只表示“这次在该坐标上不产生承载值”。
+沿用共同教材 §1 的坐标族、空函数与不交并，位置从 $0$ 起。对每条实际输入，本篇可以找到一个包含全部事件的有限区间，因而可以把“到目前为止的记录”变成“整个计算的记录”。求值者看见记录的先后次序另用阶段编号表示。
 
 ## 2. 固定结构：时间、节点图、端口与区域划分
 
-本节定义一次具体输入到来以前就已经固定的数据。
-
 ### 2.1 逻辑时间
 
-定义逻辑时间集合：
-
-$$
-\mathbb T=\mathbb N.
-$$
-
-本文中的 $\theta\in\mathbb T$ 只是一项数学坐标。它可以相加、比较大小，并作为函数的自变量。定义本身没有说 $\theta=5$ 等于五秒，也没有说它是某个程序执行的第五步。
-
-两个对象具有相同逻辑时间，严格地说只表示它们的时间坐标是同一个自然数。
+时间取 $\theta\in\mathbb N$。固定时刻上的作用可以在不同阶段进入求值记录。阶段先后不能改变逻辑时间。
 
 ### 2.2 有限有向图与 DAG
 
-给定五元组：
-
-$$
-G=(V,A,\operatorname{src},\operatorname{dst},\delta).
-\tag{1}
-$$
-
-其中：
-
-- $V$ 是有限非空集合，其元素称为节点；
-- $A$ 是有限集合，其元素称为有向边；
-- $\operatorname{src}:A\to V$ 给出边的起点；
-- $\operatorname{dst}:A\to V$ 给出边的终点；
-- $\delta:A\to\mathbb N_{>0}$ 给出边的正整数时延。
-
-若起点节点在逻辑时间 $\eta$ 产生一个准备沿边 $a$ 传递的值，则规定该值在逻辑时间 $\eta+\delta(a)$ 到达终点节点。因此，$\delta(a)$ 是这两个逻辑时间坐标之差；本模型不另设节点完成时间。附录 S.1 说明总时延与计算耗时、传递耗时的可选对应。
-
-两条边即使具有相同起点和终点，只要它们是 $A$ 中不同的元素，仍然是两条不同的边。
-
-对 $v\in V$ 定义：
-
-$$
-\operatorname{In}(v)
-=\{a\in A\mid\operatorname{dst}(a)=v\},
-$$
-
-$$
-\operatorname{Out}(v)
-=\{a\in A\mid\operatorname{src}(a)=v\}.
-$$
-
-首尾相接的有限边序列称为**有向游走**；允许停在一个节点的零长度游走。无重复节点的游走称为**路径**。非空游走若回到起点，称为闭游走；内部无重复节点的闭游走称为有向环。任何非空闭游走都含有向环。
-
-本文要求式 (1) 中没有有向环，称为**有向无环图**，简称 DAG。有限 DAG 的有向游走均不重复节点，所以都是路径，长度至多为 $|V|-1$。
-
-辅助关系图 $(W,R)$ 使用有限顶点集合 $W$ 与边关系 $R\subseteq W\times W$。其游走是相邻顶点满足 $(w_{r-1},w_r)\in R$ 的有限顶点列；路径、环和零长度路径采用相同约定。第 10 节的事件图与区域商图采用这种表示。
-
-因此，本文标题中的 `DAG` 首先指式 (1) 的固定节点图是 DAG。第 10 节从一次具体计算构造事件 DAG，其顶点为函数作用。
+取共同式 (1) 的正时延消息图，附加条件为**没有有向环**。因此从一个输入目标出发的每条有向游走至多有 $|V|-1$ 条边。即使局部函数在每条出边都发送，消息也不能沿空间边无限接续。
 
 ### 2.3 多个输入端口与多个输出端口
 
-给定两个有限非空集合：
-
-$$
-\mathsf I=\text{输入端口集合},
-\qquad
-\mathsf O=\text{输出端口集合},
-$$
-
-以及两个函数：
-
-$$
-\gamma:\mathsf I\to V,
-\qquad
-\varepsilon:\mathsf O\to V.
-\tag{2}
-$$
-
-$\gamma(i)$ 是端口 $i$ 的值进入的节点；$\varepsilon(o)$ 是唯一可以向端口 $o$ 产生值的节点。端口只标记外部输入与输出的位置，不向图中增加节点。
-
-对节点 $v$ 定义：
-
-$$
-\operatorname{InPort}(v)
-=\{i\in\mathsf I\mid\gamma(i)=v\},
-$$
-
-$$
-\operatorname{OutPort}(v)
-=\{o\in\mathsf O\mid\varepsilon(o)=v\}.
-$$
-
-允许多个输入端口进入同一节点，也允许同一节点连接多个输出端口。
-
-对每个 $i\in\mathsf I$，固定一个正整数 $L_i$。端口 $i$ 的输入位置集合是 $[L_i]$。一次完整外部输入是函数族：
-
-$$
-x=(x_i)_{i\in\mathsf I},
-\qquad
-x_i:[L_i]\to P.
-\tag{3}
-$$
-
-再为每个端口固定严格递增函数：
-
-$$
-\iota_i:[L_i]\to\mathbb N,
-\qquad
-k<k'\Longrightarrow\iota_i(k)<\iota_i(k').
-\tag{4}
-$$
-
-输入位置 $(i,k)$ 带有值 $x_i(k)$，并具有逻辑时间 $\iota_i(k)$。严格递增只发生在同一个端口内部；不同端口的位置可以具有相同逻辑时间。
+共同式 (2)--(4) 中取 $\mathsf O\ne\varnothing$，每个 $K_i=[L_i]$ 且 $1\le L_i<\infty$。于是输入时刻的有限集合非空，最大值存在。不同端口的最后输入时间可以不同。没有输出的运行也允许，非空要求只施加于端口集合。
 
 ### 2.4 区域是节点集合的划分
 
-给定有限非空集合 $J$ 和满射：
-
-$$
-\rho:V\to J.
-\tag{5}
-$$
-
-这里“满射”明确表示：
-
-$$
-\forall j\in J,\quad
-\exists v\in V:\rho(v)=j.
-$$
-
-对每个 $j\in J$ 定义：
-
-$$
-\mathcal R_j=\rho^{-1}(\{j\})
-=\{v\in V\mid\rho(v)=j\}.
-\tag{6}
-$$
-
-由于 $\rho$ 是满射，每个 $\mathcal R_j$ 都非空；并且：
-
-$$
-V=\bigcup_{j\in J}\mathcal R_j,
-\qquad
-j\ne j'\Longrightarrow
-\mathcal R_j\cap\mathcal R_{j'}=\varnothing.
-$$
-
-称每个集合 $\mathcal R_j$ 为一个**区域**。式 (5)--(6) 表明每个节点恰好属于一个区域。
-
-区域是共同选择的节点范围。第 4 节为各节点定义状态，第 5.3 节再为各区域的选择定义历史；这是两类分别索引的状态坐标。$J$ 上目前没有定义任何边。第 10.6 节会为了比较额外构造一张区域商图，但那张商图不参与本模型的消息传递。
+共同式 (5)--(6) 中的满射 $\rho$ 不必保持消息图的拓扑次序。譬如一条路径的第一、第三个节点可以同区。第 10.6 节说明这会怎样影响按区域联合求值。
 
 ## 3. 外部输入记录、内部消息与时间纤维
 
-本节先定义哪些记录可以到达一个节点，再用目标节点与逻辑时间从这些记录中取出一个有限子集。
-
-### 3.1 外部输入记录
-
-先取三个两两不同的形式标签 $\mathrm{ext},\mathrm{msg},\mathrm{out}$。它们只用于区分下述三类有序组。
-
-定义所有可能的外部输入记录所成的集合：
+按共同教材 §3 以目标和到达时间取逆像。固定一条边及到达时间，发送时间至多有一个可能值。固定一个端口及到达时间，严格递增的注入时间也至多对应一个位置。因而一份实际完整纤维满足
 
 $$
-\mathsf{Ext}
-=
-\{(\mathrm{ext},i,k,y)\mid
-i\in\mathsf I,\ k\in[L_i],\ y\in P\}.
+|B_{v,\theta}|\le|\operatorname{InPort}(v)|+|\operatorname{In}(v)|.
 $$
 
-这里 $\mathrm{ext}$ 表示外部输入记录；下面的 $\mathrm{msg}$ 与 $\mathrm{out}$ 分别表示内部消息与输出记录。对 $e=(\mathrm{ext},i,k,y)\in\mathsf{Ext}$ 定义：
-
-$$
-\operatorname{inport}(e)=i,
-\qquad
-\operatorname{position}(e)=k,
-$$
-
-$$
-\operatorname{target}(e)=\gamma(i),
-\qquad
-\operatorname{time}(e)=\iota_i(k),
-\qquad
-\operatorname{value}(e)=y.
-$$
-
-坐标 $i$ 与 $k$ 被保留。因此，即使两个端口给出相等的值，它们仍然是两个不同的记录。
-
-### 3.2 内部消息与外部输出记录
-
-定义所有可能的内部消息所成的集合：
-
-$$
-\mathsf{Msg}
-=
-\{(\mathrm{msg},\eta,a,y)\mid
-\eta\in\mathbb N,\ a\in A,\ y\in P\}.
-$$
-
-对 $m=(\mathrm{msg},\eta,a,y)\in\mathsf{Msg}$ 定义：
-
-$$
-\operatorname{send}(m)=\eta,
-\qquad
-\operatorname{edge}(m)=a,
-$$
-
-$$
-\operatorname{target}(m)=\operatorname{dst}(a),
-\qquad
-\operatorname{time}(m)=\eta+\delta(a),
-\qquad
-\operatorname{value}(m)=y.
-\tag{7}
-$$
-
-$\eta$ 是源节点处理相应输入并产生该消息时所用的逻辑时间坐标，称为消息的**发送时间**；$\eta+\delta(a)$ 称为**到达时间**。两者都是自然数坐标，并不记录机器执行时刻。
-
-定义所有可能的外部输出记录：
-
-$$
-\mathsf{OutRec}
-=
-\{(\mathrm{out},\theta,o,y)\mid
-\theta\in\mathbb N,\ o\in\mathsf O,\ y\in P\}.
-$$
-
-对 $z=(\mathrm{out},\theta,o,y)\in\mathsf{OutRec}$ 定义：
-
-$$
-\operatorname{outtime}(z)=\theta,
-\qquad
-\operatorname{outport}(z)=o,
-\qquad
-\operatorname{outvalue}(z)=y.
-$$
-
-外部输出记录不会再次进入节点图，所以不为它定义 $\operatorname{target}$。
-
-### 3.3 到达原子的集合
-
-由于外部输入记录以 $\mathrm{ext}$ 开头，内部消息以 $\mathrm{msg}$ 开头，两个集合不相交。定义：
-
-$$
-\mathsf{Atom}=\mathsf{Ext}\cup\mathsf{Msg},
-$$
-
-以及节点 $v$ 所能接收的原子集合：
-
-$$
-\mathsf{Atom}_v
-=
-\{z\in\mathsf{Atom}\mid\operatorname{target}(z)=v\}.
-$$
-
-函数 $\operatorname{target}$、$\operatorname{time}$ 和 $\operatorname{value}$ 在 $\mathsf{Ext}$ 与 $\mathsf{Msg}$ 上已经分别定义，因此也在它们的不交并 $\mathsf{Atom}$ 上定义。
-
-### 3.4 由节点与时间取出的纤维
-
-任取有限集合 $E\subseteq\mathsf{Ext}$ 和 $M\subseteq\mathsf{Msg}$。对 $v\in V$ 与 $\theta\in\mathbb N$，定义：
-
-$$
-B_{v,\theta}(E,M)
-=
-\{z\in E\cup M
-\mid
-\operatorname{target}(z)=v,
-\ \operatorname{time}(z)=\theta\}.
-\tag{8}
-$$
-
-令
-
-$$
-\pi_{E,M}:E\cup M\to V\times\mathbb N,
-\qquad
-\pi_{E,M}(z)=(\operatorname{target}(z),\operatorname{time}(z)).
-$$
-
-则 $B_{v,\theta}(E,M)=\pi_{E,M}^{-1}(\{(v,\theta)\})$。因此称式 (8) 为节点 $v$ 在时间 $\theta$ 的**时间纤维**。这里取逆像的定义域是已经给定的 $E\cup M$。
-
-时间纤维是式 (8) 定义的有限集合。由集合的定义可立即得到：
-
-- 同一时间纤维中的元素没有先后次序；
-- 一条边的身份 $a$ 和一个输入端口的身份 $i$ 没有被删除；
-- 一个时间纤维可以包含零个、一个或多个原子；
-- 两个原子数值相等，并不推出它们是同一个原子。
-
-例如，若：
-
-$$
-e_0=(\mathrm{ext},i_0,0,y),
-\qquad
-e_1=(\mathrm{ext},i_1,0,y),
-$$
-
-其中 $i_0\ne i_1$，且 $\gamma(i_0)=\gamma(i_1)=v$、$\iota_{i_0}(0)=\iota_{i_1}(0)=5$，那么：
-
-$$
-B_{v,5}(\{e_0,e_1\},\varnothing)=\{e_0,e_1\}.
-$$
-
-这个集合有两个元素，即使两者承载的值都是 $y$。
-
-本节尚未定义一次计算实际会产生哪些内部消息。因此，式 (8) 目前是任意 $E,M$ 上的集合构造。第 6 节通过递归定义实际消息集合；到那以后，才会定义一次输入对应的**完整时间纤维**。
+即使某个原子已经出现，仍可能有其他边补入同一纤维。此界只给出至多能收到多少条。
 
 ## 4. 节点的局部函数
 
-本节定义：在一个节点的旧状态与一个非空时间纤维已经给定时，该节点能算出哪些数学量。它尚不决定哪些节点被选择。
-
-### 4.1 状态、本地内容与描述量
-
-对每个 $v\in V$，给定：
-
-- 非空状态集合 $S_v$；
-- 初始状态 $q_v^{\mathrm{init}}\in S_v$；
-- 非空本地内容集合 $X_v$；
-- 非空选择描述量集合 $D_v$；
-- 非空局部控制集合 $\mathsf C_v$。
-
-局部控制量是区域选择交给一个候选节点的本次数据，例如一个介于 $0$ 与 $1$ 之间的权重。它不自动成为持久状态。$\mathsf C_v$ 是值的集合，与第 5 节由节点组成的候选集合 $C$ 不同。
-
-给定两个全函数：
-
-$$
-\operatorname{Agg}_v:
-\mathbb N\times\mathcal P_{\mathrm{fin}}(\mathsf{Atom}_v)
-\to X_v,
-$$
-
-$$
-\operatorname{Upd}_v:
-S_v\times\mathbb N\times X_v
-\to S_v.
-\tag{9}
-$$
-
-任取旧状态 $q\in S_v$、时间 $\theta\in\mathbb N$ 和非空有限集合 $B\subseteq\mathsf{Atom}_v$，并假定 $B$ 中每个原子的时间都是 $\theta$。定义：
-
-$$
-h=\operatorname{Agg}_v(\theta,B),
-\qquad
-\widetilde q=\operatorname{Upd}_v(q,\theta,h).
-\tag{10}
-$$
-
-$h$ 称为本地内容，$\widetilde q$ 称为候选新状态。这里“候选”表示 $\widetilde q$ 只是一个已经定义的函数值；它是否供本次完整计算读取，以及本次结束后保留什么状态，要到第 5 节分别决定。
-
-$\operatorname{Agg}_v$ 的输入是原子集合本身。因此它可以读取外部记录中的端口 $i$，也可以读取内部消息中的边 $a$。若一个具体 $\operatorname{Agg}_v$ 只对所有 $\operatorname{value}(z)$ 求和，就得到忽略来源标签的特例。
-
-### 4.2 三种选择描述量
-
-对每个节点给定三个全函数：
-
-$$
-\operatorname{Read}^{0}_v:
-\mathbb N\times X_v\to D_v,
-$$
-
-$$
-\operatorname{Read}^{-}_v:
-S_v\times\mathbb N\times X_v\to D_v,
-$$
-
-$$
-\operatorname{Read}^{+}_v:
-S_v\times\mathbb N\times X_v\to D_v.
-$$
-
-对式 (10) 中的 $q,h,\widetilde q$，定义：
-
-$$
-d^0=\operatorname{Read}^{0}_v(\theta,h),
-$$
-
-$$
-d^-=\operatorname{Read}^{-}_v(q,\theta,h),
-$$
-
-$$
-d^+=\operatorname{Read}^{+}_v(\widetilde q,\theta,h).
-\tag{11}
-$$
-
-三个上标的数学含义如下：
-
-- $0$：不读取状态；
-- $-$：读取处理当前非空时间纤维以前的状态 $q$；
-- $+$：读取由本次输入算出的候选新状态 $\widetilde q$。
-
-上标 $+$ 不表示 $\widetilde q$ 已经被采用。它只说明描述量函数以 $\widetilde q$ 为自变量。
-
-### 4.3 节点的完整输出函数
-
-对每个节点给定全函数：
-
-$$
-\operatorname{Full}_v:
-S_v\times\mathbb N\times X_v\times\mathsf C_v
-\to
-(P_\bot)^{\operatorname{Out}(v)}
-\times
-(P_\bot)^{\operatorname{OutPort}(v)}.
-\tag{12}
-$$
-
-任取 $q^{\mathrm{cmp}}\in S_v$、$\theta\in\mathbb N$、$h\in X_v$ 与 $c\in\mathsf C_v$。其中 $q^{\mathrm{cmp}}$ 表示供本次计算读取的状态，$c$ 是本节点的局部控制量；第 5 节再规定它们如何由选择结果确定。令：
-
-$$
-(f^A,f^O)=\operatorname{Full}_v(q^{\mathrm{cmp}},\theta,h,c),
-$$
-
-则：
-
-- 对每条 $a\in\operatorname{Out}(v)$，$f^A(a)\in P_\bot$ 决定是否沿边 $a$ 产生一个值；
-- 对每个 $o\in\operatorname{OutPort}(v)$，$f^O(o)\in P_\bot$ 决定是否向外部输出端口 $o$ 产生一个值。
-
-不同出边和不同输出端口是函数的不同坐标。因此模型直接支持一个节点向多个内部去向和多个外部去向给出不同的值。
-
-$\operatorname{Full}_v$ 的值只规定各出边与输出端口上的值坐标；第 6 节才用这些坐标构造消息与输出记录。其值域不含下一节点状态，也没有改写节点状态或选择历史的其他作用。
+沿用共同教材 §4--5 的全函数和初态。由于输入与边都有确定的时间，Read 可以显式使用时间。若它同时读取节点历史，就算全部消息已知，也还要等上一个实际节点事件的 Next 值。第 8.8 节分别处理这两种依赖。
 
 ## 5. 区域候选集合、选择函数、选择历史与状态采用
 
-本节在第 2.4 节的节点划分上定义共同选择。本次选择只读取同一逻辑时间的候选描述量，但选择历史会连接同一区域在不同时间的选择。
-
-### 5.1 候选节点集合
-
-先固定 $\theta\in\mathbb N$，并任取：
-
-$$
-B=(B_v)_{v\in V}
-\in
-\prod_{v\in V}\mathcal P_{\mathrm{fin}}(\mathsf{Atom}_v),
-$$
-
-其中每个 $B_v$ 的全部元素都具有时间 $\theta$。对区域 $j\in J$ 定义：
-
-$$
-C_j(B)
-=
-\{v\in\mathcal R_j\mid B_v\ne\varnothing\}.
-\tag{13}
-$$
-
-这个集合以节点为元素。即使 $B_v$ 含有十个原子，节点 $v$ 也只在 $C_j(B)$ 中出现一次。
-
-称 $C_j(B)$ 为区域 $j$ 的**候选集合**，其中的节点称为**候选节点**。第 6 节把 $B_v$ 取为一次完整计算在 $(v,\theta)$ 的纤维，并把所得候选集合记为 $\mathcal C_{j,\theta}$。
-
-### 5.2 选择描述量模式
-
-对每个 $j\in J$ 固定：
-
-$$
-\tau_j\in\{0,-,+\}.
-$$
-
-若 $v\in\mathcal R_j$，则该区域为节点 $v$ 使用式 (11) 中的 $d^{\tau_j}$。区域中的所有候选节点使用同一种模式，但各节点的读取函数可以不同。
-
-### 5.3 带历史的选择函数
-
-对每个 $j\in J$，给定非空集合 $Y_j$ 和元素：
-
-$$
-y_j^{\mathrm{init}}\in Y_j.
-$$
-
-$Y_j$ 称为区域 $j$ 的**选择历史状态集合**，$y_j^{\mathrm{init}}$ 是初始选择历史。
-
-对每个 $j\in J$ 固定整数：
-
-$$
-1\le K_j\le|\mathcal R_j|.
-$$
-
-对每个子集 $C\subseteq\mathcal R_j$，定义允许的选择结果集合：
-
-$$
-\mathsf{Allowed}_{j,C}
-=
-\{A'\subseteq C\mid |A'|\le K_j\}.
-$$
-
-再给定全函数族：
-
-$$
-\operatorname{SelStep}_{j,C}:
-Y_j\times\mathbb N\times\prod_{v\in C}D_v
-\to\mathsf{Allowed}_{j,C}\times\prod_{v\in C}\mathsf C_v\times Y_j.
-\tag{14}
-$$
-
-对空候选集合，规定：
-
-$$
-\operatorname{SelStep}_{j,\varnothing}(y,\theta,())
-=(\varnothing,(),y).
-$$
-
-若某个时间的完整候选集合是 $C$，选择以前的历史是 $y\in Y_j$，候选描述量族是 $(d_v)_{v\in C}$，定义：
-
-$$
-(A,(c_v)_{v\in C},y')
-=
-\operatorname{SelStep}_{j,C}
-\left(y,\theta,(d_v)_{v\in C}\right).
-\tag{15}
-$$
-
-这里 $c_v\in\mathsf C_v$ 只交给节点 $v$，$y'$ 是本次选择以后的历史。三个输出属于同一个确定函数值，因此局部控制和 $y'$ 都可以由旧历史、$C$ 与全部当前描述量共同决定；$y'$ 也可记录 $A$ 或控制量的摘要。它们不能读取尚未应用的 $\operatorname{Full}_v$ 输出。非空 $C$ 中未被选中的节点也有 $c_v$，供下文的状态延续函数使用；$C=\varnothing$ 时只有唯一的空控制族。
-
-把每个 $\mathsf C_v$ 取为单点集 $\{*\}$，选择函数就不向节点提供有效控制信息。第 7.1--7.7 节先用这个受限情形作手算。
-
-式 (14) 称为区域的**选择函数**，式 (15) 是它的一次**选择作用**。集合 $A$ 称为**激活集合**，其中的节点称为**激活节点**。由值域定义自动得到：
-
-$$
-A\subseteq C,
-\qquad
-|A|\le K_j.
-$$
-
-式 (14) 没有规定必须按最大分数选择。最大值、Top-$K$、固定查表或任何别的确定性规则都可以成为一个具体的 $\operatorname{SelStep}_{j,C}$。若规则可能遇到相等描述量，必须把确定的平局规则写进函数；不得让观察顺序代替函数定义。
-
-若 $Y_j$ 是单点集，就精确退化为不保存历史的选择函数。若取 $Y_j=\mathbb N^{\mathcal R_j}$，其元素可以记录区域内各节点过去被选择的次数；取实数坐标族还可以记录确定性移动平均。即使某些描述量或控制量取值于 $[0,1]$，它们在这里仍是确定的数值。随机选择需要另行给定概率模型，不属于当前规格。
-
-### 5.4 本次计算状态与下一持久状态
-
-对每个区域固定一个二值参数：
-
-$$
-\kappa_j\in\{0,1\}.
-$$
-
-给定候选集合 $C$ 与激活集合 $A\subseteq C$，定义状态采用集合：
-
-$$
-O_j(C,A)
-=
-\begin{cases}
-A,&\kappa_j=0,\\
-C,&\kappa_j=1.
-\end{cases}
-\tag{16}
-$$
-
-对候选节点 $v\in C$，旧状态为 $q_v$，本地内容为 $h_v$，候选新状态为 $\widetilde q_v$。先定义**本次计算状态**：
-
-$$
-q_v^{\mathrm{cmp}}
-=
-\begin{cases}
-\widetilde q_v,&v\in O_j(C,A),\\
-q_v,&v\notin O_j(C,A).
-\end{cases}
-\tag{17}
-$$
-
-称 $q_v^{\mathrm{cmp}}$ 为本次计算的**状态快照**；本次完整输出读取这个值。
-
-再为每个节点给定全函数：
-
-$$
-\operatorname{Next}_v:
-S_v\times S_v\times\mathbb N\times X_v\times\{0,1\}\times\mathsf C_v
-\longrightarrow S_v.
-$$
-
-其中两个 $S_v$ 坐标依次是旧状态与本次计算状态。令 $a_v=\mathbf1[v\in A]$，并定义**下一持久状态**：
-
-$$
-q_v^{\mathrm{next}}
-=\operatorname{Next}_v(q_v,q_v^{\mathrm{cmp}},\theta,h_v,a_v,c_v).
-\tag{17a}
-$$
-
-只有实际候选节点应用这个函数；没有输入的节点保持原状态。$\operatorname{Next}_v$ 的输入不含完整输出，它的定义和求值也不得调用或重算 $\operatorname{Full}_v$。它可以依据当前控制量更新激活统计，或让本次计算使用已有内容后把下一状态清零；这都不要求等完整输出的值。
-
-默认取
-
-$$
-\operatorname{Next}_v(q,q^{\mathrm{cmp}},\theta,h,a,c)=q^{\mathrm{cmp}}.
-$$
-
-此时式 (17) 也直接给出下一持久状态。连同单点控制集合，就得到不额外传递控制、也不另行改写下一状态的受限情形。若 $S_v$ 也是单点集，则没有有效节点状态。
-
-因此需要分别回答三个问题：
-
-1. 哪些节点把当前内容更新用于本次计算，由 $O_j(C,A)$ 决定；
-2. 哪些节点计算完整输出，由 $A$ 决定；
-3. 哪些状态留给未来，由声明的 $\operatorname{Next}_v$ 决定。
-
-状态采用规则 (16)--(17) 与持久状态规则 (17a) 因而需要分别指定。若要让未采用候选新状态的节点仍改写某个历史坐标，应把这条规则明确写在 $\operatorname{Next}_v$ 中。特别地，在 $\kappa_j=0$ 时，未被选中的候选满足 $q^{\mathrm{cmp}}=q$；若要求其全部持久状态保持，还须有 $\operatorname{Next}_v(q,q,\theta,h,0,c)=q$。默认规则满足这个等式。只服务选择函数的历史则可放在 $Y_j$ 中，避免两处持有同一份可变状态。每份持久节点状态仍只由该节点持有，每份选择历史仍只由对应区域的选择函数持有；局部控制传值不建立共享可变状态。
-
-### 5.5 同一时间内的数学依赖顺序
-
-对一个非空候选集合，定义顺序为：
-
-$$
-\begin{aligned}
-(q,B)&\longrightarrow(h,\widetilde q,d),\\
-(y,d)&\longrightarrow(A,(c_v)_{v\in C},y'),\\
-(A,q,\widetilde q,h,(c_v)_{v\in C})
-&\longrightarrow(q^{\mathrm{cmp}},q^{\mathrm{next}}),\\
-(q_v^{\mathrm{cmp}},\theta,h_v,c_v)&\longrightarrow\operatorname{Full}_v
-\quad(v\in A).
-\end{aligned}
-\tag{18}
-$$
-
-时间 $\theta$ 在每一行都是已给自变量。式 (18) 给出函数之间的依赖次序。下一持久状态可以先于完整输出求出，因为它不读取完整输出；但本次完整输出始终读取 $q^{\mathrm{cmp}}$，不能因 $q^{\mathrm{next}}$ 已经清零便改读 $q^{\mathrm{next}}$。后续节点事件只读取已确定的 $q^{\mathrm{next}}$。本次完整输出也不参与本次选择历史更新。
+非空纤维按 $\rho$ 分组，使用共同式 (13)--(18)。固定区域与时间，只有在知道整个候选集合以后，才能确定要用哪个 $\operatorname{SelStep}_{j,C}$。若区域中有两个候选，较早准备好的一个仍可能输给另一个。空候选只传递历史，未选候选仍有一次状态采用。空间上不能沿边返回，并不排除同一个节点在不同时刻多次准备。
 
 ## 6. 完整输入下的直接语义
-
-前五节只给出了固定数据与局部函数。本节把它们组合成一次输入 $x$ 上的唯一完整计算。
 
 ### 6.1 一个有限逻辑时间上界
 
@@ -762,7 +91,7 @@ $$
 
 ### 6.2 实际外部输入集合
 
-由式 (3) 的具体输入 $x$ 定义：
+由共同式 (3) 的具体输入 $x$ 定义：
 
 $$
 E_x
@@ -777,325 +106,11 @@ $E_x$ 包含每个输入位置恰好一条记录。
 
 ### 6.3 按逻辑时间递归
 
-对每个节点，定义递归开始时的状态：
-
-$$
-q_v^{0}=q_v^{\mathrm{init}}.
-$$
-
-对每个区域，同时定义递归开始时的选择历史：
-
-$$
-y_j^0=y_j^{\mathrm{init}}.
-$$
-
-以后，$y_j^\theta$ 表示处理时间 $\theta$ 的区域选择以前的历史；上标表示逻辑时间切面。
-
-令 $M_{<0}^{\mathrm{send}}=\varnothing$。依次对：
-
-$$
-\theta=0,1,\ldots,\Theta_{\max}
-$$
-
-作下列递归定义：给定更小时间已经产生的消息以及当前状态，由局部函数依次确定时间 $\theta$ 的全部量。正时延保证当前产生的消息只能影响更大时间；第 6.5 节据此证明递归的唯一性。
-
-#### 第一步：定义完整时间纤维与候选集合
-
-假设更小逻辑时间产生的消息集合 $M_{<\theta}^{\mathrm{send}}$ 已经定义。令：
-
-$$
-B_{v,\theta}
-=
-B_{v,\theta}(E_x,M_{<\theta}^{\mathrm{send}}).
-\tag{21}
-$$
-
-这里左边的 $B_{v,\theta}$ 是本次输入的一个确定集合；右边是式 (8) 的集合构造。从现在起，左边称为本次计算在 $(v,\theta)$ 的**完整时间纤维**。
-
-对每个 $j\in J$ 定义：
-
-$$
-\mathcal C_{j,\theta}
-=
-\{v\in\mathcal R_j\mid B_{v,\theta}\ne\varnothing\}.
-\tag{22}
-$$
-
-#### 第二步：为每个候选节点定义本地量
-
-若 $v\in\mathcal C_{j,\theta}$，令它的旧状态为 $q_v^{\theta}$，并定义：
-
-$$
-h_{v,\theta}
-=\operatorname{Agg}_v(\theta,B_{v,\theta}),
-$$
-
-$$
-\widetilde q_{v,\theta}
-=\operatorname{Upd}_v(q_v^{\theta},\theta,h_{v,\theta}).
-$$
-
-再按 $\tau_j$ 取式 (11) 中相应的描述量：
-
-$$
-d_{v,\theta}
-=
-\begin{cases}
-\operatorname{Read}^{0}_v(\theta,h_{v,\theta}),&\tau_j=0,\\
-\operatorname{Read}^{-}_v(q_v^{\theta},\theta,h_{v,\theta}),&\tau_j=-,\\
-\operatorname{Read}^{+}_v(\widetilde q_{v,\theta},\theta,h_{v,\theta}),&\tau_j=+.
-\end{cases}
-\tag{23}
-$$
-
-#### 第三步：每个区域选择一次
-
-定义：
-
-$$
-(\mathcal A_{j,\theta},(c_{v,\theta})_{v\in\mathcal C_{j,\theta}},y_j^{\theta+1})
-=
-\operatorname{SelStep}_{j,\mathcal C_{j,\theta}}
-\left(
-y_j^\theta,
-\theta,
-(d_{v,\theta})_{v\in\mathcal C_{j,\theta}}
-\right).
-\tag{24}
-$$
-
-当 $\mathcal C_{j,\theta}=\varnothing$ 时，第 5.3 节的规定给出：
-
-$$
-\mathcal A_{j,\theta}=\varnothing,
-\qquad
-y_j^{\theta+1}=y_j^\theta.
-$$
-
-#### 第四步：定义本次计算状态与下一持久状态
-
-对 $v\in\mathcal C_{j,\theta}$，先定义：
-
-$$
-q^{\mathrm{cmp}}_{v,\theta}
-=
-\begin{cases}
-\widetilde q_{v,\theta},
-&v\in O_j(\mathcal C_{j,\theta},\mathcal A_{j,\theta}),\\
-q_v^\theta,&\text{其余候选节点}.
-\end{cases}
-\tag{25a}
-$$
-
-再对所有 $v\in\mathcal R_j$ 定义：
-
-$$
-q_v^{\theta+1}
-=
-\begin{cases}
-\operatorname{Next}_v(q_v^\theta,q^{\mathrm{cmp}}_{v,\theta},
-\theta,h_{v,\theta},\mathbf1[v\in\mathcal A_{j,\theta}],c_{v,\theta}),
-&v\in\mathcal C_{j,\theta},\\
-q_v^\theta,&v\notin\mathcal C_{j,\theta}.
-\end{cases}
-\tag{25}
-$$
-
-不属于候选集合的节点没有本次控制量、计算快照或状态延续作用；其持久状态保持不变。
-
-#### 第五步：激活节点产生内部消息与外部输出
-
-对每个 $v\in\mathcal A_{j,\theta}$ 定义：
-
-$$
-(f^A_{v,\theta},f^O_{v,\theta})
-=
-\operatorname{Full}_v
-(q^{\mathrm{cmp}}_{v,\theta},\theta,h_{v,\theta},c_{v,\theta}).
-\tag{26}
-$$
-
-定义时间 $\theta$ 产生的消息集合：
-
-$$
-\begin{aligned}
-M_\theta
-=\{&(\mathrm{msg},\theta,a,y)
-\mid
-j\in J,\ v\in\mathcal A_{j,\theta},\\
-&a\in\operatorname{Out}(v),\\
-&f^A_{v,\theta}(a)=y\in P\}.
-\end{aligned}
-\tag{27}
-$$
-
-定义时间 $\theta$ 产生的外部输出记录集合：
-
-$$
-\begin{aligned}
-Z_\theta
-=\{&(\mathrm{out},\theta,o,y)
-\mid
-j\in J,\ v\in\mathcal A_{j,\theta},\\
-&o\in\operatorname{OutPort}(v),\\
-&f^O_{v,\theta}(o)=y\in P\}.
-\end{aligned}
-\tag{28}
-$$
-
-最后令：
-
-$$
-M_{<\theta+1}^{\mathrm{send}}=M_{<\theta}^{\mathrm{send}}\cup M_\theta.
-$$
-
-这就同时完成节点状态与选择历史从时间 $\theta$ 到 $\theta+1$ 的递归。
-
-注意，由式 (7) 和 $\delta(a)>0$，任意 $m\in M_\theta$ 都满足：
-
-$$
-\operatorname{time}(m)=\theta+\delta(\operatorname{edge}(m))>\theta.
-\tag{29}
-$$
-
-所以时间 $\theta$ 才产生的消息不会反过来改变式 (21) 已经定义的当前时间纤维。
+取 $b=\Theta_{\max}+1$，用共同教材 §6.3 在 $[0,b)$ 上递归。此处全部外部输入已经在区间内，故共同式 (21) 中 $E_{x,<b}=E_x$。依次取完整纤维和候选，准备，选择，采用状态，再仅对激活者求 Full。第 6.5 节将证明最后一步以后没有在途消息。
 
 ### 6.4 节点事件、区域选择事件与四类作用
 
-本节将以下集合中的元素称为事件；一次发生对应其中一个元素。
-
-固定输入 $x$ 以及式 (21)--(29) 的递归结果，定义**节点事件集合**：
-
-$$
-\mathcal E_x^{\mathrm{node}}
-=
-\{(v,\theta)\in V\times[0,\Theta_{\max}+1)
-\mid B_{v,\theta}\ne\varnothing\}.
-$$
-
-一个元素：
-
-$$
-e=(v,\theta)\in\mathcal E_x^{\mathrm{node}}
-$$
-
-称为输入 $x$ 的一个**节点事件**。它的节点坐标是 $v$，逻辑时间坐标是 $\theta$。本文直接用二元组 $(v,\theta)$ 表示这个事件，不再另外创造一个具有相同坐标的对象。
-
-节点事件 $(v,\theta)$ 所处理的输入是完整时间纤维 $B_{v,\theta}$。前者是 $V\times\mathbb N$ 中的一个二元组，后者是 $\mathcal P_{\mathrm{fin}}(\mathsf{Atom}_v)$ 中的一个有限集合。因此：
-
-- 一个时间纤维含有多个原子时，仍然只对应一个节点事件；
-- $B_{v,\theta}=\varnothing$ 时，$(v,\theta)$ 不属于节点事件集合；
-- $(v,\theta)$ 与 $(v',\theta)$ 在 $v\ne v'$ 时是两个不同的节点事件；
-- 即使 $v\notin\mathcal A_{\rho(v),\theta}$，只要 $B_{v,\theta}\ne\varnothing$，$(v,\theta)$ 仍然是节点事件。
-
-节点事件的逻辑时间坐标没有定义机器执行时刻或持续长度。$q_v^\theta$ 是处理这个节点事件以前的状态，$q^{\mathrm{cmp}}_{v,\theta}$ 是本次计算快照，$q_v^{\theta+1}$ 是按式 (25) 留给后续节点事件的持久状态。
-
-再定义**区域选择事件集合**：
-
-$$
-\mathcal E_x^{\mathrm{sel}}
-=
-\{(j,\theta)\in J\times[0,\Theta_{\max}+1)
-\mid\mathcal C_{j,\theta}\ne\varnothing\}.
-$$
-
-其中的元素 $(j,\theta)$ 称为输入 $x$ 的一个**区域选择事件**。它表示把区域 $j$ 在时间 $\theta$ 的旧选择历史与整个候选描述量族一次交给式 (24)，并共同确定激活集合、局部控制族与下一选择历史。当候选集合为空时，式 (24) 仍规定激活集合为空、选择历史不变，但本文不把这个恒等位置收入 $\mathcal E_x^{\mathrm{sel}}$。
-
-由式 (22) 立即得到：
-
-$$
-\mathcal C_{j,\theta}
-=
-\{v\in\mathcal R_j\mid
-(v,\theta)\in\mathcal E_x^{\mathrm{node}}\}.
-$$
-
-所以同一区域、同一逻辑时间的一个或多个节点事件共同对应一个区域选择事件。区域选择事件是否存在由 $\mathcal C_{j,\theta}$ 是否非空决定，不由 $\mathcal A_{j,\theta}$ 是否非空决定。
-
-每个节点事件包含两个必有的函数作用。若节点被激活，还包含一个完整输出作用。每个区域选择事件包含一个选择作用。取四个两两不同的标签
-
-$$
-\mathsf{ActKind}
-=
-\{\mathrm{prep},\mathrm{select},\mathrm{adopt},\mathrm{full}\}.
-$$
-
-对 $(v,\theta)\in\mathcal E_x^{\mathrm{node}}$ 定义：
-
-$$
-P_{v,\theta}=(\mathrm{prep},v,\theta),
-\qquad
-U_{v,\theta}=(\mathrm{adopt},v,\theta).
-$$
-
-$P_{v,\theta}$ 取完整时间纤维和旧持久状态，确定 $h_{v,\theta},\widetilde q_{v,\theta},d_{v,\theta}$；$U_{v,\theta}$ 取本次选择结果，确定 $q^{\mathrm{cmp}}_{v,\theta}$ 与 $q_v^{\theta+1}$。对 $(j,\theta)\in\mathcal E_x^{\mathrm{sel}}$ 定义：
-
-$$
-S_{j,\theta}=(\mathrm{select},j,\theta).
-$$
-
-它确定 $\mathcal A_{j,\theta}$、完整局部控制族以及 $y_j^{\theta+1}$。对每个 $v\in\mathcal A_{j,\theta}$ 定义：
-
-$$
-F_{v,\theta}=(\mathrm{full},v,\theta),
-$$
-
-它确定式 (26) 的完整输出值。相应的四个有限集合记为：
-
-$$
-\begin{aligned}
-\mathscr V_x^P
-&=\{P_{v,\theta}\mid(v,\theta)\in\mathcal E_x^{\mathrm{node}}\},\\
-\mathscr V_x^S
-&=\{S_{j,\theta}\mid(j,\theta)\in\mathcal E_x^{\mathrm{sel}}\},\\
-\mathscr V_x^U
-&=\{U_{v,\theta}\mid(v,\theta)\in\mathcal E_x^{\mathrm{node}}\},\\
-\mathscr V_x^F
-&=\{F_{v,\theta}\mid v\in\mathcal A_{\rho(v),\theta}\}.
-\end{aligned}
-$$
-
-令：
-
-$$
-\mathscr V_x^{\mathrm{ev}}
-=
-\mathscr V_x^P\sqcup\mathscr V_x^S
-\sqcup\mathscr V_x^U\sqcup\mathscr V_x^F.
-$$
-
-四类作用的首标签互异，所以这里的 $\sqcup$ 符合第 1.1 节的不交性要求。
-
-式 (22)--(26) 已经给每个作用坐标唯一赋值。把下列带标签值族定义为**规范作用记录** $\mathcal T_x^{\mathrm{act}}$：
-
-$$
-\begin{aligned}
-\mathcal T_x^{\mathrm{act}}(P_{v,\theta})
-&=(h_{v,\theta},\widetilde q_{v,\theta},d_{v,\theta}),\\
-\mathcal T_x^{\mathrm{act}}(S_{j,\theta})
-&=(\mathcal A_{j,\theta},
-(c_{v,\theta})_{v\in\mathcal C_{j,\theta}},
-y_j^{\theta+1}),\\
-\mathcal T_x^{\mathrm{act}}(U_{v,\theta})
-&=(q^{\mathrm{cmp}}_{v,\theta},q_v^{\theta+1}),\\
-\mathcal T_x^{\mathrm{act}}(F_{v,\theta})
-&=(f^A_{v,\theta},f^O_{v,\theta}).
-\end{aligned}
-$$
-
-这些元组是作用的**结果**。调用标签另保留所需输入，供第 9 节定义阶段化暴露：
-
-$$
-\begin{aligned}
-\operatorname{Lab}_P(v,\theta)
-&=(B_{v,\theta},q_v^\theta,h_{v,\theta},\widetilde q_{v,\theta},d_{v,\theta}),\\
-\operatorname{Lab}_S(j,\theta)
-&=(\mathcal C_{j,\theta},y_j^\theta,(d_{v,\theta})_{v\in\mathcal C_{j,\theta}},
-\mathcal A_{j,\theta},(c_{v,\theta})_{v\in\mathcal C_{j,\theta}},y_j^{\theta+1}).
-\end{aligned}
-$$
-
-投影 $\operatorname{res}_P(B,q,h,\widetilde q,d)=(h,\widetilde q,d)$ 与 $\operatorname{res}_S(C,y,d,A,c,y')=(A,c,y')$ 取得规范结果；$\operatorname{Lab}_U,\operatorname{Lab}_F$ 直接取相应结果。准备时的旧状态 $q$ 仍是 Next 的独立输入，须从状态边界保存，或从完整 $\operatorname{Lab}_P$ 读取。若 Upd 与 Read 为常函数，仅靠准备结果三元组就无法恢复 $q$。
+以下对共同教材 §6.4 的集合省略固定的切面下标 $<b$。例如 $\mathcal E_x^{\mathrm{node}}=\mathcal E_{x,<b}^{\mathrm{node}}$，$\mathscr V_x^{\mathrm{ev}}=\mathscr V_{x,<b}^{\mathrm{ev}}$。准备、选择、状态采用、完整输出分别记为 $P,S,U,F$。沿用四种调用标签及结果投影。准备结果不含旧状态，Next 若还要使用旧状态，就须从边界或调用标签取得。
 
 对有限集合 $K\subseteq\mathscr V_x^{\mathrm{ev}}$，令 $\mathsf{SemRec}(K)$ 为在 $K$ 的每个作用坐标上赋予类型正确函数值的全部记录所成的集合，$\mathcal T_x^{\mathrm{act}}\!\upharpoonright_K$ 表示规范作用记录在这些坐标上的限制。一个 $K$ 上的**联合记录规格**由集合 $\mathsf{JointRec}(K)$ 和一个预先固定的投影组成：
 
@@ -1123,7 +138,7 @@ Z^*=\bigcup_{\theta=0}^{\Theta_{\max}}Z_\theta.
 $$
 
 > [!theorem] 定理 1：完整计算存在、有限且唯一
-> 固定第 1--5 节的全部集合、函数与参数，并给定式 (3) 的输入 $x$。则第 6.3 节唯一确定：
+> 固定第 1--5 节的全部集合、函数与参数，并给定共同式 (3) 的输入 $x$。则第 6.3 节唯一确定：
 >
 > - 每个完整时间纤维 $B_{v,\theta}$；
 > - 每个候选集合 $\mathcal C_{j,\theta}$；
@@ -1135,11 +150,7 @@ $$
 > - 有限内部消息集合 $M^*$；
 > - 有限多端口外部输出集合 $Z^*$。
 
-**证明。** 对 $\theta$ 作归纳。
-
-在 $\theta=0$ 时，$M_{<0}^{\mathrm{send}}=\varnothing$，所以式 (21) 只由已给的 $E_x$ 唯一确定。第 4--5 节给定的 $\operatorname{Agg}$、$\operatorname{Upd}$、三个 $\operatorname{Read}$、$\operatorname{SelStep}$、$\operatorname{Next}$ 与 $\operatorname{Full}$ 都是全函数；已知 $y_j^0$ 后，式 (24) 还同时唯一确定 $\mathcal A_{j,0}$、$(c_{v,0})_{v\in\mathcal C_{j,0}}$ 与 $y_j^1$。因而按式 (22)--(28) 依次求值会给出唯一结果。
-
-假设所有小于 $\theta$ 的结果已经唯一确定，则 $M_{<\theta}^{\mathrm{send}}$ 唯一。式 (21) 因而唯一；随后所有步骤仍是已给函数的求值，所以时间 $\theta$ 的结果唯一。自然数归纳法给出整个递归的唯一性。
+**证明。** 由共同定理 1，取上述切面已经唯一确定其左侧所有坐标，且它们有限。
 
 还需证明递归不会产生到达时间超出式 (19) 的消息。任取节点事件 $(v,\theta)$，它所对应的 $B_{v,\theta}$ 至少含有一个到达原子 $z$。若 $z$ 是来自输入位置 $(i,k)$ 的外部输入记录，则 $v=\gamma(i)$ 且 $\theta=\iota_i(k)$。若 $z$ 是内部消息，则它来自某条终点为 $v$ 的边；沿这条消息回到产生它的节点事件，并继续向前追溯。每追溯一条边，节点在固定图中向上游移动一次。由于固定节点图无环，经过有限条边后必定到达某个外部输入记录。因此，每个节点事件的逻辑时间都可以写成：
 
@@ -1157,33 +168,7 @@ $$
 (y_j^{\Theta_{\max}+1})_{j\in J}.
 $$
 
-把完整计算记录明确定义为：
-
-$$
-\mathcal T_x
-=
-\left(
-\begin{aligned}
-&(B_{v,\theta})_{\substack{v\in V\\\theta\in[0,\Theta_{\max}+1)}},\\
-&\bigl(h_{v,\theta},\widetilde q_{v,\theta},d_{v,\theta},c_{v,\theta},
-q^{\mathrm{cmp}}_{v,\theta}\bigr)_{
-\substack{j\in J,\ \theta\in[0,\Theta_{\max}+1)\\
-v\in\mathcal C_{j,\theta}}},\\
-&(\mathcal C_{j,\theta},\mathcal A_{j,\theta})_{
-\substack{j\in J\\\theta\in[0,\Theta_{\max}+1)}},\\
-&(q_v^\theta)_{
-\substack{v\in V\\\theta\in[0,\Theta_{\max}+2)}},\\
-&(y_j^\theta)_{
-\substack{j\in J\\\theta\in[0,\Theta_{\max}+2)}},\\
-&M^*,Z^*,\\
-&(f^A_{v,\theta},f^O_{v,\theta})_{
-\substack{j\in J,\ \theta\in[0,\Theta_{\max}+1)\\
-v\in\mathcal A_{j,\theta}}}
-\end{aligned}
-\right),
-$$
-
-其中时间纤维、本地量、选择和逐坐标输出函数值的时间坐标满足 $0\le\theta\le\Theta_{\max}$，两类状态还包含递归结束后的 $\theta=\Theta_{\max}+1$。称 $\mathcal T_x$ 为输入 $x$ 的完整计算记录。
+因此记 $\mathcal T_x=\mathcal T_{x,<\Theta_{\max}+1}$，取共同教材 §6.5 的全部坐标。时间纤维、函数调用和输出最多取至 $\Theta_{\max}$，两类持久状态还包含时间 $\Theta_{\max}+1$。继续到更晚的切面只会增加空纤维、空选择与恒等传递。
 
 第 6.4 节的 $\mathcal T_x^{\mathrm{act}}$ 由这个元组中的本地量、选择、状态采用与完整输出坐标唯一导出；以后也把它视为 $\mathcal T_x$ 的规范作用投影。因此，对任意 $K\subseteq\mathscr V_x^{\mathrm{ev}}$，记号 $\mathcal T_x\!\upharpoonright_K$ 与 $\mathcal T_x^{\mathrm{act}}\!\upharpoonright_K$ 表示同一带标签作用记录。
 
@@ -1191,15 +176,15 @@ $$
 
 ### 6.6 多输入、多输出
 
-多输入直接出现在式 (2)--(4) 与式 (20)--(21) 中。一个完整时间纤维可以同时包含：
+多输入直接出现在共同式 (2)--(4) 与本篇式 (20) 与共同式 (21) 中。一个完整时间纤维可以同时包含：
 
 - 不同端口产生的记录；
 - 不同入边产生的消息；
 - 外部输入记录与内部消息。
 
-只要这些原子的 $\operatorname{target}$ 与 $\operatorname{time}$ 相同，它们就在式 (21) 的同一个集合中。由式 (4) 的严格递增性，同一输入端口在同一个逻辑时间至多贡献一个位置；不同端口不受这个限制。
+只要这些原子的 $\operatorname{target}$ 与 $\operatorname{time}$ 相同，它们就在共同式 (21) 的同一个集合中。由共同式 (4) 的严格递增性，同一输入端口在同一个逻辑时间至多贡献一个位置；不同端口不受这个限制。
 
-多输出直接出现在式 (12) 与式 (28) 中。对每个 $o\in\mathsf O$，可以从 $Z^*$ 取出：
+多输出直接出现在共同式 (12) 与共同式 (28) 中。对每个 $o\in\mathsf O$，可以从 $Z^*$ 取出：
 
 $$
 Z_o^*
@@ -1210,7 +195,7 @@ $$
 
 整个外部结果是由端口标记的函数族 $(Z_o^*)_{o\in\mathsf O}$。单输入或单输出只是在 $\mathsf I$ 或 $\mathsf O$ 恰有一个元素时得到的特例。
 
-对固定的 $(\theta,o)$，$Z^*$ 中至多有一个值 $y$：端口 $o$ 由式 (2) 指向唯一节点，而该节点的式 (12) 在坐标 $o$ 上只有一个函数值。因此每个 $Z_o^*$ 都是某个有限自然数子集到 $P$ 的函数图。
+对固定的 $(\theta,o)$，$Z^*$ 中至多有一个值 $y$：端口 $o$ 由共同式 (2) 指向唯一节点，而该节点的共同式 (12) 在坐标 $o$ 上只有一个函数值。因此每个 $Z_o^*$ 都是某个有限自然数子集到 $P$ 的函数图。
 
 ## 7. 完整手算与局部变式
 
@@ -1341,7 +326,7 @@ $$
 
 区域 $\mathcal R_2$ 取 $K_2=1$，其选择函数选择描述量较大的节点；若相等，固定选择 $a$。这条平局规则使它成为一个确定函数。
 
-对任意函数自变量，$s_0$ 的完整输出函数在边 $e_0$ 上取值 $h$，$s_1$ 的函数在 $e_1$ 上取值 $h$；$a,b$ 的函数分别在端口 $o_a,o_b$ 上取值 $h$。各节点的其他坐标若存在，均取 $\bot$。这就给出了式 (12) 的全函数；实际计算中只有被选节点应用它。
+对任意函数自变量，$s_0$ 的完整输出函数在边 $e_0$ 上取值 $h$，$s_1$ 的函数在 $e_1$ 上取值 $h$；$a,b$ 的函数分别在端口 $o_a,o_b$ 上取值 $h$。各节点的其他坐标若存在，均取 $\bot$。这就给出了共同式 (12) 的全函数；实际计算中只有被选节点应用它。
 
 ### 7.3 时间 0 与时间 1
 
@@ -1385,7 +370,7 @@ $$
 
 ### 7.4 时间 5 的共同选择
 
-由式 (21)：
+由共同式 (21)：
 
 $$
 B_{a,5}=\{m_0\},
@@ -1439,7 +424,7 @@ $$
 
 ### 7.5 这个例子已经说明什么
 
-这个例子只使用式 (1)--(30)，并说明：
+这个例子只使用共同递归与本篇的式 (19)、(20)、(30)，并说明：
 
 1. 两个外部输入端口可以有不同输入位置和不同注入时间；
 2. 两条路径的总时延可以使它们在同一逻辑时间到达不同节点；
@@ -1505,7 +490,7 @@ $$
 \mathcal A_{j,5}=\{a\}.
 $$
 
-再分别代入式 (16)--(17a)，由于本例 $\operatorname{Next}$ 返回计算快照，得到四种状态与选择结果：
+再分别代入共同式 (16)--(17a)，由于本例 $\operatorname{Next}$ 返回计算快照，得到四种状态与选择结果：
 
 | $(\tau_j,\kappa_j)$ | 选择函数读取 | $\mathcal A_{j,5}$ | 状态采用集合 | $(q_a^6,q_b^6)$ | 应用 $\operatorname{Full}$ 的节点 |
 | --- | --- | --- | --- | --- | --- |
@@ -1549,7 +534,7 @@ $$
 
 ### 7.8 局部控制如何改变实际发送的值
 
-固定正整数 $n$。给定第 2 节的固定结构，并按第 5.3 节为各区域取容量。令 $P=X_v=S_v=\mathbb R^n$、$D_v=\mathbb R$、$\mathsf C_v=[0,1]$，初始节点状态为零向量，各 $Y_j=\{*\}$、$y_j^{\mathrm{init}}=*$。令聚合为输入值的向量和，空集的和为零向量。用 $h_1,q_1$ 表示向量的第一坐标，并取：
+固定正整数 $n$。给定第 2 节的固定结构，并按共同教材第 5.3 节为各区域取容量。令 $P=X_v=S_v=\mathbb R^n$、$D_v=\mathbb R$、$\mathsf C_v=[0,1]$，初始节点状态为零向量，各 $Y_j=\{*\}$、$y_j^{\mathrm{init}}=*$。令聚合为输入值的向量和，空集的和为零向量。用 $h_1,q_1$ 表示向量的第一坐标，并取：
 
 $$
 \begin{aligned}
@@ -1578,7 +563,7 @@ $$
 | HARD | $g$ |
 | SOFTP | $h+p_v(g-h)$ |
 
-以上公式对每个 $q^{\mathrm{cmp}},\theta,h,p_v$ 都有定义，因而给出了式 (12) 的全函数。未被选中的节点不应用这个函数，也不因此发送 $h$。同一个局部控制量还可供 $\operatorname{Next}$ 使用，但本例没有把它保存到状态中。
+以上公式对每个 $q^{\mathrm{cmp}},\theta,h,p_v$ 都有定义，因而给出了共同式 (12) 的全函数。未被选中的节点不应用这个函数，也不因此发送 $h$。同一个局部控制量还可供 $\operatorname{Next}$ 使用，但本例没有把它保存到状态中。
 
 例如，两个候选的描述量分别为 $3,1$，容量为 $1$，则第一节点被选中，控制值为 $4/(4+2)=2/3$。在标量情形 $h=3,q^{\mathrm{cmp}}=6,g=9$ 下，HARD 发送 $9$，SOFTP 发送 $3+(2/3)(9-3)=7$。另一候选会影响第一节点的 $p_v$，因此这个值必须经选择函数显式传给第一节点，不能假装由它的本地 $h$ 单独决定。
 
@@ -1646,7 +631,7 @@ $$
 
 在第 6 节确定的完整记录 $\mathcal T_x$ 上，取一条递增子记录链，并记录各坐标进入链的阶段。这种递增子集族称为过滤；本文称它为 $\mathcal T_x$ 的**阶段化暴露模型**。其系统对应见附录 S。
 
-本节的 $H_n$ 是已经进入阶段 $n$ 的**内部消息集合**；它与式 (14) 的选择历史状态 $y_j^\theta$ 是两种不同对象。
+本节的 $H_n$ 是已经进入阶段 $n$ 的**内部消息集合**；它与共同式 (14) 的选择历史状态 $y_j^\theta$ 是两种不同对象。
 
 ### 8.1 阶段编号与阶段秩
 
@@ -1726,7 +711,7 @@ B_{v,\theta}
 B_{v,\theta}(E_x,M^*),
 $$
 
-因为到达时间为 $\theta$ 的消息都在小于 $\theta$ 的时间发送，已经属于式 (21) 使用的 $M_{<\theta}^{\mathrm{send}}$。因此，$B^{(n)}_{v,\theta}$ 就是完整记录中阶段秩不大于 $n$ 的 $(v,\theta)$ 纤维。
+因为到达时间为 $\theta$ 的消息都在小于 $\theta$ 的时间发送，已经属于共同式 (21) 使用的 $M_{<\theta}^{\mathrm{send}}$。因此，$B^{(n)}_{v,\theta}$ 就是完整记录中阶段秩不大于 $n$ 的 $(v,\theta)$ 纤维。
 
 ### 8.3 输入端口和边的有效下界
 
@@ -1954,7 +939,7 @@ $$
 
 ### 8.8 输入完整、节点状态与选择历史就绪是三个命题
 
-定理 3 只证明时间 $\theta$ 的候选节点和每个候选节点的完整纤维已经确定。若式 (23) 使用 $q_v^\theta$ 或 $\widetilde q_{v,\theta}$，还必须先知道 $q_v^\theta$。
+定理 3 只证明时间 $\theta$ 的候选节点和每个候选节点的完整纤维已经确定。若共同式 (23) 使用 $q_v^\theta$ 或 $\widetilde q_{v,\theta}$，还必须先知道 $q_v^\theta$。
 
 任取一个节点事件子集：
 
@@ -1977,7 +962,7 @@ $$
 \subseteq\mathsf{Done}.
 $$
 
-$\operatorname{StatePred}(v,\theta)$ 索引的式 (25) 按 $r$ 递增组成第 6 节状态序列的完整前缀；上述包含关系成立时，该前缀已经到达唯一的 $q_v^\theta$。
+$\operatorname{StatePred}(v,\theta)$ 索引的共同式 (25) 按 $r$ 递增组成第 6 节状态序列的完整前缀；上述包含关系成立时，该前缀已经到达唯一的 $q_v^\theta$。
 
 再任取一个区域选择事件子集：
 
@@ -2007,10 +992,10 @@ $$
 1. $\lambda_n(\mathcal R_j)>\theta$；
 2. 每个 $v\in\mathcal C_{j,\theta}$ 的旧状态关于当前已完成节点事件集合 $\mathsf{Done}$ 就绪；
 3. $\operatorname{HistPred}(j,\theta)\subseteq\mathsf{Selected}$；
-4. 每个候选描述量已经按式 (23) 求出；
-5. $(j,\theta)$ 尚未应用过式 (24)。
+4. 每个候选描述量已经按共同式 (23) 求出；
+5. $(j,\theta)$ 尚未应用过共同式 (24)。
 
-当 $\tau_j=0$ 时，描述量本身不读取节点状态，可以先求描述量，再等待节点状态与选择历史就绪后选择、采用状态和执行完整函数。这种提前求值不会改变式 (21)--(30) 定义的结果。
+当 $\tau_j=0$ 时，描述量本身不读取节点状态，可以先求描述量，再等待节点状态与选择历史就绪后选择、采用状态和执行完整函数。这种提前求值不会改变共同式 (21)--(29) 与本篇式 (30) 定义的结果。
 
 ## 9. 规范记录的合法阶段化暴露
 
@@ -2166,9 +1151,9 @@ $$
 (d_{v,\theta})_{v\in\mathcal C_{j,\theta}}
 $$
 
-与旧选择历史 $y_j^\theta$ 一次交给式 (24)，由此共同产生激活集合、局部控制族与下一选择历史。
+与旧选择历史 $y_j^\theta$ 一次交给共同式 (24)，由此共同产生激活集合、局部控制族与下一选择历史。
 
-若 $\mathcal C_{j,\theta}=\varnothing$，式 (24) 的恒等分支直接传递历史；相应坐标不属于 $\mathscr V_x^S$。
+若 $\mathcal C_{j,\theta}=\varnothing$，共同式 (24) 的恒等分支直接传递历史；相应坐标不属于 $\mathscr V_x^S$。
 
 ### 9.3 合法状态采用与完整输出
 
@@ -2178,9 +1163,9 @@ $$
 2. $S_{j,\theta}\in\mathsf S_n$；
 3. 每个更早的实际节点事件 $(v,r)$ 都满足 $U_{v,r}\in\mathsf U_n$。
 
-进入时按式 (25a)、(25) 确定本次计算快照与下一持久状态。不同节点拥有不同的状态坐标，因此同一区域的多个 $U$ 可以在选择以后进入不同阶段；同一节点的 $U$ 按逻辑时间递增。
+进入时按共同式 (25a)、(25) 确定本次计算快照与下一持久状态。不同节点拥有不同的状态坐标，因此同一区域的多个 $U$ 可以在选择以后进入不同阶段；同一节点的 $U$ 按逻辑时间递增。
 
-若 $v\in\mathcal A_{j,\theta}$，作用 $F_{v,\theta}$ 可以属于 $\Delta\mathsf F_n$，当且仅当 $U_{v,\theta}\in\mathsf U_n$。它进入时应用式 (26)，并由式 (27)--(28) 派生实际消息与输出。派生消息从这一阶段起属于 $M^{\mathrm{src}}$，再依式 (40) 进入某个当前或后续的 $H$ 截面。
+若 $v\in\mathcal A_{j,\theta}$，作用 $F_{v,\theta}$ 可以属于 $\Delta\mathsf F_n$，当且仅当 $U_{v,\theta}\in\mathsf U_n$。它进入时应用共同式 (26)，并由共同式 (27)--(28) 派生实际消息与输出。派生消息从这一阶段起属于 $M^{\mathrm{src}}$，再依式 (40) 进入某个当前或后续的 $H$ 截面。
 
 ### 9.4 作用值、暂存值与规范坐标
 
@@ -2278,7 +1263,7 @@ $$
 > [!theorem] 定理 5：规范记录的完整暴露与次序无关
 > 任取两条从相同固定规格与输入 $x$ 开始的完整合法阶段化暴露轨迹。它们可以具有不同阶段秩和中间子集，但在各自完整阶段暴露相同的 $E_x,M^*,Z^*$ 以及全部 $P,S,U,F$ 标签；忽略阶段秩以后，终端所暴露的规范记录都是同一个 $\mathcal T_x$。
 
-**证明。** 完整性给出 $E_N=E_x$、$H_N=M^*$ 以及四类作用集合的完整定义域。第 9.1 节把每个阶段的函数值定义为固定规范标签函数在相应子集上的限制，所以完整定义域上的限制就是标签函数本身，并且 $Z_N^F=Z^*$。空纤维和空候选集合分别由式 (25) 与式 (24) 的恒等分支补齐状态坐标。阶段秩只改变限制扩大的先后。$\square$
+**证明。** 完整性给出 $E_N=E_x$、$H_N=M^*$ 以及四类作用集合的完整定义域。第 9.1 节把每个阶段的函数值定义为固定规范标签函数在相应子集上的限制，所以完整定义域上的限制就是标签函数本身，并且 $Z_N^F=Z^*$。空纤维和空候选集合分别由共同式 (25) 与共同式 (24) 的恒等分支补齐状态坐标。阶段秩只改变限制扩大的先后。$\square$
 
 定理 5 给出固定 $\mathcal T_x$ 上的过滤唯一性。附录 S.9 用精化映射把具体求值记录连接到这里的规范标签与阶段截面。
 
@@ -2335,97 +1320,15 @@ $$
 
 ### 10.2 同一时间内的依赖边
 
-若 $v\in\mathcal C_{j,\theta}$，令下列三个有序对属于 $\mathscr A_x^{\mathrm{ev}}$：
-
-$$
-P_{v,\theta}
-\longrightarrow
-S_{j,\theta}
-\longrightarrow
-U_{v,\theta},
-\qquad
-P_{v,\theta}\longrightarrow U_{v,\theta}.
-$$
-
-若 $v\in\mathcal A_{j,\theta}$，再令下列三个有序对属于 $\mathscr A_x^{\mathrm{ev}}$：
-
-$$
-U_{v,\theta}\longrightarrow F_{v,\theta},
-\qquad
-P_{v,\theta}\longrightarrow F_{v,\theta},
-\qquad
-S_{j,\theta}\longrightarrow F_{v,\theta}.
-$$
-
-这些边分别记录式 (18) 在同一逻辑时间内的直接函数自变量依赖：选择读取准备所得的描述量，状态采用读取选择结果、候选新状态及准备调用保留的旧状态，完整输出读取本次计算快照、准备所得的本地内容与选择给出的局部控制量。$S\to F$ 虽已被 $S\to U\to F$ 蕴含，仍作为直接函数自变量依赖保留。
+由共同教材 §7.1，实际候选的 $P$ 同时通向区域的 $S$ 和本节点的 $U$，$S$ 也通向 $U$。若该候选激活，三者又都直接通向它的 $F$。例如控制量直接来自 $S$，即使计算快照相同，控制改变也可以改变消息值。
 
 ### 10.3 节点状态与选择历史的跨时间依赖
 
-若：
-
-$$
-(v,\theta),(v,\theta')\in\mathcal E_x^{\mathrm{node}},
-\qquad
-\theta<\theta',
-$$
-
-并且不存在满足：
-
-$$
-\theta<r<\theta',
-\qquad
-(v,r)\in\mathcal E_x^{\mathrm{node}}
-$$
-
-的 $r\in\mathbb N$，则令下列有序对属于 $\mathscr A_x^{\mathrm{ev}}$：
-
-$$
-U_{v,\theta}\longrightarrow P_{v,\theta'}.
-$$
-
-它表示 $P_{v,\theta'}$ 使用的旧状态由前一个节点事件的状态采用作用 $U_{v,\theta}$ 所给下一持久状态决定；它不读取前一次计算快照。这个旧状态还保留在准备调用标签中，沿同刻的 $P\to U$ 供 Next 使用；该边使用完整调用数据，不能仅从 $P$ 的结果三元组反推旧状态。
-
-类似地，若：
-
-$$
-(j,\theta),(j,\theta')\in\mathcal E_x^{\mathrm{sel}},
-\qquad
-\theta<\theta',
-$$
-
-并且不存在满足：
-
-$$
-\theta<r<\theta',
-\qquad
-(j,r)\in\mathcal E_x^{\mathrm{sel}}
-$$
-
-的 $r\in\mathbb N$，则令：
-
-$$
-S_{j,\theta}\longrightarrow S_{j,\theta'}
-$$
-
-属于 $\mathscr A_x^{\mathrm{ev}}$。候选集合为空的中间时间只保持历史，所以 $S_{j,\theta'}$ 读取的 $y_j^{\theta'}$ 由前一个实际选择作用确定。这里没有从 $F_{v,\theta}$ 指向后续 $S_{j,\theta'}$ 的历史边；式 (14) 已经排除了这种直接依赖。不过，过去的完整输出仍可经普通消息影响未来的描述量和选择，例如形成 $F_{v,\theta}\to P_{w,\theta'}\to S_{j,\theta'}$ 的消息依赖路径。
+只连接相邻实际事件。节点上从前一次 $U$ 连到下一次 $P$，区域上从前一次 $S$ 连到下一次 $S$。所以两个实际事件之间可以隔着任意多的空时间。第 8.8 节的状态与历史前缀正好为这些边提供已经确定的值。
 
 ### 10.4 消息依赖
 
-若 $F_{v,\theta}$ 产生消息：
-
-$$
-m=(\mathrm{msg},\theta,a,y),
-$$
-
-则令下列有序对属于 $\mathscr A_x^{\mathrm{ev}}$：
-
-$$
-F_{v,\theta}
-\longrightarrow
-P_{\operatorname{dst}(a),\theta+\delta(a)}.
-$$
-
-一个目标纤维若含多个消息，其准备顶点就可以有多个消息依赖前驱。
+发送者的 $F$ 连到接收者的 $P$。第 6.5 节证明所有消息都在本切面内到达，故此处每条实际消息都有接收作用。消息的阶段秩在两端作用之外另行记录，用于证明完整纤维何时可以进入准备。
 
 ### 10.5 事件图无环
 
@@ -2463,24 +1366,7 @@ $$
 
 这个秩由事件坐标固定，只用于证明无环；阶段化暴露另由 $\alpha_E,\alpha_M,\alpha_P,\alpha_S,\alpha_U,\alpha_F$ 给出。
 
-这里的字典序定义为：
-
-$$
-(\theta,p)<_{\mathrm{lex}}(\theta',p')
-\Longleftrightarrow
-\bigl(\theta<\theta'\bigr)
-\qquad\text{或}\qquad
-\bigl(\theta=\theta'\ \text{且}\ p<p'\bigr).
-$$
-
-按这个次序比较秩。同一时间内的依赖严格增加 $p$；节点状态与选择历史依赖严格增加 $\theta$；消息依赖由 $\delta(a)>0$ 也严格增加 $\theta$。所以每条事件边都严格增加式 (43)。沿有向边不可能回到原秩，因此事件图没有有向环。
-
-由此得到两项不同事实：
-
-1. 固定空间图 $G$ 按第 2.2 节的假设是 DAG；
-2. 每次具体输入产生的上述细分事件图也由式 (43) 证明为 DAG。
-
-`TimedDAG` 规格以固定空间 DAG 为结构，每次运行导出一张依赖于输入的事件 DAG。前者说明允许在哪里传值，后者说明这一次实际发生的函数作用怎样依赖。
+共同定理 4 立即给出事件图无环。这里空间图无环用于取得最后切面，函数作用图无环还依赖正时延和作用顺序。它们也都没有要求区域商图无环。
 
 ### 10.6 区域商图可以有环
 
@@ -2570,13 +1456,8 @@ $$
 
 ### 11.1 完整记录的左前缀
 
-固定 $b\in\mathbb N$，并要求 $0\le b\le\Theta_{\max}+1$。定义 $\mathcal T_x$ 在切面 $b$ 左侧的**规范前缀** $\mathcal T_{x,<b}$，它由以下坐标组成：
+设 $0\le b\le\Theta_{\max}+1$。由共同推论 2，$\mathcal T_x$ 在 $b$ 的限制为 $\mathcal T_{x,<b}$。它包含按发送时间截取的消息和到 $b$ 为止的节点状态与选择历史。第 9 节的一个阶段可能已求出部分右侧坐标，却缺少左侧 Full，因而不一定是完整前缀。
 
-1. 全部 $\theta<b$ 的纤维、候选与激活集合，以及候选本地量和实际 Full 值；
-2. 节点状态与选择历史的全部 $0,\ldots,b$ 坐标；
-3. 发送时间小于 $b$ 的消息 $M_{<b}^{\mathrm{send}}$ 与输出时间小于 $b$ 的输出 $Z_{<b}$。
-
-这些坐标也确定全部 $\theta<b$ 的作用结果与调用标签。空纤维和空候选仍有自己的集合坐标；相应持久状态按恒等规则传递。$\mathcal T_{x,<b}$ 是完整记录的限制，与求值阶段无关。
 
 ### 11.2 跨越切面的内部消息
 
@@ -2591,7 +1472,7 @@ W_b
 \tag{45}
 $$
 
-$W_b$ 中的每条消息都已经由某个满足 $\theta<b$ 的完整输出作用事件 $F_{v,\theta}$ 产生，但它到达的完整时间纤维位于切面右侧。丢掉 $W_b$ 会改变未来某些式 (21)。
+$W_b$ 中的每条消息都已经由某个满足 $\theta<b$ 的完整输出作用事件 $F_{v,\theta}$ 产生，但它到达的完整时间纤维位于切面右侧。丢掉 $W_b$ 会改变未来某些共同式 (21)。
 
 ### 11.3 切面状态、未来输入和输出前缀
 
@@ -2631,86 +1512,23 @@ $$
 
 $Z_{<b}$ 不影响未来节点计算；若要在恢复后重建完整多端口输出记录，则还要保存 $Z_{<b}$ 或保存“这些输出已被外部可靠接收”的等价证据。
 
+
 ### 11.4 分段继续定理
 
 > [!theorem] 定理 6：规范左前缀上的继续等于一次算完
-> 从 $Q_b$ 开始，以 $(q_v^b)$ 为初始节点状态、以 $(y_j^b)$ 为初始选择历史，令恢复递归开始时已有消息集合 $M^{\mathrm{res}}_{<b}=W_b$，并只使用 $E_{\ge b}$。对
-> $$
-> \theta=b,b+1,\ldots,\Theta_{\max}
-> $$
-> 依次递归，把式 (21) 改写为：
-> $$
-> B^{\mathrm{res}}_{v,\theta}
-> =
-> B_{v,\theta}(E_{\ge b},M^{\mathrm{res}}_{<\theta})
-> \qquad(b\le\theta\le\Theta_{\max}),
-> $$
-> 其余步骤仍按第 6.3 节递归；把本次按式 (27) 产生的消息记为 $M_\theta^{\mathrm{res}}$，并在每一步令：
-> $$
-> M^{\mathrm{res}}_{<\theta+1}
-> =M^{\mathrm{res}}_{<\theta}\cup M_\theta^{\mathrm{res}}.
-> $$
-> 所得第 6.3 节全部时间不小于 $b$ 的后缀坐标——完整时间纤维 $B$，候选节点的 $h,\widetilde q,d,c,q^{\mathrm{cmp}}$，候选集合 $\mathcal C$，激活集合 $\mathcal A$，节点状态 $q$，选择历史 $y$，以及激活节点的 $f^A,f^O$——逐坐标等于 $\mathcal T_x$ 的相应值。重新产生的内部消息恰为
-> $$
-> \{m\in M^*\mid\operatorname{send}(m)\ge b\},
-> $$
-> 重新产生的外部输出恰为
-> $$
-> \{z\in Z^*\mid\operatorname{outtime}(z)\ge b\}.
-> $$
-> $W_b$ 则恰好提供满足 $\operatorname{send}(m)<b\le\operatorname{time}(m)$ 的边界消息；它们是右侧时间纤维的已有输入，不会被重新产生。
+> 从 $Q_b$ 和 $E_{\ge b}$ 恢复，所得后缀与原记录在 $[b,\Theta_{\max}+1)$ 的所有作用、消息、输出及到终点为止的状态逐坐标相同。
 
-若 $b=\Theta_{\max}+1$，上述递归区间为空；由定理 1 还有 $W_b=\varnothing$，且不存在发送时间或输出时间不小于 $b$ 的记录，定理结论直接成立。
-
-**证明。** 以下设 $b\le\Theta_{\max}$，并对 $\theta=b,\ldots,\Theta_{\max}$ 归纳。归纳中保持消息不变量：
-
-$$
-M^{\mathrm{res}}_{<\theta}
-=
-W_b\cup\bigcup_{r=b}^{\theta-1}M_r.
-$$
-
-它在 $\theta=b$ 时由恢复递归的初值成立。时间 $b$ 的旧节点状态与旧选择历史都由式 (46) 给出，并与完整计算相同。
-
-一般地，任取 $\theta\ge b$。完整计算中能进入时间 $\theta$ 纤维的外部记录必属于 $E_{\ge b}$。能进入该纤维的内部消息由式 (29) 满足 $\operatorname{send}(m)<\theta$：其中发送时间小于 $b$ 的消息恰由 $W_b$ 提供，发送时间 $r\in[b,\theta)$ 的消息则由归纳式右边的 $M_r$ 提供。恢复集合刻意不保存发送时间与到达时间都小于 $b$ 的已消费消息，但这些消息不可能成为时间 $\theta$ 的原子。因此，恢复集合与原累积消息集合虽然未必相等，却在构造 $B_{v,\theta}$ 时给出完全相同的原子。
-
-于是式 (21)--(28) 的全部自变量相同，所得 $B,h,\widetilde q,d,c,q^{\mathrm{cmp}},\mathcal C,\mathcal A,q,y,f^A,f^O$ 以及本时间的消息与输出均逐坐标相同。特别地 $M_\theta^{\mathrm{res}}=M_\theta$；代入恢复消息更新式便得到时间 $\theta+1$ 的同一不变量。归纳完成。$\square$
-
-这个定理说明式 (46) 中的持久节点状态、选择历史与跨界消息共同足以从规范前缀 $\mathcal T_{x,<b}$ 的右边继续当前模型。完整切面左边的所有完整输出已经求出，因此不需再保存过去的 $c_{v,\theta}$ 或 $q^{\mathrm{cmp}}_{v,\theta}$；它们保留在完整记录中。若停在某次完整输出尚未求出的中间阶段，恢复还需其待用快照和控制量。
+**证明。** 共同定理 5、6 适用于这两个相邻区间。所有早于 $b$ 产生且还能进入右侧纤维的消息恰为式 (45) 的 $W_b$。由定理 1，终点没有在途消息或更晚输入，故区间复合已覆盖整个计算。若 $b$ 就是终点，第二段为空，结论仍成立。$\square$
 
 ### 11.5 区间转导与记录粘合
 
-固定规格，令 $\mathfrak X$ 为全部类型正确输入的集合，$\operatorname{Reach}_a=\{Q_a(x):x\in\mathfrak X\}$。完整记录在结束后按空纤维规则延拓，故可取任意有限 $a\le b$。区间外部输入为
+取共同教材 §8.4--8.5 的 $\operatorname{Reach}_a,\operatorname{Adm}_{a,b},\Phi_{a,b}$ 与 $\odot_b$。在本篇，终点以后的区间输入为空，转导仍保留恰当的绝对时间。对给定输入沿 $a\le b\le c$ 分块，返回的区间记录为
 
 $$
-E_{x,[a,b)}=\{e\in E_x:a\le\operatorname{time}(e)<b\}.
+\mathcal U_{x,[a,c)}=\mathcal U_{x,[a,b)}\odot_b\mathcal U_{x,[b,c)}.
 $$
 
-定义
-
-$$
-\operatorname{Adm}_{a,b}
-=\{(Q_a(x),E_{x,[a,b)}):x\in\mathfrak X\},
-\qquad
-\Phi_{a,b}:\operatorname{Adm}_{a,b}\to\mathsf{Rec}_{a,b}\times\operatorname{Reach}_b,
-$$
-
-$$
-\Phi_{a,b}(Q_a,E_{[a,b)})=(\mathcal U_{[a,b)},Q_b).
-$$
-
-$\mathsf{Rec}_{a,b}$ 是区间记录的类型空间：$\mathcal U_{[a,b)}$ 保存 $a\le\theta<b$ 的纤维、选择、本地量、作用结果与新消息、新输出，以及 $a\le\theta\le b$ 的节点状态和历史。$W_a$ 作为已有输入参与纤维，不重复记为新消息。定理 6 保证相同自变量得到相同结果，因而此函数与见证输入 $x$ 的选择无关。封闭下界证明输入完整，函数值只依赖上述二元组。
-
-相邻区间记录用 $\odot_b$ 粘合：作用与输出按逻辑时间并合，新消息按发送时间并合，时间 $b$ 的共同节点状态与历史识别一次。空区间返回仅含左、右共同状态坐标的恒等记录 $\mathcal U_{[a,a)}$ 及 $Q_a$；它是粘合的单位元。
-
-由定理 6，若两段使用相同中间切面 $Q_b$，则
-
-$$
-\Phi_{a,c}(Q_a,E_{[a,c)})
-=(\mathcal U_{[a,b)}\odot_b\mathcal U_{[b,c)},Q_c).
-$$
-
-这一定义也用于分块教材及正时延图教材。限制图结构或改变联合求值方式时，区间输入和返回记录保持同一含义。
+例如在第 7 节时间 $5$ 之前停下，所有恰在 $5$ 到达的旧消息都属于 $W_5$。它们参与右段的共同选择，只在左段记一次发送。若只检查最终输出而漏掉这组消息，就不能据此断言中间切面相同。
 
 ## 12. 从规范记录到联合求值的层次
 
@@ -2852,7 +1670,7 @@ $$
 
 ### 13.2 正时延前提不能直接删除
 
-正时延保证当前输出只影响更晚时间。作为对照，若某条边满足 $\delta(a)=0$，时间 $\theta$ 的完整输出可能立即改变同一时间的输入纤维。式 (29) 失效，事件秩可能从阶段 $3$ 指回同一时间的阶段 $0$。
+正时延保证当前输出只影响更晚时间。作为对照，若某条边满足 $\delta(a)=0$，时间 $\theta$ 的完整输出可能立即改变同一时间的输入纤维。共同式 (29) 失效，事件秩可能从阶段 $3$ 指回同一时间的阶段 $0$。
 
 因此不能只把 $0$ 填入现有 $\delta$ 而继续使用当前递归与证明。
 
@@ -2864,9 +1682,9 @@ $$
 
 ### 13.4 让完整输出改变后续状态或选择
 
-当前式 (14) 只允许选择作用读取旧历史、逻辑时间和当前描述量，式 (17a) 的 $\operatorname{Next}$ 也只读取声明的控制与本地状态；二者均在不调用 $\operatorname{Full}$ 的条件下确定。若要让 $y_j^{\theta+1}$ 读取某个 $f^A_{v,\theta}$ 或 $f^O_{v,\theta}$，就必须改变式 (14)，并把历史更新从当前选择作用中拆出。
+当前共同式 (14) 只允许选择作用读取旧历史、逻辑时间和当前描述量，共同式 (17a) 的 $\operatorname{Next}$ 也只读取声明的控制与本地状态；二者均在不调用 $\operatorname{Full}$ 的条件下确定。若要让 $y_j^{\theta+1}$ 读取某个 $f^A_{v,\theta}$ 或 $f^O_{v,\theta}$，就必须改变共同式 (14)，并把历史更新从当前选择作用中拆出。
 
-另一种扩展是让完整输出写回仅供该节点未来完整计算读取的私有状态；它也超出了式 (12) 的值域与当前状态规则，不能把这种递归藏进一个看似无状态写回的全函数。若该状态还影响后续区域选择，则增加了更强的控制反馈。这两种扩展都需要相应的事件边和节点时间块契约。
+另一种扩展是让完整输出写回仅供该节点未来完整计算读取的私有状态；它也超出了共同式 (12) 的值域与当前状态规则，不能把这种递归藏进一个看似无状态写回的全函数。若该状态还影响后续区域选择，则增加了更强的控制反馈。这两种扩展都需要相应的事件边和节点时间块契约。
 
 事件图随后会出现从 $F_{v,\theta}$ 到后续状态或历史更新作用的边。直接语义仍需重新规定更新发生在哪个逻辑时间；第 10 节的依赖图、第 11 节的分段继续，以及“先确定整个时间块的选择、再批量应用 $\operatorname{Full}$”的求值次序都要重新证明。
 
@@ -2956,7 +1774,7 @@ SOFTP 的前向是 $h+p(g-h)$，已经不同于 HARD/HST；在把三个输入视
 > [!info]- S.1　semantics、logical time、stage 与 visibility
 > **semantics（语义）**对应固定规格下由定理 1 唯一确定的映射 $x\mapsto\mathcal T_x$。两个过程“语义相同”表示它们得到相同的 $\mathcal T_x$，或得到事先明确指定的同一投影。
 >
-> **logical time（逻辑时间）**对应第 2.1 节的 $\theta\in\mathbb N$；内部消息的逻辑到达时间由式 (7) 定义。**machine time / wall clock（机器时间、墙钟时间）**若需记录，要另加坐标 $w\in\mathbb R_{\ge0}$。
+> **logical time（逻辑时间）**对应第 2.1 节的 $\theta\in\mathbb N$；内部消息的逻辑到达时间由共同式 (7) 定义。**machine time / wall clock（机器时间、墙钟时间）**若需记录，要另加坐标 $w\in\mathbb R_{\ge0}$。
 >
 > 若要区分节点逻辑耗时与边上传递耗时，可以另给 $d_{\mathrm{node}}:V\to\mathbb N$ 与 $d_{\mathrm{edge}}:A\to\mathbb N$，使
 > $$
@@ -2975,39 +1793,39 @@ SOFTP 的前向是 $h+p(g-h)$，已经不同于 HARD/HST；在把三个输入视
 >
 > 在完整语义中，**produced / generated（产生）**对应 $m\in M^*$；在阶段 $n$，源事件已经完成对应 $m\in M_n^{\mathrm{src}}$。它仍不推出 $m\in H_n$。
 >
-> **input/output port（输入、输出端口）**对应 $\mathsf I,\mathsf O$ 与式 (2)。端口不向拓扑中增加节点；多个端口可以属于同一节点。
+> **input/output port（输入、输出端口）**对应 $\mathsf I,\mathsf O$ 与共同式 (2)。端口不向拓扑中增加节点；多个端口可以属于同一节点。
 >
-> **bucket / input bucket / time bucket（输入桶、时间桶）**严格对应式 (8) 的纤维 $B_{v,\theta}(E,M)$。在完整语义里，式 (21) 把它实例化为 $B_{v,\theta}$。
+> **bucket / input bucket / time bucket（输入桶、时间桶）**严格对应共同式 (8) 的纤维 $B_{v,\theta}(E,M)$。在完整语义里，共同式 (21) 把它实例化为 $B_{v,\theta}$。
 >
 > **channel identity（通道身份）**对应内部消息保留的边坐标 $a$；外部输入来源对应端口坐标 $i$。$\operatorname{Agg}_v$ 可以区分它们。数组或队列只是这些有限集合的一种编码。
 
 > [!info]- S.3　region、candidate、selector、active 与 Top-K
-> **region（区域）**只对应式 (6) 的节点子集 $\mathcal R_j$。它不持有普通消息和节点状态；由 $j$ 索引的 selector 另有选择历史 $y_j^\theta$。
+> **region（区域）**只对应共同式 (6) 的节点子集 $\mathcal R_j$。它不持有普通消息和节点状态；由 $j$ 索引的 selector 另有选择历史 $y_j^\theta$。
 >
-> **candidate（候选）**在完整记录中对应式 (22) 的 $\mathcal C_{j,\theta}$；阶段 $n$ 暂得的候选是第 8.6 节的 $\mathcal C^{(n)}_{j,\theta}$。式 (38) 成立时二者才相等。
+> **candidate（候选）**在完整记录中对应共同式 (22) 的 $\mathcal C_{j,\theta}$；阶段 $n$ 暂得的候选是第 8.6 节的 $\mathcal C^{(n)}_{j,\theta}$。式 (38) 成立时二者才相等。
 >
-> **selector（选择器）**对应式 (14) 的一步全函数族。一次调用由区域索引 $j$、完整候选集合 $C$、旧选择历史 $y$、逻辑时间 $\theta$ 与带节点坐标的描述量族 $(d_v)_{v\in C}$ 共同确定；其中 $j,C$ 索引所调用的函数族成员，后三项是该成员的普通自变量。
+> **selector（选择器）**对应共同式 (14) 的一步全函数族。一次调用由区域索引 $j$、完整候选集合 $C$、旧选择历史 $y$、逻辑时间 $\theta$ 与带节点坐标的描述量族 $(d_v)_{v\in C}$ 共同确定；其中 $j,C$ 索引所调用的函数族成员，后三项是该成员的普通自变量。
 >
 > **selector-history（选择历史）**对应 $y_j^\theta\in Y_j$。它可以编码累计激活次数、移动平均、最近激活位置或预算，其内容由 SelStep 的递归定义。若 $Y_j$ 为单点集，就没有有效历史信息。
 >
 > **local control / gate（局部控制、门控量）**对应 $c_{v,\theta}\in\mathsf C_v$。`Full` 只读取本节点控制量；它不直接读取整个 region 的描述量或控制族。控制可以在 `Next` 或 selector-history 中产生持久影响，但控制量本身不自动成为 continuation 坐标。
 >
-> **active node / selected node（激活、选中节点）**对应 $v\in\mathcal A_{j,\theta}$。只有这类节点应用式 (26)；派生集合 $\mathsf{Selected}_n$ 索引已经进入 $\mathsf S_n$ 的区域选择事件。
+> **active node / selected node（激活、选中节点）**对应 $v\in\mathcal A_{j,\theta}$。只有这类节点应用共同式 (26)；派生集合 $\mathsf{Selected}_n$ 索引已经进入 $\mathsf S_n$ 的区域选择事件。
 >
-> **Top-K**只是式 (14) 的一种实例。若分数相等，固定平局规则属于函数定义的一部分。
+> **Top-K**只是共同式 (14) 的一种实例。若分数相等，固定平局规则属于函数定义的一部分。
 >
-> **routing（路由）**可以从实际 active sets 与式 (27) 真正产生的边消息导出。selector 不修改固定边集合 $A$。
+> **routing（路由）**可以从实际 active sets 与共同式 (27) 真正产生的边消息导出。selector 不修改固定边集合 $A$。
 
 > [!info]- S.4　content、pre、post、SD、BO 与 expensive compute
-> `content` 对应 $\tau_j=0$ 与式 (11) 的 $d^0$；`pre` 对应 $\tau_j=-$ 与 $d^-$；`post` 对应 $\tau_j=+$ 与 $d^+$。
+> `content` 对应 $\tau_j=0$ 与共同式 (11) 的 $d^0$；`pre` 对应 $\tau_j=-$ 与 $d^-$；`post` 对应 $\tau_j=+$ 与 $d^+$。
 >
-> `SD`（selected-dispatch）对应 $\kappa_j=0$，即式 (16) 中只有 active nodes 采用候选新状态。
+> `SD`（selected-dispatch）对应 $\kappa_j=0$，即共同式 (16) 中只有 active nodes 采用候选新状态。
 >
 > `BO`（broadcast-observe）对应 $\kappa_j=1$，即全部 candidates 采用候选新状态，但仍只有 active nodes 执行完整输出函数。
 >
 > 因此 `content/pre/post` 决定 selector 读取什么；`SD/BO` 决定哪些候选状态用于本次计算。下一持久状态还由 `Next` 单独指定；只有它返回计算快照时，采用与最终保存才是同一状态。
 >
-> **proposal** 对应候选新状态 $\widetilde q$。**state commit（状态提交）**对应同时给出式 (25a) 本次快照与式 (25) 下一持久状态的作用 $U_{v,\theta}$；选择作用 $S_{j,\theta}$ 同时确定 active set、局部控制族与下一 selector-history。派生的 $\mathsf{Completed}_n$ 要求 $U$ 已进入，并要求 active 坐标的 $F$ 也已进入。**expensive compute / NodeCompute** 由分块教材的成本标记确定，可以对应 $U$、$F$ 或二者的联合块。
+> **proposal** 对应候选新状态 $\widetilde q$。**state commit（状态提交）**对应同时给出共同式 (25a) 本次快照与共同式 (25) 下一持久状态的作用 $U_{v,\theta}$；选择作用 $S_{j,\theta}$ 同时确定 active set、局部控制族与下一 selector-history。派生的 $\mathsf{Completed}_n$ 要求 $U$ 已进入，并要求 active 坐标的 $F$ 也已进入。**expensive compute / NodeCompute** 由分块教材的成本标记确定，可以对应 $U$、$F$ 或二者的联合块。
 
 > [!info]- S.5　seal、frontier、watermark、closure 与 ready
 > **seal（封闭下界）**对应式 (33) 的 $\sigma$。例如边 seal 为 $b$ 精确表示 $M^*(a,<b)\subseteq H_n$。
@@ -3065,11 +1883,11 @@ SOFTP 的前向是 $h+p(g-h)$，已经不同于 HARD/HST；在把三个输入视
 >
 > **scheduler（调度器）**在通过精化投影以后，对应选择哪些合格作用进入第 9.2--9.3 节的 $\Delta\mathsf P_n,\Delta\mathsf S_n,\Delta\mathsf U_n,\Delta\mathsf F_n$。投影后的调度只改变阶段秩，保留 $\mathcal T_x$ 的规范值。
 >
-> **workspace（临时工作区）**可以保存第 9.4 节提前求出的 $h,\widetilde q,d$。临时变量不等于式 (25) 确定的下一持久状态。
+> **workspace（临时工作区）**可以保存第 9.4 节提前求出的 $h,\widetilde q,d$。临时变量不等于共同式 (25) 确定的下一持久状态。
 >
 > **event completion（事件完成）**对应第 9.9 节的派生成员关系 $(v,\theta)\in\mathsf{Completed}_n$：$U$ 已进入，且 active 坐标的 $F$ 已进入。**completed to $b$（完成到 $b$）**对应式 (41) 的复合谓词。消息进入 $H_n$ 具有独立的阶段秩 $\alpha_M$。
 >
-> **atomic commit（原子提交）**在本文中的最小要求是：节点状态后继只能读取式 (25) 确定以前的 $q_v^\theta$ 或确定以后的 $q_v^{\theta+1}$；选择历史后继只能读取式 (24) 确定以前的 $y_j^\theta$ 或确定以后的 $y_j^{\theta+1}$。二者都不能读取规格未定义的中间状态。这不声称使用某条特定处理器原子指令。
+> **atomic commit（原子提交）**在本文中的最小要求是：节点状态后继只能读取共同式 (25) 确定以前的 $q_v^\theta$ 或确定以后的 $q_v^{\theta+1}$；选择历史后继只能读取共同式 (24) 确定以前的 $y_j^\theta$ 或确定以后的 $y_j^{\theta+1}$。二者都不能读取规格未定义的中间状态。这不声称使用某条特定处理器原子指令。
 >
 > **semantic trace（语义记录）**对应唯一的 $\mathcal T_x$；**staged exposure trace（阶段化暴露轨迹）**对应第 9.1 节的递增子集与标签限制，同一 $x$ 可以有多条。**execution trace（执行记录）**属于实现另行定义的记录集合。普通语义精化只保留规范坐标；若要比较阶段化暴露，还须另给保留阶段秩与递增子集的精化投影。两种投影都在附录 S.9 定义。
 

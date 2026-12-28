@@ -9,7 +9,7 @@ tags:
 
 # TIDE：数学教材与语义总览
 
-TIDE 研究固定消息图上的有状态计算：节点聚合收到的值、形成候选状态，区域共同选择完整计算，结果沿正时延边传播。节点的私有状态与区域的选择历史连接不同时间的作用。
+Tide 用具有局部信息、有限通信能力、可独立维护历史的节点组织计算。一个节点可以承担多项职责，也可以与相邻节点分工。区域规定共同选择的范围，消息沿正时延边传递。
 
 本目录是数学与语义上游。教材面向第一次接触 TIDE 的数学读者，给出对象、函数、例子与证明；共同名称和返回值族为下游实现提供直接对应。计算表示与系统术语见各篇附录。
 
@@ -29,12 +29,13 @@ $$
 
 | 教材 | 主要问题 | 前置 |
 |---|---|---|
+| [Tide 的共同数学语义](tide-learning-note.md) | 图、节点函数、区域、实际作用、有限切面与区间复合 | 集合、函数与归纳法 |
 | [SettleGraph：单次结算图](settlegraph-learning-note.md) | 严格分层与到达对齐下的单次结算、有状态序列 | 集合、函数与归纳法 |
-| [带区域选择的 TimedDAG](timed-dag-region-selector-learning-note.md) | 一般到达时间下的纤维、规范作用、关闭与切面继续 | 集合、函数与归纳法 |
-| [正时延图的有限切面语义](positive-delay-graph-finite-cut-learning-note.md) | 空间有环时的有限记录、区间组合与强连通分量 | TimedDAG |
+| [带区域选择的 TimedDAG](timed-dag-region-selector-learning-note.md) | 有限终止、合法暴露与关闭、空间图与事件图 | 共同语义 |
+| [正时延图的有限切面语义](positive-delay-graph-finite-cut-learning-note.md) | 空间反馈、在线进展、强连通分量与批次 | 共同语义 |
 | [TimedDAG 的分块预填充](timed-dag-chunk-prefill-learning-note.md) | 因果状态块、完整输出时间批与求值阶段 | TimedDAG |
 
-SettleGraph 与 TimedDAG 都可独立作为起点。读完 TimedDAG 后，按问题选择有环图或分块求值续篇。[符号与函数索引](reference/semantic-interface-index.md)用于查阅共同名称、类型与定义位置。
+建议从共同语义的四节点计算开始，沿 TimedDAG 阅读分块结论。要先看逐位置手算可从 SettleGraph 入手。需要反馈时再读正时延图。[符号与函数索引](reference/semantic-interface-index.md)用于查阅共同名称、类型与定义位置。
 
 ### 带权消息的局部架构
 

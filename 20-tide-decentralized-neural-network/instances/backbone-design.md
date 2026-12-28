@@ -11,7 +11,7 @@ tags: [tide, hb, lh, asynchronous-arrival]
 
 跨层的研究意图及其与语义的关系见[研究意图与探索路径](../memos/design/design-requirements-and-architecture.md)。本页在语义应用层记录具体回应：一个意图可由不同机制支持，一个机制也可以服务多个意图；候选可以覆盖不同的组合。保留这些联系，便于未来替换机制和提出新构造。
 
-四份正典是上层语义锚点，局部教材规定函数；本页引用拓扑与实例的定义，说明选择理由和待实验判断的效果。阅读路线见[语义应用目录](README.md)，局部机制的进一步选择见[带权消息设计空间](../memos/design/weighted-message-design.md)。
+正典教材是上层语义锚点，局部教材规定函数；本页引用拓扑与实例的定义，说明选择理由和待实验判断的效果。阅读路线见[语义应用目录](README.md)，局部机制的进一步选择见[带权消息设计空间](../memos/design/weighted-message-design.md)。
 
 ## 1. 原始问题、意图相互作用与现在的分支
 
