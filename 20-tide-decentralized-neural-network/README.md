@@ -44,7 +44,9 @@ $$
 | 文档 | 定义与证明的分工 |
 |---|---|
 | [共同局部架构](local-semantics/weighted-message/architecture-learning-note.md) | 来源残差与同刻局部自注意力两种接收、完整计算过程、模块组合与数值性质，精确继续与联合求值 |
-| [区域评分与发送分配](local-semantics/weighted-message/region-allocation-learning-note.md) | 描述、共同编码与候选自注意力评分、指定总量、区域阈值、节点增益及角色 quad／Shannon；可行性、求解、导数和各候选的温度极限 |
+| [区域发送分配](local-semantics/weighted-message/region-allocation-learning-note.md) | 指定总量、阈值、节点增益、角色边界及正支持 |
+| [描述与评分](local-semantics/weighted-message/region-scoring-learning-note.md) | 独立分数、共同查询、编码与候选自注意力 |
+| [求解、导数与极限](local-semantics/weighted-message/allocation-analysis-learning-note.md) | 可行性、分支反向、弱接收、正温度与硬选择 |
 | [带权 KV](local-semantics/weighted-message/kv-memory-learning-note.md) | KV 写入、描述与内容读取、位置及局部状态性质 |
 | [基础循环记忆](local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md) | affine／delta 的完整局部定义，循环候选共用的仿射复合 |
 | [固定逻辑时间短卷积](local-semantics/weighted-message/recurrent-memory/causal-convolution-learning-note.md) | 带权历史槽、当前读取、空档与弱事件；供完整循环候选复用的部件 |

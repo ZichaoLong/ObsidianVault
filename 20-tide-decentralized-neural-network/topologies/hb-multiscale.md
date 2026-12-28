@@ -54,13 +54,13 @@ base、near、cross 分别指这三种映射。扩展时一个粗组连到多个
 
 ## 3. 每条消息边的端点
 
-记 $b=n/h$。置换 $\pi,\rho,\chi$ 均为 $\{0,\ldots,n-1\}$ 上的固定置换。令探针数 $r_s\mid b$ 且 $1\le r_s\le b$。以下按集合并去重，不产生重复端点边。
+记 $b=n/h$。置换 $\pi,\pi^{\mathrm{DH}},\chi$ 均为 $\{0,\ldots,n-1\}$ 上的固定置换。令探针数 $r_s\mid b$ 且 $1\le r_s\le b$。以下按集合并去重，不产生重复端点边。
 
 | 边族 | 目标位置 $q$ | 节点端点 |
 |---|---|---|
 | DD1 | $\mathcal B^0_{\ell,1}(p)\cup\mathcal B^+_{\ell,1}(p)$ | $D_i\to D_i,D_{i+1\bmod n}$ |
 | DD2 | $\mathcal B^\times_{\ell,2}(p)$ | $D_i\to D_{\pi_{\ell,p,q}(i)}$ |
-| DH1 | 与 DD1 相同 | $D_i\to H_{\lfloor\rho_{\ell,p,q}(i)/b\rfloor}$ |
+| DH1 | 与 DD1 相同 | $D_i\to H_{\lfloor\pi^{\mathrm{DH}}_{\ell,p,q}(i)/b\rfloor}$ |
 | HH$s$，$s=1,2,4$ | $\mathcal B^0_{\ell,s}(p)\cup\mathcal B^\times_{\ell,s}(p)$ | $H_a\to H_{(a+\ell+p+q+\log_2s)\bmod h}$ |
 | HD1 | $\mathcal B^0_{\ell,1}(p)$ | 下式 (3) |
 | HD2、HD4 | $\mathcal B^\times_{\ell,s}(p)$ | 下式 (3) |

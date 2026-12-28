@@ -17,7 +17,7 @@ tags:
 
 ## 1. 问题与可选比较
 
-沿用教材中的接收强度 $r_v^{\mathrm{in}}$ 与截断接收量 $w_v=\min(1,(r_v^{\mathrm{in}})_+)$。指定总量与区域阈值使用固定最大倍率上限 $\mu_v^{\max}=\min(1,\gamma_{\max}w_v)$；节点增益规则使用 $\mu_v=\min(1,\gamma_v(r_v^{\mathrm{in}})_+)$，其中 $\gamma_v$ 为发送增益。区域评分产生 $s_v$，发送分配产生控制 $c_v$，即本次实际发送强度。下表按计算位置列出可替换部分；每项比较都保留其余函数的明确绑定。名称与配置键的对应见[设计总览 §1](../design/weighted-message-design.md#1-从整体看各个选择)及[区域教材附录](../../local-semantics/weighted-message/region-allocation-learning-note.md#s1-配置名称)。
+沿用教材中的接收强度 $r_v^{\mathrm{in}}$ 与截断接收量 $w_v=\min(1,(r_v^{\mathrm{in}})_+)$。指定总量与区域阈值使用固定最大倍率上限 $\mu_v^{\max}=\min(1,\gamma_{\max}w_v)$；节点增益规则使用 $\mu_v=\min(1,\gamma_v(r_v^{\mathrm{in}})_+)$，其中 $\gamma_v$ 为发送增益。区域评分产生 $s_v$，发送分配产生控制 $c_v$，即本次实际发送强度。下表按计算位置列出可替换部分；每项比较都保留其余函数的明确绑定。名称与配置键的对应见[设计总览 §1](../design/weighted-message-design.md#1-从整体看各个选择)及[区域教材附录](../../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)。
 
 | 当前关心的问题 | 可选比较 | 有用观测与解释边界 |
 |---|---|---|
@@ -125,7 +125,7 @@ $$
 |---|---|
 | 初始化 | 参数共享、私有差异、残差尺度；适配器两因子同时零初始化会阻断乘积路径的初始梯度 |
 | 温度 | 固定或变化的尺度，评分间隔与 Q/K 范数；“中等温度”要相对评分尺度解释 |
-| 推理函数 | 持续正温度，或使用指定总量的 regional_total_zero、区域阈值的 regional_threshold_hard、节点增益的 hard_selection；描述与控制头按[配置表](../../local-semantics/weighted-message/region-allocation-learning-note.md#s1-配置名称)配对 |
+| 推理函数 | 持续正温度，或使用指定总量的 regional_total_zero、区域阈值的 regional_threshold_hard、节点增益的 hard_selection；描述与控制头按[配置表](../../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)配对 |
 | 激活数量要求 | 两种硬选择保证至多 $k_j$ 个激活，严格最多 $n$ 个时取 $k_j=K_j=n$；regional_total_zero 保留 $K_j=\lvert\mathcal R_j\rvert$，其总量上限 $k_j$ 一般不限制激活数 |
 | 状态管理 | 每序列时钟、重置、打包、反向截断；矩阵与卷积一起继续；参数更新后的缓存保留或重算策略 |
 | 附加训练信号 | 教师、成本、辅助目标、探索或指定替代反向及额外计算 |

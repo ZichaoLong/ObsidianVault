@@ -40,7 +40,7 @@ tags:
 
 有效状态投影可以遗忘过期项或不同时间戳，不能替代精确状态解码。数值试验核对实现，命题的一般性由证明给出。候选、控制正分量、Full 调用和消息数分别记录。
 
-组合合法性核对类型、容量、依赖与时间条件；连续性、硬化等性质另核对各自的前提。例如固定总强度 Attention 可以组成模型并精确继续，弱接收连续性一般不成立，见[区域分配 §8.1](../local-semantics/weighted-message/region-allocation-learning-note.md#81-零接收与正温度连续性)。验收结论须指明所采用的函数与所核验的性质。
+组合合法性核对类型、容量、依赖与时间条件；连续性、硬化等性质另核对各自的前提。例如固定总强度 Attention 可以组成模型并精确继续，弱接收连续性一般不成立，见[区域分配 §8.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#81-零接收与正温度连续性)。验收结论须指明所采用的函数与所核验的性质。
 
 ### 1.3 从定义到验证证据
 
@@ -116,7 +116,7 @@ $$
 | Describe | $\mu_v^{\max}=\min(1,\gamma_{\max}w_v)$；区域证据按区域教材 §3.4 或 §3.7.4 选择 cat／grouped／encoded；encoded 证据要求编码评分并复用 $z_v^E$；fixed 返回零证据，context 绑定所选证据构造与控制头 |
 | 汇集与控制头 | 按 $w_v$ 汇集证据，分母为 $\max(1,W^{\mathrm{recv}})$；att 的 query 同样按 received；零接收证据对汇集无贡献 |
 | 总量范围 | $b^{\mathrm{recv}}=\min(1,\sum w_v)$、$U=\min(k,\sum\mu_v^{\max})$；覆盖 $b^{\mathrm{recv}}=U$、节点截断及弱总接收 |
-| regional_total | $B=b^{\mathrm{recv}}+\rho_j(U-b^{\mathrm{recv}})$，传入 $t=s,[B,B]$；求解乘子可为任意符号，共同评分平移不改变控制 |
+| regional_total | $B=b^{\mathrm{recv}}+\xi_j(U-b^{\mathrm{recv}})$，传入 $t=s,[B,B]$；求解乘子可为任意符号，共同评分平移不改变控制 |
 | regional_threshold | $t=s-\eta_j$，总量范围 $[b^{\mathrm{recv}},k]$；固定其他输入，提高阈值使总发送单调不增 |
 | 配置与状态 | 两者不使用 send_gain、allocation_base；regional_total 不使用 eta；正温度容量取区域大小，无新增持久状态 |
 
@@ -127,7 +127,7 @@ $$
 - 三种证据都满足 $\|z_v^{\mathrm{reg}}\|\le\sqrt{d_{\mathrm{reg}}}$；接收趋零时检查 $w_vz_v^{\mathrm{reg}}\to0$，包括内容方向改变或记忆描述不收敛的序列。精确零接收候选的增删不改变汇集结果。
 - 在不跨接收截断与总量分支的输入上，对编码参数、当前内容、记忆与统计量作方向差分，核对经证据、汇集、区域头到发送的完整反向。分组构造的归一化与乘积也须参与；总量范围退化或阈值被约束抵消时允许控制路径梯度为零。
 
-按[配置表](../local-semantics/weighted-message/region-allocation-learning-note.md#s1-配置名称)另核对 regional_total_zero 与 regional_threshold_hard：保留对应 Describe、评分和区域头，直接执行区域教材 §4.4.2、§4.4.3 的配对函数。前者保持总量 $B$ 和区域大小容量；后者以 $k_j$ 限制激活数。两者与 hard_selection 均不读取温度或正则，不调用正温度求根器；覆盖全零接收、平票次序及非单位上限。一般非二元接收下，区域阈值硬函数未必保持 $b^{\mathrm{recv}}$，按其自身函数核对。
+按[配置表](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)另核对 regional_total_zero 与 regional_threshold_hard：保留对应 Describe、评分和区域头，直接执行区域教材 §4.4.2、§4.4.3 的配对函数。前者保持总量 $B$ 和区域大小容量；后者以 $k_j$ 限制激活数。两者与 hard_selection 均不读取温度或正则，不调用正温度求根器；覆盖全零接收、平票次序及非单位上限。一般非二元接收下，区域阈值硬函数未必保持 $b^{\mathrm{recv}}$，按其自身函数核对。
 
 复现区域教材 §2.5 的指定总量计算、§5.2 的阈值比较和 §5.3 的弱接收例子。首例使用 §3.4—3.5 的证据投影与区域头参数，核对证据变化到 $B$ 及分配的完整计算。两个候选不能套用 constrained 的“$M\le1$ 返回全部上限”捷径；全上限分支由实际下界等于节点上限之和判定。单节点也可能在 $b^{\mathrm{recv}}<U$ 时由区域头改变发送。$k=1$ 在弱总接收时未必消除这项余量。
 
@@ -163,7 +163,7 @@ Attention 规则分别检查 $dp$、外乘幅度或区域总量的乘积法则�
 
 ### 3.6 区域 Attention 的记忆 key
 
-按[区域分配 §3.6](../local-semantics/weighted-message/region-allocation-learning-note.md#36-区域-attention-评分)核对两种 key 及其区域匹配：region_key=content_stats／content 均返回原描述字段中的 $d_{\mathrm{sel}}$ 维 key。
+按[区域分配 §3.6](../local-semantics/weighted-message/region-scoring-learning-note.md#36-区域-attention-评分)核对两种 key 及其区域匹配：region_key=content_stats／content 均返回原描述字段中的 $d_{\mathrm{sel}}$ 维 key。
 
 | 核对项 | 覆盖情形 |
 |---|---|
@@ -184,7 +184,7 @@ Attention 规则分别检查 $dp$、外乘幅度或区域总量的乘积法则�
 
 ### 3.8 共同编码与区域 self_attention
 
-按[区域教材 §3.7](../local-semantics/weighted-message/region-allocation-learning-note.md#37-共同编码与候选自注意力)逐项核对 $f_v$、编码归一化、局部读出、四个无偏置投影、分头、$w$ 先验、残差、逐候选 SiLU 与关系读出。零接收必须精确屏蔽，正接收包括自身；不按候选枚举添加位置。仅改变其他候选记忆应能改变本候选评分，完整检查继续经过所选分配。
+按[区域教材 §3.7](../local-semantics/weighted-message/region-scoring-learning-note.md#37-共同编码与候选自注意力)逐项核对 $f_v$、编码归一化、局部读出、四个无偏置投影、分头、$w$ 先验、残差、逐候选 SiLU 与关系读出。零接收必须精确屏蔽，正接收包括自身；不按候选枚举添加位置。仅改变其他候选记忆应能改变本候选评分，完整检查继续经过所选分配。
 
 检查重排等变、增删零候选、弱候选对其他评分的消失、全部趋弱时的控制，以及 $a_j^R=0$ 恢复 encoded＋ind。[有限参考](../examples/regional_attention_checks.py)覆盖标量手算、多头加权读取和这些边界；它没有实现完整记忆网络或训练反向。设备实现另按所选自动微分及分配隐式反向核对梯度。
 
@@ -228,7 +228,7 @@ GDN 与 SSD 的正接收全候选都执行 Upd。测试本次未激活、下次�
 
 ## 5. 数值性质、图与继续
 
-数值比较按共同架构 §6 的固定图、参数、原始时间槽和有限切面进行，状态模块分别核对该节的局部假设。精确零消息增删与弱输入极限分别依照[性质对照](../local-semantics/weighted-message/region-allocation-learning-note.md#81-零接收与正温度连续性)选择函数范围，覆盖弱消息、弱候选、全零接收、空档和正时延反馈。
+数值比较按共同架构 §6 的固定图、参数、原始时间槽和有限切面进行，状态模块分别核对该节的局部假设。精确零消息增删与弱输入极限分别依照[性质对照](../local-semantics/weighted-message/allocation-analysis-learning-note.md#81-零接收与正温度连续性)选择函数范围，覆盖弱消息、弱候选、全零接收、空档和正时延反馈。
 
 复现区域分配 §8.1 的固定总强度 Attention 算例，分别检查 mu 与 uniform 的零候选行为。混合组合使用全候选参考计算时，保留消息存在掩码；只有满足零消息删除条件时，才以显式零消息替代缺席并比较相同数值。
 

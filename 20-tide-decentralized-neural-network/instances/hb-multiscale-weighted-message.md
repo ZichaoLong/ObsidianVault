@@ -52,7 +52,7 @@ tags: [tide, hb, weighted-message]
 
 ### 1.2 共同编码与区域候选关系
 
-采用[区域教材 §3.7](../local-semantics/weighted-message/region-allocation-learning-note.md#37-共同编码与候选自注意力)的完整编码与 self_attention。节点以当前接收、所选 Read 快照的记忆、统计和逐分量乘积组成 $f_v$，使用 $W_v^E,b_v^E$ 得到 $z_v^E$，再由 $a_v^E,b_v^{E,s}$ 读出局部分数。区域四个无偏置投影、两层 SiLU 网络与关系读出按该节公式修正评分。
+采用[区域教材 §3.7](../local-semantics/weighted-message/region-scoring-learning-note.md#37-共同编码与候选自注意力)的完整编码与 self_attention。节点以当前接收、所选 Read 快照的记忆、统计和逐分量乘积组成 $f_v$，使用 $W_v^E,b_v^E$ 得到 $z_v^E$，再由 $a_v^E,b_v^{E,s}$ 读出局部分数。区域四个无偏置投影、两层 SiLU 网络与关系读出按该节公式修正评分。
 
 全图主尺寸为
 

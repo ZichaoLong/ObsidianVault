@@ -18,6 +18,10 @@ tags:
 | TimedDAG §11，正时延图 §6--7 | 共同教材 §8 的在途界、恢复与二段复合。在线完成和封闭证书仍在正时延图 §5--6 |
 | 原有定理编号与公式引用 | 专篇保留专有编号，标有“共同式”的编号指共同教材。旧实验的冻结版本仍按原提交读取 |
 
+## 2026-12-28 带权选择的分篇
+
+区域教材沿用原章节号，原 §1--2、§4--5 在[分配篇](../../local-semantics/weighted-message/region-allocation-learning-note.md)，原公式 6--16 改为 1--11。§3 单列[评分篇](../../local-semantics/weighted-message/region-scoring-learning-note.md)，原公式 1--5 保持。§6--8、附录 A 与 S 归[分析篇](../../local-semantics/weighted-message/allocation-analysis-learning-note.md)，原公式 17--23 改为 1--7。配置含义和各项证明条件保持。
+
 ## 2026-11-16 研究意图与语义应用
 
 将跨层研究缘由与具体候选记录分开维护，入口按语义与语义应用组织。四份正典和全部局部教材保持；这次整理说明意图、语义支撑、拓扑和局部组合的关系，不新增数学条件。

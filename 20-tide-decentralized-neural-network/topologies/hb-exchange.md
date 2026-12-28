@@ -69,11 +69,11 @@ $$
 
 ## 4. 可选 hub 的完整连线
 
-令 $b=n/h$。沿用[多跨度图](hb-multiscale.md#3-每条消息边的端点)的固定种子和置换：$\rho_{\ell,p,p'}$ 为 collect，$\chi_{\ell+1,p'}$ 为 hook。只增加相邻层边：
+令 $b=n/h$。沿用[多跨度图](hb-multiscale.md#3-每条消息边的端点)的固定种子和置换：$\pi^{\mathrm{DH}}_{\ell,p,p'}$ 为 collect，$\chi_{\ell+1,p'}$ 为 hook。只增加相邻层边：
 
 | 边族 | 目标位置 | 端点编号 |
 |---|---|---|
-| DH1 | $p'\in\mathcal Q_\ell(p)$ | $D_i\to H_{\lfloor\rho_{\ell,p,p'}(i)/b\rfloor}$ |
+| DH1 | $p'\in\mathcal Q_\ell(p)$ | $D_i\to H_{\lfloor\pi^{\mathrm{DH}}_{\ell,p,p'}(i)/b\rfloor}$ |
 | HH1 | $p'\in\mathcal Q_\ell(p)$ | $H_a\to H_{(a+\ell+p+p')\bmod h}$ |
 | HD1 | $p'\in\mathcal B^0_\ell(p)$ | $H_a\to D_{\chi_{\ell+1,p'}(cb+\eta)}$ |
 

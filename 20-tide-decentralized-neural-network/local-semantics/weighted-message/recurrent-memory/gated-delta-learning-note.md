@@ -41,13 +41,13 @@ $$
 
 $$
 \operatorname{L2}_{\epsilon}(z)=\frac{z}{\sqrt{\epsilon+\|z\|_2^2}},\qquad
-\operatorname{RMS}_{\rho,\epsilon}(z)
- =\rho\odot\frac{z}{\sqrt{\epsilon+\|z\|_2^2/p}},
-\quad z,\rho\in\mathbb R^p.
+\operatorname{RMS}_{\omega,\epsilon}(z)
+ =\omega\odot\frac{z}{\sqrt{\epsilon+\|z\|_2^2/p}},
+\quad z,\omega\in\mathbb R^p.
 \tag{2}
 $$
 
-前者的范数至多为 $1$，后者的 $\rho$ 是可学习缩放向量。零向量处两者都有定义。
+前者的范数至多为 $1$，后者的 $\omega$ 是可学习缩放向量。零向量处两者都有定义。
 
 保存状态
 
@@ -183,11 +183,11 @@ Read$^+$／$^-$／$^0$ 分别选择新状态、旧状态和零初态，在该状
 
 区域从描述得到正控制 $c_v$ 后，Full 在新状态上求以下内容函数。矩阵查询使用 §3.1 的共同读取，后续变换在本节定义。
 
-取 $U_h^o\in\mathbb R^{d_m\times d}$、$\rho_h\in\mathbb R^{d_m}$ 以及 $O\in\mathbb R^{d\times n_{\mathrm{head}}d_m}$。记 $R_h$ 为式 (8) 的第 $h$ 个分块，定义记忆内容混合
+取 $U_h^o\in\mathbb R^{d_m\times d}$、$\omega_h\in\mathbb R^{d_m}$ 以及 $O\in\mathbb R^{d\times n_{\mathrm{head}}d_m}$。记 $R_h$ 为式 (8) 的第 $h$ 个分块，定义记忆内容混合
 
 $$
 \operatorname{Mix}(q,\theta,u)
- =O\bigl[(\operatorname{RMS}_{\rho_h,\epsilon_{\mathrm{out}}}(R_h)
+ =O\bigl[(\operatorname{RMS}_{\omega_h,\epsilon_{\mathrm{out}}}(R_h)
                 \odot\operatorname{SiLU}(U_h^o x))_h\bigr].
 \tag{10}
 $$
@@ -212,7 +212,7 @@ Full 在本次新状态上求 $G_v$，正控制时向每条出边与输出端口
 
 取单头、所有宽度和抽头数为 $1$，矩阵被动衰减为零，从零状态接收 $(1,1)$。选择有限参数，使当前 $k=Q=1/2,\nu=2,g=\beta=1/2,p_v(u)=1$；这些值均在上述函数的可取范围内。于是 $\widetilde H=1/2$、$R=1/4$，两个摘要都有 $\widetilde Z=\widetilde W=1$。
 
-再取 $\epsilon_{\mathrm{out}}=1,\rho=O=1,U^ox=1$、$\alpha_{\mathrm{mem}}=1,\alpha_{\mathrm{ff}}=0$，有 $G_v=1+\operatorname{SiLU}(1)/\sqrt{17}$。单有效候选若由约束分配得到 $c=\mu=1$，就广播 $(1,G_v)$。同样的第二次门与 key、value 会把矩阵更新为 $23/32$，展示预测误差对重复写入的修正。
+再取 $\epsilon_{\mathrm{out}}=1,\omega=O=1,U^ox=1$、$\alpha_{\mathrm{mem}}=1,\alpha_{\mathrm{ff}}=0$，有 $G_v=1+\operatorname{SiLU}(1)/\sqrt{17}$。单有效候选若由约束分配得到 $c=\mu=1$，就广播 $(1,G_v)$。同样的第二次门与 key、value 会把矩阵更新为 $23/32$，展示预测误差对重复写入的修正。
 
 ## 4. 联合求值与切面继续
 
@@ -245,7 +245,7 @@ $$
 
 **引理。** 从零初态开始，固定有限时间范围与有限参数，本文模块满足[共同架构 §6.1](../architecture-learning-note.md#61-比较对象与局部条件)的四项局部条件。证明见附录 A。
 
-该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[区域教材 §8 的性质对照](../region-allocation-learning-note.md#8-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由表中 §7.2、§7.4—7.5 分别给出。
+该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[区域教材 §8 的性质对照](../allocation-analysis-learning-note.md#8-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由表中 §7.2、§7.4—7.5 分别给出。
 
 ## 附录 A：局部性质的证明
 

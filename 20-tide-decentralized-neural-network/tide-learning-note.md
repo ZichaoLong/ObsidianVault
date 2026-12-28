@@ -287,7 +287,7 @@ $$
 \mathsf{Ext}
 =
 \{(\mathrm{ext},i,k,y)\mid
-i\in\mathsf I,\ k\inK_i,\ y\in P\}.
+i\in\mathsf I,\ k\in K_i,\ y\in P\}.
 $$
 
 这里 $\mathrm{ext}$ 表示外部输入记录。下面的 $\mathrm{msg}$ 与 $\mathrm{out}$ 分别表示内部消息与输出记录。对 $e=(\mathrm{ext},i,k,y)\in\mathsf{Ext}$ 定义：

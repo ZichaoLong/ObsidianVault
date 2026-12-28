@@ -235,7 +235,7 @@ Gated DeltaNet 与 SSD 的摘要短期率取 $\log2/D$、长期率为零，conv_
 
 region_control_width=$32$。context 分支逐区域选择 region_evidence=cat／grouped，未另声明时取 cat。grouped 另取 $d_{\mathrm{sel}}=32$，给定区域教材 §3.2 的证据编码与 §3.4.1 的输出参数；局部评分继续使用 cat。fixed 不使用 region_evidence。两个发送候选分别绑定区域教材 §4.1.1、§4.1.2，保留全部候选的更新和共同广播。各行配合所选参数是一份完整模型，不增加区域持久状态。
 
-由第 3 节，每次区域都有 $b^{\mathrm{recv}}=1,U=2$。指定总量的固定比例给出 $B=1.4$；上下文比例使 $B=1+\rho_j$。节点上限虽然全部为 $1$，区域头仍能改变发送总量和分配。阈值头在总量约束松弛时也能起作用。若把 $k_j$ 改回 $1$，两个头都失去调节总量的空间。
+由第 3 节，每次区域都有 $b^{\mathrm{recv}}=1,U=2$。指定总量的固定比例给出 $B=1.4$；上下文比例使 $B=1+\xi_j$。节点上限虽然全部为 $1$，区域头仍能改变发送总量和分配。阈值头在总量约束松弛时也能起作用。若把 $k_j$ 改回 $1$，两个头都失去调节总量的空间。
 
 KV 写入时间与循环更新时钟继续满足 §3。指定总量按教材 §7.2 比较自身零温分配，所选节点可以发送小数强度；区域阈值的单位输入硬化按 §7.4 核对。显式求值时，分别将 selection_mode 改为 regional_total_zero 或 regional_threshold_hard，保留本节对应的描述、评分与区域头，移除温度和正则参数；容量分别取 $K_j=4$、$K_j=k_j=2$。
 
@@ -243,7 +243,7 @@ KV 写入时间与循环更新时钟继续满足 §3。指定总量按教材 §7
 
 本例取 $L=8,n=4,d=512$，记忆布局为全部 B 型 KV，或仅在区域 $4,8$ 使用循环记忆。KV 的 sum、窗口、位置与头尺寸取 §4.2 的 B 行，循环的 state 与参数取 §4.3。所有区域使用 cat 局部评分，隐藏宽度 $d_r=32$。
 
-在选定区域取 region_score=att、region_key=content、alpha_loc=alpha_sel=$1$、query_weight=received，$d_r=d_{\mathrm{sel}}=32$。描述使用 $D^{\mathrm{reg,att}}$，给定[区域分配 §3.6](../local-semantics/weighted-message/region-allocation-learning-note.md#36-区域-attention-评分)的当前内容投影、独立内容 key 编码，以及该教材 §3.6.4 的区域 query 参数。其余区域取 ind，描述使用 $D^{\mathrm{reg,ind}}$。
+在选定区域取 region_score=att、region_key=content、alpha_loc=alpha_sel=$1$、query_weight=received，$d_r=d_{\mathrm{sel}}=32$。描述使用 $D^{\mathrm{reg,att}}$，给定[区域分配 §3.6](../local-semantics/weighted-message/region-scoring-learning-note.md#36-区域-attention-评分)的当前内容投影、独立内容 key 编码，以及该教材 §3.6.4 的区域 query 参数。其余区域取 ind，描述使用 $D^{\mathrm{reg,ind}}$。
 
 每个区域的发送独立选择指定总量或区域阈值，控制参数使用 §4.4 的控制表：gamma_max=$2$、$d_{\mathrm{reg}}=32$、$k_j=2$，fixed 使用表中的固定值；context 逐区域选择 cat／grouped 证据，并给定证据及头参数，未另声明时取 cat。正温度分配取 quad、$K_j=4$；显式使用配对函数时，指定总量零温分配仍取 $K_j=4$，区域阈值硬选择取 $K_j=2$。各函数的温度参数按其定义给定。
 
@@ -258,7 +258,7 @@ KV 写入时间与循环更新时钟继续满足 §3。指定总量按教材 §7
 | 输出比较 | §1.4 声明有限槽集合和连续数值读出，缺席组读出零 |
 | 正温度连续性 | 各区域使用约束分配、直接 Attention、总量缩放 Attention 或按比例分配时，按共同架构 §6.2 的条件使用，各记忆模块验证其状态假设 |
 | 非空传播 | §3 保证每层全体节点接收并写入，每位置有正强度终端输出 |
-| 温度极限 | 指定总量按[区域分配 §7.2](../local-semantics/weighted-message/region-allocation-learning-note.md#72-指定总量的零温分配)，区域阈值按[§7.4](../local-semantics/weighted-message/region-allocation-learning-note.md#74-区域阈值与单位强度硬选择)，节点增益与固定阈值按[§7.5](../local-semantics/weighted-message/region-allocation-learning-note.md#75-节点增益与固定阈值的硬化)选定比较运行并核对唯一性 |
+| 温度极限 | 指定总量按[区域分配 §7.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#72-指定总量的零温分配)，区域阈值按[§7.4](../local-semantics/weighted-message/allocation-analysis-learning-note.md#74-区域阈值与单位强度硬选择)，节点增益与固定阈值按[§7.5](../local-semantics/weighted-message/allocation-analysis-learning-note.md#75-节点增益与固定阈值的硬化)选定比较运行并核对唯一性 |
 | 正温度精确性 | 满足所选比较的条件且全部区域取 quad 或固定 $\alpha>1$ 的 ent 时，充分小正温度使完整记录和切面与该极限运行相同 |
 
 给定上述配置即可直接应用共同的 P/S/U/F 递归。硬化所需的评分间隔取决于参数与输入，须在所考察硬运行上核对。拓扑允许相同局部函数在不同尺寸下组合，各性质按自己的前提使用。
@@ -302,7 +302,7 @@ $$
 
 基线使用 memory_family=kv、memory_read=sum、read_mode=+、local_score=cat、region_score=ind、send_gain=fixed、selection_mode=constrained、regularizer=quad。所有节点的初态、来源与矩阵形状由第 1 节确定；位置绑定对应 KV 教材的 Pos、窗口与旋转配置。
 
-第 4.1 节在选定区域使用 region_score=att、region_key=content_stats、alpha_loc=0、alpha_sel=1 和固定 allocation_temperature。四种等值发送分别取 direct_attention、unit_attention、pooled_attention，以及 constrained／ent／ent_alpha=1／k=1。第 4.2 节的 A、B 继承基线的评分与发送；第 4.3 节继承 B，再替换区域 $4,8$ 的 memory_family、memory_read 及对应参数形状。组合采用第 4.1 节时另声明相应区域。完整取值与生效范围统一见[区域分配附录 S.1](../local-semantics/weighted-message/region-allocation-learning-note.md#s1-配置名称)。
+第 4.1 节在选定区域使用 region_score=att、region_key=content_stats、alpha_loc=0、alpha_sel=1 和固定 allocation_temperature。四种等值发送分别取 direct_attention、unit_attention、pooled_attention，以及 constrained／ent／ent_alpha=1／k=1。第 4.2 节的 A、B 继承基线的评分与发送；第 4.3 节继承 B，再替换区域 $4,8$ 的 memory_family、memory_read 及对应参数形状。组合采用第 4.1 节时另声明相应区域。完整取值与生效范围统一见[区域分配附录 S.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)。
 
 第 4.4 节使用 regional_threshold／regional_total 及其配套描述，region_control_mode 选择 fixed／context，region_control_width=$32$、gamma_max=$2$、$k_j=2$。固定分支分别读取 eta 或 total_fraction，context 使用区域头并按 region_evidence 选择 cat／grouped 证据；send_gain 与 allocation_base 不参与。参数形状和无效字段按区域分配附录 S.1 核对。
 

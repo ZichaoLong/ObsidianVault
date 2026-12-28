@@ -175,13 +175,13 @@ Read$^+$／$^-$／$^0$ 分别在新、旧和初始状态上求式 (9)。[区域�
 
 区域从描述得到正控制 $c_v$ 后，Full 在新状态上求以下内容函数。矩阵查询使用 §3.1 的共同读取，后续变换在本节定义。
 
-给每头取标量 $D_h$，给完整内部宽度取缩放向量 $\rho\in\mathbb R^{d_{\mathrm{inner}}}$、常数 $\epsilon_{\mathrm{out}}>0$ 和矩阵 $O\in\mathbb R^{d\times d_{\mathrm{inner}}}$。定义
+给每头取标量 $D_h$，给完整内部宽度取缩放向量 $\omega\in\mathbb R^{d_{\mathrm{inner}}}$、常数 $\epsilon_{\mathrm{out}}>0$ 和矩阵 $O\in\mathbb R^{d\times d_{\mathrm{inner}}}$。定义
 
 $$
 \begin{aligned}
 y&=[(R_h+D_h\nu_h)_h],\qquad \bar y=y\odot\operatorname{SiLU}(z^o),\\
 \operatorname{Mix}(q,\theta,u)
- &=O\left(\rho\odot\frac{\bar y}
+ &=O\left(\omega\odot\frac{\bar y}
   {\sqrt{\epsilon_{\mathrm{out}}+\|\bar y\|_2^2/d_{\mathrm{inner}}}}\right).
 \end{aligned}
 \tag{10}
@@ -207,7 +207,7 @@ Full 在新状态上求此内容，以共同规则广播 $(c_v,G_v)$。输入步
 
 取单头、单组、各宽度和抽头数为 $1$，从零状态接收 $(1,1)$，令矩阵被动衰减为零。选取有限参数使 $\Delta=1/2,A^{\mathrm{rate}}=2\log2,\nu=2,B=1,C=3,D=1/4$，则 $g=1/2$、$\widetilde H=1$、$R=3$、$y=7/2$。同样的下一次接收得到矩阵 $3/2$，展示标量遗忘与关联叠加。
 
-令 $p_v(u)=1,z^o=1,\rho=O=\epsilon_{\mathrm{out}}=1$、$\alpha_{\mathrm{mem}}=1,\alpha_{\mathrm{ff}}=0$。第一次接收的两个摘要均有 $\widetilde Z=\widetilde W=1$，完整内容为 $G_v=1+\bar y/\sqrt{1+\bar y^2}$，其中 $\bar y=(7/2)\operatorname{SiLU}(1)$。单有效候选由约束分配得到 $c=1$ 时，广播 $(1,G_v)$。
+令 $p_v(u)=1,z^o=1,\omega=O=\epsilon_{\mathrm{out}}=1$、$\alpha_{\mathrm{mem}}=1,\alpha_{\mathrm{ff}}=0$。第一次接收的两个摘要均有 $\widetilde Z=\widetilde W=1$，完整内容为 $G_v=1+\bar y/\sqrt{1+\bar y^2}$，其中 $\bar y=(7/2)\operatorname{SiLU}(1)$。单有效候选由约束分配得到 $c=1$ 时，广播 $(1,G_v)$。
 
 ## 4. 历史展开、联合求值与继续
 
@@ -249,7 +249,7 @@ $$
 
 **引理。** 固定有限参数，从零初态开始，本文模块在固定有限时间内满足[共同架构 §6.1](../architecture-learning-note.md#61-比较对象与局部条件)的有界性、零接收中性、更新连续性和读取连续性。证明见附录 A。
 
-该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[区域教材 §8 的性质对照](../region-allocation-learning-note.md#8-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由表中 §7.2、§7.4—7.5 分别给出。
+该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[区域教材 §8 的性质对照](../allocation-analysis-learning-note.md#8-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由表中 §7.2、§7.4—7.5 分别给出。
 
 ## 附录 A：局部性质的证明
 
