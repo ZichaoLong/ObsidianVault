@@ -1,8 +1,11 @@
 """Finite checks for the examples and the two scheduling bounds in the chunk text."""
+from dataclasses import replace
 from functools import lru_cache
 from itertools import combinations, product
 
-from positive_delay_graph_reference import External, Spec, run_partitioned, sum_payloads
+from positive_delay_graph_reference import (
+    Edge, External, Spec, run_partitioned, run_window, sum_payloads,
+)
 
 
 def check_selection():
@@ -27,6 +30,27 @@ def check_selection():
         (0, 0), (2, 0), (2, 3), (5, 3)]
     assert [o.value for o in trace.outputs] == [4, 9, 25]
     assert sum(row[0] for row in rows) ** 2 == 16
+
+
+def check_feedback():
+    nodes = ("u", "v")
+    spec = Spec(nodes, (Edge("a", "u", "v", 1), Edge("c", "v", "u", 2)),
+                {"in": "u"}, {}, {v: (v,) for v in nodes}, dict.fromkeys(nodes, 1),
+                dict.fromkeys(nodes, True), dict.fromkeys(nodes, 0), dict.fromkeys(nodes, ()),
+                sum_payloads, lambda v, q, t, x: q + x if v == "u" else 0,
+                lambda *args: 0, lambda v, h, t, scores: ((v,), {v: 0}, h),
+                lambda v, q, t, x, c: ({"a": q} if v == "u" else {"c": x}, {}))
+    external = [External("in", 0, 0, 2)]
+    trace, right = run_partitioned(spec, external, [0, 7])
+    assert [trace.states["u", t] for t in range(8)] == [0, 2, 2, 2, 4, 4, 4, 8]
+    for cut in range(1, 7):
+        assert (trace, right) == run_partitioned(spec, external, [0, cut, 7])
+    _, saved = run_partitioned(spec, external, [0, 2])
+    lost, _ = run_window(spec, replace(saved, pending=()), [], 4)
+    reset, _ = run_window(spec, replace(saved, node_state={"u": 0, "v": 0}), [], 4)
+    assert ("u", 3) not in lost.full_values
+    assert reset.full_values["u", 3][0]["a"] == 2
+    assert trace.full_values["u", 3][0]["a"] == 4
 
 
 def minimum_rounds(parents):
@@ -87,5 +111,6 @@ def check_front():
 
 if __name__ == "__main__":
     check_selection()
+    check_feedback()
     check_front()
-    print(f"PASS: selection, maximal front, {check_schedules()} ordered DAGs (fused and split)")
+    print(f"PASS: feedback, selection, maximal front, {check_schedules()} ordered DAGs (fused and split)")

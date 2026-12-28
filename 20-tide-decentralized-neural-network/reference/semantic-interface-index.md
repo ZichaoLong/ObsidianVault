@@ -152,7 +152,7 @@ SettleGraph 的 $r_v$ 保持节点秩的含义；带权消息的接收强度统�
 
 ## 局部函数
 
-类型与顺序见[共同语义 §4--5](../tide-learning-note.md#4-节点的局部函数)。分工见[同篇 §5.7](../tide-learning-note.md#57-节点为什么可以有不同职责)。在特定图上使用这些函数见[SettleGraph §3--5](../settlegraph-learning-note.md#3-来源原子与时间纤维) 与 [正时延图 §1](../positive-delay-graph-finite-cut-learning-note.md#14-内部消息输出和局部函数)。
+类型与顺序见[共同语义 §4--5](../tide-learning-note.md#4-节点的局部函数)。分工见[同篇 §5.7](../tide-learning-note.md#57-节点为什么可以有不同职责)。在特定图上使用这些函数见[SettleGraph §3--5](../settlegraph-learning-note.md#3-来源原子与时间纤维) 与 [正时延图 §2](../positive-delay-graph-finite-cut-learning-note.md#2-环上有记忆时保存什么)。
 
 | 名称 | 定义域与值域 |
 |---|---|
@@ -201,11 +201,11 @@ $\operatorname{res}_P,\operatorname{res}_S$ 取标签的结果三元组。Next �
 
 纤维关闭要求 $\lambda(v)>\theta$。Completed 只要求作用完成，PublishedDone 还要求消息齐备；PDG 的强部分截面与 TimedDAG 的细粒度暴露通过这些条件对应。
 
-区间接口定义在[共同语义 §8](../tide-learning-note.md#8-怎样在两个时间之间继续计算)。[TimedDAG §6.5](../timed-dag-region-selector-learning-note.md#65-区间转导与记录粘合)、[分块 §8.1](../timed-dag-chunk-prefill-learning-note.md#81-输入分块组合) 与 [PDG §7](../positive-delay-graph-finite-cut-learning-note.md#7-区间转导与复合) 同义。关闭证据与数值输入分别给出。空区间记录只含共同边界状态，是粘合的单位元。
+区间接口定义在[共同语义 §8](../tide-learning-note.md#8-怎样在两个时间之间继续计算)。[TimedDAG §6.5](../timed-dag-region-selector-learning-note.md#65-区间转导与记录粘合)、[分块 §8.1](../timed-dag-chunk-prefill-learning-note.md#81-输入分块组合) 与 [PDG §4.6](../positive-delay-graph-finite-cut-learning-note.md#46-跨过几个切面) 同义。关闭证据与数值输入分别给出。空区间记录只含共同边界状态，是粘合的单位元。
 
 ## 联合求值
 
-定义见 [分块 §2--3](../timed-dag-chunk-prefill-learning-note.md#2-作用块外部边界与精确联合求值) 与 [PDG §10.2](../positive-delay-graph-finite-cut-learning-note.md#102-有限区间的联合求值契约)。
+定义见 [分块 §2--3](../timed-dag-chunk-prefill-learning-note.md#2-作用块外部边界与精确联合求值) 与 [PDG §7.2](../positive-delay-graph-finite-cut-learning-note.md#72-有限区间的联合求值契约)。
 
 | 名称 | 数学含义 |
 |---|---|
@@ -224,7 +224,7 @@ $\operatorname{res}_P,\operatorname{res}_S$ 取标签的结果三元组。Next �
 
 各见证均满足 $\mathcal K(z)=\operatorname{RefBlock}_K(z)$，并遵守范围的进入依赖与关闭条件。范围包含未发生坐标时，返回的实际支持集明确给出缺席。区域状态与区域状态加输出契约都可属于契约种类 $R$，覆盖范围区分二者。
 
-PDG 增加 Full 解释参数 $\mathbf F$，写作 $\operatorname{RefBlock}_K^{\mathbf F}$ 等；固定解释后省略上标。$\Lambda_v^F(I;\mathbf F,\omega)$ 的上标 $F$ 始终表示作用种类。PDG 的性能比较固定其余局部函数，属于分块教材共同规格族的特例。批数和阶段数同时依赖规格、输入、策略和契约族。
+只传入一份左状态的节点块要覆盖其间每次实际更新，选择历史也须接续。单作用后备要显式登记。完备性要求每个可达但未完成的普通闭包都有可取调用。PDG 增加 Full 解释参数 $\mathbf F$，写作 $\operatorname{RefBlock}_K^{\mathbf F}$ 等；固定解释后省略上标。$\Lambda_v^F(I;\mathbf F,\omega)$ 的上标 $F$ 始终表示作用种类。PDG 的性能比较固定其余局部函数，属于分块教材共同规格族的特例。批数和阶段数同时依赖规格、输入、策略和契约族。
 
 TimedDAG §5.4、§7.4 的 StatePath 只返回一般递归的状态轨迹；BatchState 返回完整规范块，其状态投影才是该轨迹。
 
