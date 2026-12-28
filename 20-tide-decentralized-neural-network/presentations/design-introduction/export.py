@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render all speaker-controlled stops to PDF and a six-frame preview.
 
-Requires playwright-cli, Chrome and Pillow. A loopback HTTP server and an
+Uses playwright-cli + Chrome or an explicit Chromium + playwright-core. A loopback HTTP server and an
 isolated browser session exist only during export; there are no remote assets.
 """
 from functools import partial
@@ -30,13 +30,16 @@ def main():
     session=f'tide-export-{os.getpid()}'
     with tempfile.TemporaryDirectory(prefix='tide-presentation-') as work:
         work=Path(work)
+        executable=os.environ.get('VAULT_CHROMIUM')
         def cli(*args):
             result=subprocess.run(['playwright-cli',f'-s={session}',*args],cwd=work,capture_output=True,text=True)
             if result.returncode or '### Error' in result.stdout:
                 raise RuntimeError(result.stdout+result.stderr)
             return result.stdout
         try:
-            cli('open',f'http://127.0.0.1:{server.server_port}/presentations/design-introduction/index.html','--browser=chrome',f'--profile={work / "browser-profile"}')
+            url=f'http://127.0.0.1:{server.server_port}/presentations/design-introduction/index.html'
+            if not executable:
+                cli('open',url,'--browser=chrome',f'--profile={work / "browser-profile"}')
             script='''async page => {
               const errors=[];
               const frames=await page.evaluate(()=>window.tideDeck.data);
@@ -95,21 +98,39 @@ def main():
               await page.evaluate(report=>{document.body.dataset.exportReport=JSON.stringify(report);},report);
               return report;
             }'''.replace('SCREEN_DIR',json.dumps(str(work))).replace('PDF_PATH',json.dumps(str(HERE/'tide-design-introduction.pdf')))
-            (work/'render.js').write_text(script)
-            cli('run-code',f'--filename={work / "render.js"}')
-            raw=cli('--raw','eval','document.body.dataset.exportReport').strip()
-            report=json.loads(raw)
-            if isinstance(report,str):report=json.loads(report)
+            if executable:
+                # The two launchers run the same page script and output checks.
+                runner="""const {chromium}=require('playwright-core');
+                (async () => {
+                  const browser=await chromium.launch({executablePath:process.env.VAULT_CHROMIUM});
+                  try {
+                    const page=await browser.newPage();
+                    await page.goto(process.argv[1]);
+                    const report=await (""" + script + """)(page);
+                    console.log(JSON.stringify(report));
+                  } finally {await browser.close()}
+                })().catch(error=>{console.error(error);process.exitCode=1});
+                """
+                root=BASE.parent
+                report=json.loads(subprocess.check_output(
+                    ['node','-e',runner,url],cwd=root,text=True))
+            else:
+                (work/'render.js').write_text(script)
+                cli('run-code',f'--filename={work / "render.js"}')
+                raw=cli('--raw','eval','document.body.dataset.exportReport').strip()
+                report=json.loads(raw)
+                if isinstance(report,str):report=json.loads(report)
             report['html_sha256']=hashlib.sha256((HERE/'index.html').read_bytes()).hexdigest()
             report['pdf_sha256']=hashlib.sha256((HERE/'tide-design-introduction.pdf').read_bytes()).hexdigest()
             report['viewport']=[1600,900]
-            report['browser']='Chrome via playwright-cli'
+            report['browser']='Chromium via playwright-core' if executable else 'Chrome via playwright-cli'
             (HERE/'render-checks.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
             selected=[i for i,entry in enumerate(report['layout']) if entry['preview']]
             if len(selected)!=6:raise ValueError('Select exactly six preview stops in content.py')
             canvas=Image.new('RGB',(1648,1508),'#e3e7e2')
             draw=ImageDraw.Draw(canvas)
-            font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc',28,index=2)
+            font_root=Path(os.environ.get('VAULT_FONT_ROOT','/usr/share/fonts'))
+            font=ImageFont.truetype(font_root/'opentype/noto/NotoSansCJK-Medium.ttc',28,index=2)
             draw.text((24,20),'Tide · Transformer、MoE 与局部网络',font=font,fill='#193d46')
             for k,n in enumerate(selected):
                 frame=Image.open(work/f'frame-{n:02d}.png').convert('RGB').resize((792,446),Image.Resampling.LANCZOS)
@@ -121,7 +142,9 @@ def main():
             for entry in issues:print(json.dumps(entry,ensure_ascii=False))
             if report['errors'] or issues:raise SystemExit(1)
         finally:
-            try:cli('close')
+            try:
+                if not executable:
+                    cli('close')
             finally:server.shutdown();server.server_close()
 
 

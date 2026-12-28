@@ -1,5 +1,6 @@
 # Restored from the October 2026 drawing calls; see ../../PROVENANCE.md.
 from pathlib import Path
+import os
 from PIL import Image, ImageFont
 from svg_export import VectorDrawing
 import math
@@ -12,8 +13,9 @@ _output_dir = _parser.parse_args().output_dir
 _output_dir.mkdir(parents=True, exist_ok=True)
 OUT = _output_dir / 'PSUF-complete.png'
 W,H,SCALE = 2000,2170,2
-FONT = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
-BOLD = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+FONT_ROOT = Path(os.environ.get('VAULT_FONT_ROOT', '/usr/share/fonts'))
+FONT = str(FONT_ROOT / 'opentype/noto/NotoSansCJK-Regular.ttc')
+BOLD = str(FONT_ROOT / 'opentype/noto/NotoSansCJK-Bold.ttc')
 BG = '#F8FAFD'
 INK,MUTED,BLUE,GREEN,GOLD,EDGE = '#20364B','#60758A','#286DA7','#27816C','#A67937','#7B91A5'
 im = Image.new('RGB',(W*SCALE,H*SCALE),BG)

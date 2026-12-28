@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from html import escape
 from pathlib import Path
+import os
 import hashlib
 import json
 import math
@@ -23,9 +24,10 @@ NS = {
     'm': 'http://schemas.openxmlformats.org/officeDocument/2006/math',
     'mc': 'http://schemas.openxmlformats.org/markup-compatibility/2006',
 }
-MATH_FONT = Path('/usr/share/fonts/truetype/dejavu/DejaVuMathTeXGyre.ttf')
-SANS_FONT = Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
-CJK_FONT = Path('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc')
+FONT_ROOT = Path(os.environ.get('VAULT_FONT_ROOT', '/usr/share/fonts'))
+MATH_FONT = FONT_ROOT / 'truetype/dejavu/DejaVuMathTeXGyre.ttf'
+SANS_FONT = FONT_ROOT / 'truetype/dejavu/DejaVuSans.ttf'
+CJK_FONT = FONT_ROOT / 'opentype/noto/NotoSansCJK-Regular.ttc'
 EMU = 12700  # DrawingML units per point; keep geometry and font sizes in points.
 
 

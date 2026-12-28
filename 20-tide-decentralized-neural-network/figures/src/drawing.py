@@ -3,6 +3,7 @@ from html import escape
 import json
 import math
 from pathlib import Path
+import os
 import re
 
 import cairosvg
@@ -19,8 +20,9 @@ EDGE = '#7b91a5'
 PALE = {'blue': '#eaf3fc', 'green': '#eaf6f1', 'gold': '#fff4e4',
         'purple': '#f2edf8', 'gray': '#eef2f6', 'white': '#ffffff'}
 COLORS = {'blue': BLUE, 'green': GREEN, 'gold': GOLD, 'purple': PURPLE, 'gray': MUTED}
-FONT_DIR = Path('/usr/share/fonts/opentype/noto')
-MATH_FONT = Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+FONT_ROOT = Path(os.environ.get('VAULT_FONT_ROOT', '/usr/share/fonts'))
+FONT_DIR = FONT_ROOT / 'opentype/noto'
+MATH_FONT = FONT_ROOT / 'truetype/dejavu/DejaVuSans.ttf'
 
 
 def font(size, bold=False, math_font=False):

@@ -2,6 +2,7 @@
 """Build registered figures and HTML; add PDF/preview export with --full."""
 import argparse
 import importlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,6 +18,7 @@ class BuildError(RuntimeError):
 
 def check_dependencies(full=False, groups=None):
     """Check the current Tide renderers before starting any output writes."""
+    font_root = Path(os.environ.get('VAULT_FONT_ROOT', '/usr/share/fonts'))
     if groups is not None and set(groups) <= {'presentation-build'}:
         return  # This generator uses only the Python standard library.
     if groups is not None and 'backbone-atlas' in groups:
@@ -25,8 +27,8 @@ def check_dependencies(full=False, groups=None):
             check_native_renderer()
         except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
             missing.append(str(exc))
-        fonts = ('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
-                 '/usr/share/fonts/google-droid-fonts/DroidSansFallback.ttf')
+        fonts = (font_root / 'opentype/noto/NotoSansCJK-Regular.ttc',
+                 font_root / 'google-droid-fonts/DroidSansFallback.ttf')
         if not any(Path(font).is_file() for font in fonts):
             missing.append('Noto Sans CJK or Droid Sans Fallback')
         if missing:
@@ -41,16 +43,24 @@ def check_dependencies(full=False, groups=None):
         except (ImportError, OSError) as exc:
             missing.append(f'{package}: {exc}')
     fonts = [
-        '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
-        '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',
-        '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-        '/usr/share/fonts/truetype/dejavu/DejaVuMathTeXGyre.ttf',
+        font_root / 'opentype/noto/NotoSansCJK-Regular.ttc',
+        font_root / 'opentype/noto/NotoSansCJK-Bold.ttc',
+        font_root / 'truetype/dejavu/DejaVuSans.ttf',
+        font_root / 'truetype/dejavu/DejaVuMathTeXGyre.ttf',
     ]
     if full:
-        fonts.append('/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc')
-        if not shutil.which('playwright-cli'):
+        fonts.append(font_root / 'opentype/noto/NotoSansCJK-Medium.ttc')
+        executable = os.environ.get('VAULT_CHROMIUM')
+        if executable:
+            if not (Path(executable).is_file() and os.access(executable, os.X_OK)):
+                missing.append('VAULT_CHROMIUM must name an executable Chromium binary')
+            if not shutil.which('node') or subprocess.run(
+                    ['node', '-e', 'require("playwright-core")'], cwd=ROOT,
+                    capture_output=True).returncode:
+                missing.append('VAULT_CHROMIUM requires Node.js and playwright-core')
+        elif not shutil.which('playwright-cli'):
             missing.append('playwright-cli is not on PATH')
-        if not (shutil.which('google-chrome') or shutil.which('google-chrome-stable')
+        if not executable and not (shutil.which('google-chrome') or shutil.which('google-chrome-stable')
                 or Path('/opt/google/chrome/chrome').is_file()):
             missing.append('Google Chrome is not installed')
     missing.extend(f'missing font: {font}' for font in fonts if not Path(font).is_file())

@@ -85,6 +85,13 @@ npm install --global @playwright/cli@0.1.12
 
 各底层生成器的单图、另存预览等命令继续可用，见[素材说明](assets/README.md)、[图集说明](20-tide-decentralized-neural-network/figures/README.md#生成与修改)和[展示说明](20-tide-decentralized-neural-network/presentations/design-introduction/README.md#内容与复现)。底层命令不更新统一构建记录；正式核验前用对应的 `--group` 完成生成。另存预览宜放在仓库外。
 
+### 自备字体和浏览器
+
+系统路径以外的同版字体可用 `VAULT_FONT_ROOT` 指定根目录，下接 `opentype/noto` 和 `truetype/dejavu`。同时让 fontconfig 能找到这些字体，以便 Cairo 与浏览器一致选字。未指定时仍使用 `/usr/share/fonts`。
+
+已有 Chromium 时可用 `VAULT_CHROMIUM` 指定可执行文件的绝对路径，并让 Node.js 从仓库根或 `NODE_PATH` 找到 `playwright-core`。导出使用相同逐页脚本、交互和排版检查。未指定时仍走 Chrome 与 `playwright-cli`。这两个环境变量只影响本次构建，不把本机安装位置写进维护源。
+
+
 ## 状态与核验
 
 统一构建在执行前取消该组旧的成功记录，执行成功且所有输出存在、输入在构建期间未变化时，记录直接输入、构建配置、依赖及输出的 SHA-256。失败不会沿用旧的成功状态；不使用修改时间推断新旧。
