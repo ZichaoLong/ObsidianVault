@@ -69,7 +69,7 @@ $$
 | shannon | role_bounded_shannon | 与 quad 相同的边界、总量区间和阈值 | 1 |
 | pool | [pooled_attention](../local-semantics/weighted-message/region-allocation-learning-note.md#423-总量缩放-attention) | $B=\min(1,\sum\mu)$、先验 $a=\mu$，不使用 k、eta、regularizer | 1 |
 
-三者均使用同一 encoded 描述、self_attention 评分、固定增益 2 和温度 1，$K_j=n$。约束分配有 $b=\min(1,\sum w)$、$U=\min(k,\sum\mu)$、$L=b$；普通边界下 $b\le U$。pool 使用区域教材 §3.7.4 的节点增益编码描述，不附加角色界，也不保证逐节点 $c\le\mu$。Shannon 与 pool 的所有正接收普通候选均正发送，不强制不存在消息的节点作用。H 区在三种 D 分配下均保留 received 下界的 role_bounded_quad、$k_H=2$ 及边界 $(\mu_h/4,\mu_h)$。这三个分配对照不增加参数。
+三者均使用同一 encoded 描述、self_attention 评分、固定增益 2 和温度 1，$K_j=n$。约束分配有 $b=\min(1,\sum w)$、$U=\min(k,\sum\mu)$、$L=b$；普通边界下 $b\le U$。pool 使用评分篇 §7.4 的节点增益编码描述，不附加角色界，也不保证逐节点 $c\le\mu$。Shannon 与 pool 的所有正接收普通候选均正发送，不强制不存在消息的节点作用。H 区在三种 D 分配下均保留 received 下界的 role_bounded_quad、$k_H=2$ 及边界 $(\mu_h/4,\mu_h)$。这三个分配对照不增加参数。
 
 $k_D=n$ 的 quad、约束 Shannon 与 pool 仍是不同函数。quad 可能稀疏；Shannon 保留与 quad 相同的可行集，正则还可能改变总强度；pool 同时改变总强度及逐节点边界。它们不构成只改变支持大小的实验。主表不使用 mixed；另做 mixed 对照时须按角色分配核对合并预算。
 

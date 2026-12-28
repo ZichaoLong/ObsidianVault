@@ -24,7 +24,7 @@ tags:
 
 ## 2026-12-28 带权选择的分篇
 
-区域教材沿用原章节号，原 §1--2、§4--5 在[分配篇](../../local-semantics/weighted-message/region-allocation-learning-note.md)，原公式 6--16 改为 1--11。§3 单列[评分篇](../../local-semantics/weighted-message/region-scoring-learning-note.md)，原公式 1--5 保持。§6--8、附录 A 与 S 归[分析篇](../../local-semantics/weighted-message/allocation-analysis-learning-note.md)，原公式 17--23 改为 1--7。配置含义和各项证明条件保持。
+区域教材现分篇编号，原 §1--2、§4--5 在[分配篇](../../local-semantics/weighted-message/region-allocation-learning-note.md)，原公式 6--16 改为 1--11。§3.1—3.8 依次成为[评分篇](../../local-semantics/weighted-message/region-scoring-learning-note.md) §1—8，原公式 1--5 保持。§6--8、附录 A 与 S 归[分析篇](../../local-semantics/weighted-message/allocation-analysis-learning-note.md) §1—3 及同名附录，原公式 17--23 改为 1--7。配置含义和各项证明条件保持。
 
 ## 2026-11-16 研究意图与语义应用
 
@@ -44,7 +44,7 @@ tags:
 
 | 原位置 | 当前维护入口 |
 |---|---|
-| `local-semantics/weighted-message/role-bounded-allocation.md` | [区域教材 §4.1.5](../../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)，求解与导数在 §6.5，连续性在 §8.3，配置在 S.4 |
+| `local-semantics/weighted-message/role-bounded-allocation.md` | [区域教材 §4.1.5](../../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)，求解与导数在分析篇 §1.5，连续性在 §3.3，配置在 S.4 |
 | `local-semantics/weighted-message/parameter-profiles.md` | [instances/parameter-profiles.md](../../instances/parameter-profiles.md)，三档整体参数绑定 |
 
 旧 shared 对应 layer_shared，原计数保持；新增 region_shared 按实际区域拆分共享组。既有 MoE 教学实例与展示维持原位置和内容。

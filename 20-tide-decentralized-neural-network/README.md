@@ -61,7 +61,7 @@ recurrent-memory/ 汇集三份循环记忆候选教材及共用的短卷积部�
 
 接收候选由 agg_mode 选择。[局部自注意力](local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)在同一节点的到达消息间进行带强度先验的多头读取，逐条加工后仍交付 $(r^{\mathrm{in}},u)$；它与历史 KV 读取和区域 Attention 评分分别定义。完整参考绑定见 [HB §1.1](instances/hb-multiscale-weighted-message.md#11-接收自注意力的完整替换)，规模表分别计入来源残差、两种轻量与加宽配置。
 
-第一次阅读可先读共同架构 §1—5，理解一次接收到发送的过程。区域分配 §1—2 随后算出三个节点的发送强度，KV §1—5.1 继续完成同一例子的记忆与内容计算。走完这次计算后，读[评分篇 §3](local-semantics/weighted-message/region-scoring-learning-note.md)和[分配篇 §4](local-semantics/weighted-message/region-allocation-learning-note.md#4-发送规则的其他选择)，了解各部件的具体构造与替换。
+第一次阅读可先读共同架构 §1—5，理解一次接收到发送的过程。区域分配 §1—2 随后算出三个节点的发送强度，KV §1—5.1 继续完成同一例子的记忆与内容计算。走完这次计算后，读[评分篇](local-semantics/weighted-message/region-scoring-learning-note.md)和[分配篇 §4](local-semantics/weighted-message/region-allocation-learning-note.md#4-发送规则的其他选择)，了解各部件的具体构造与替换。
 
 学习矩阵记忆可先读基础循环。完整 Gated DeltaNet 与 SSD 使用短卷积部件，再定义自己的更新、描述与内容；它们填入同一套架构函数。
 

@@ -271,7 +271,7 @@ $$
 
 这些信息只来自本节点；区域随后同时使用所有候选的 $d_v$。绑定上述函数后，简记为 $\operatorname{Describe}_v(q,\theta,h)$。
 
-具体的 Describe 与区域选择须配套定义。节点可以先将当前内容与记忆变为局部评分，也可以同时提供区域匹配或区域控制所需的向量。[共同编码](region-scoring-learning-note.md#37-共同编码与候选自注意力)将这些输入编码为有界描述，区域可从每个候选的视角读取其他描述并修正评分。当前特征与记忆描述是构造 $d_v$ 的依据，$D_v$ 规定传给区域的描述结构；区域中间表示不传给 Full。
+具体的 Describe 与区域选择须配套定义。节点可以先将当前内容与记忆变为局部评分，也可以同时提供区域匹配或区域控制所需的向量。[共同编码](region-scoring-learning-note.md#7-共同编码与候选自注意力)将这些输入编码为有界描述，区域可从每个候选的视角读取其他描述并修正评分。当前特征与记忆描述是构造 $d_v$ 的依据，$D_v$ 规定传给区域的描述结构；区域中间表示不传给 Full。
 
 正典 Read 按描述模式 $\tau_j\in\{0,-,+\}$ 选取状态，再调用已绑定的 Describe：
 
@@ -499,7 +499,7 @@ $$
 
 **推论：充分小正温度的精确运行。** 进一步，设一族控制由各区域正温度参数化。在极限运行的每次实际区域选择中，固定该次原始输入后，存在正温度界，使界内的控制精确等于极限控制。则存在共同正界，使全部区域温度位于该界内时，整网在切面以前的实际作用、原始状态、消息、端口记录和继续状态都精确相同。
 
-推论比较同一固定输入、参数与有限时间范围。区域分配教材的[指定总量极限](allocation-analysis-learning-note.md#72-指定总量的零温分配)、[区域阈值配对](allocation-analysis-learning-note.md#74-区域阈值与单位强度硬选择)和[节点增益与固定阈值的硬化](allocation-analysis-learning-note.md#75-节点增益与固定阈值的硬化)分别验证所选函数如何满足本节条件。各自的评分间隔、线性最优性与正则条件由该教材给定；训练过程中参数的变化另行分析。
+推论比较同一固定输入、参数与有限时间范围。区域分配教材的[指定总量极限](allocation-analysis-learning-note.md#22-指定总量的零温分配)、[区域阈值配对](allocation-analysis-learning-note.md#24-区域阈值与单位强度硬选择)和[节点增益与固定阈值的硬化](allocation-analysis-learning-note.md#25-节点增益与固定阈值的硬化)分别验证所选函数如何满足本节条件。各自的评分间隔、线性最优性与正则条件由该教材给定；训练过程中参数的变化另行分析。
 
 ### 6.4 从局部条件到组合结论
 
@@ -512,7 +512,7 @@ $$
 | 小正温度即精确相同 | 原始函数固定 | 固定极限运行输入时，控制在小正温度精确相同 | §6.3 推论 |
 | 精确分段继续或联合求值 | 保存完整状态、返回完整作用值 | 保留区域选择所需的全部输入和结果 | 第 7 节 |
 
-具体发送规则的适用情况由[区域分配 §8](allocation-analysis-learning-note.md#8-发送规则如何满足架构条件)逐项验证。不同区域可选择不同记忆与发送函数，每个组合结论按本表分别核对。
+具体发送规则的适用情况由[分析篇 §3](allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)逐项验证。不同区域可选择不同记忆与发送函数，每个组合结论按本表分别核对。
 
 ### 6.5 强度约束、数值极限与实际参与
 
@@ -635,8 +635,8 @@ $$
 | memory_family | 选择第 5 节所列记忆模块的状态、Upd、Mem、当前特征与内容函数绑定；模块附录给出具体参数 |
 | memory_read | 选择该记忆模块的 Mem 读取函数；两个通道的含义由模块定义 |
 | read_mode | 本文 §3.3 的正典描述模式 $\tau_j\in\{0,-,+\}$ |
-| local_score、region_score、region_key | 选择局部评分、区域评分与 att 所需的记忆 key，见[区域分配附录 S.1](allocation-analysis-learning-note.md#s1-配置名称) |
-| descriptor_width、region_attention_heads、region_attention_head_dim、region_ffn_width | encoded 描述及 self_attention 区域块的尺寸，见[区域分配 S.5](allocation-analysis-learning-note.md#s5-编码与区域自注意力)；不改变 Agg 或记忆尺寸 |
+| local_score、region_score、region_key | 选择局部评分、区域评分与 att 所需的记忆 key，见[分析篇附录 S.1](allocation-analysis-learning-note.md#s1-配置名称) |
+| descriptor_width、region_attention_heads、region_attention_head_dim、region_ffn_width | encoded 描述及 self_attention 区域块的尺寸，见[分析篇 S.5](allocation-analysis-learning-note.md#s5-编码与区域自注意力)；不改变 Agg 或记忆尺寸 |
 | selection_mode | 选择完整发送函数及其描述绑定，见同一配置表 |
 | region_control_mode、region_evidence、region_control_width | 选择区域控制、其证据构造及宽度，见同一配置表 |
 | send_gain、query_weight、eta、total_fraction 等 | 所选区域函数的组成部件或参数；生效范围见同一配置表 |

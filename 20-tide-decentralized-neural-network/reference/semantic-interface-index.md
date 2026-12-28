@@ -23,8 +23,8 @@ tags:
 | [条件内容](../local-semantics/conditional-residual/conditional-residual-learning-note.md) | 基础必到，正时延对齐，获选者贡献增量 | 候选地址、控制消费、记忆归属、传播与记录投影 |
 | [多条通路](../topologies/local-lanes.md)与[六种构造](../instances/conditional-compositions.md) | 逐层分发、局部选择与有限交换 | 入出度、寻址、时序及算例 |
 | [共同局部架构](../local-semantics/weighted-message/architecture-learning-note.md) | 带权载荷、接收驱动状态、标量控制与广播 | 完整计算过程、模块组合、局部条件到整网性质的推导、精确继续与联合求值 |
-| [评分篇](../local-semantics/weighted-message/region-scoring-learning-note.md) | 给定接收、描述状态及候选 | §3 的局部评分、区域头、编码与联合评分 |
-| [分析篇](../local-semantics/weighted-message/allocation-analysis-learning-note.md) | 给定分配规则与正则 | §6--8 的求解、微分、极限与反例 |
+| [评分篇](../local-semantics/weighted-message/region-scoring-learning-note.md) | 给定接收、描述状态及候选 | §1—8 的局部评分、区域头、编码与联合评分 |
+| [分析篇](../local-semantics/weighted-message/allocation-analysis-learning-note.md) | 给定分配规则与正则 | §1—3 的求解、微分、极限与反例 |
 | [区域分配](../local-semantics/weighted-message/region-allocation-learning-note.md) | 选定评分、节点上限、区域控制与发送函数 | §1--2、§4--5 的 Describe 与 SelStep、激活数与强度的区别 |
 | [角色上下界](../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配) | $\underline c_v\le c_v\le\overline c_v$，可行总量 $[L,U]$，quad／Shannon 目标 | hub 保底／固定通过、完整描述与选择、求解、连续性及分支导数；received／mu 下界分别绑定 |
 | [KV](../local-semantics/weighted-message/kv-memory-learning-note.md)、[基础循环](../local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md)、[Gated DeltaNet](../local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md)、[SSD](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md) | 各自的状态、更新、描述与内容函数 | 完整局部绑定、状态性质及共同组合定理所需的假设 |
@@ -37,7 +37,7 @@ tags:
 
 SettleGraph 向 TimedDAG 保留图对象、端口和局部函数，重索引位置坐标并补齐空档状态；TimedDAG 记录逐切面限制后得到 PositiveDelayGraph 的相容记录族。分块求值研究固定语义下的联合函数。
 
-两条局部支线选择同一组类型中的不同函数。带权消息的[共同架构 §6](../local-semantics/weighted-message/architecture-learning-note.md#6-数值性质的组合)给出局部条件与组合结论；[分析篇 §7—8](../local-semantics/weighted-message/allocation-analysis-learning-note.md#7-温度极限与硬选择)验证具体发送函数的适用范围。
+两条局部支线选择同一组类型中的不同函数。带权消息的[共同架构 §6](../local-semantics/weighted-message/architecture-learning-note.md#6-数值性质的组合)给出局部条件与组合结论；[分析篇 §2—3](../local-semantics/weighted-message/allocation-analysis-learning-note.md#2-温度极限与硬选择)验证具体发送函数的适用范围。
 
 共同语义是类型与因果顺序的定义处。下文 $A$ 在图元组中表示边集，选择结果写 $\mathcal A_{j,\theta}$。$P$ 是载荷集合，$P_{v,\theta}$ 是准备作用。参数统计另用 $P_{\rm bb},A_{\rm bb}$。$\rho$ 将节点映到区域。$K_i$ 在输入端口上表示位置域，$K_j$ 在区域上表示激活容量，按对象类型区分。$[L]$ 从零开始，若专家编号为 $1,\ldots,n$ 则显式写出。$W_b$ 按到达时间含等号，$Q_b$ 用 Next 后的持久状态。
 
@@ -93,21 +93,21 @@ SettleGraph 用 $\theta_{v,t}=Dt+r_v$ 与端口日程对齐；$q_v^{[t]}=q_v^{Dt
 |---|---|
 | $w_v,\mu_v^{\max}$ | [区域分配 §2.1](../local-semantics/weighted-message/region-allocation-learning-note.md#21-接收与发送上限)：截断接收量与固定最大倍率给出的节点发送上限 |
 | $\operatorname{Score}_v,s_v^{\mathrm{loc}}$ | [区域分配 §2.3](../local-semantics/weighted-message/region-allocation-learning-note.md#23-节点评分与节点描述)：从当前接收、当前特征与记忆描述产生实数评分的函数及其输出 |
-| $f_v$ | [评分篇 §3.1](../local-semantics/weighted-message/region-scoring-learning-note.md#31-拼接评分)：供拼接评分、拼接区域证据、拼接上下文增益及 [encoded 编码](../local-semantics/weighted-message/region-scoring-learning-note.md#371-节点编码与局部读出)使用的特征 |
-| $E_v^{h,g}$ | [评分篇 §3.2](../local-semantics/weighted-message/region-scoring-learning-note.md#32-分组匹配评分)：当前内容、记忆、统计的分组编码；score、reg、key 用途默认参数独立，key 只使用 mem 组 |
-| $s_v^{\mathrm{cat}},s_v^{\mathrm{match}}$ | [评分篇 §3.1—3.3](../local-semantics/weighted-message/region-scoring-learning-note.md#33-所选局部评分)：拼接与分组匹配两种构造所得评分；match 独立编码内容、记忆与统计量 |
-| $x_v^{\mathrm{sel}},K_v^{\mathrm{sel}}$ | [评分篇 §3.6](../local-semantics/weighted-message/region-scoring-learning-note.md#36-区域-attention-评分)：区域 Attention 评分所需的当前内容投影与记忆 key；后者选择 content_stats／content，宽度相同 |
-| $z_v^E,\widehat z_v$ | [评分篇 §3.7](../local-semantics/weighted-message/region-scoring-learning-note.md#37-共同编码与候选自注意力)：共同编码与候选自注意力的区域表示；编码供局部读出及可选证据复用，$\widehat z_v$ 仅用于修正评分，不传给 Full |
-| $\Phi_v,z_v^{\mathrm{reg}}$ | [区域分配 §2.2](../local-semantics/weighted-message/region-allocation-learning-note.md#22-由节点特征确定发送总量)：从当前接收、当前特征与记忆描述产生区域证据的函数及其输出；cat／grouped 见[§3.4](../local-semantics/weighted-message/region-scoring-learning-note.md#34-区域证据)，复用编码的 encoded 见[§3.7.4](../local-semantics/weighted-message/region-scoring-learning-note.md#374-描述控制与一次计算)；固定控制取零证据 |
-| $D_v^{\mathrm{reg,ind}},D_v^{\mathrm{reg,att}}$ | [§2.3](../local-semantics/weighted-message/region-allocation-learning-note.md#23-节点评分与节点描述)的四元组与[§3.6.3](../local-semantics/weighted-message/region-scoring-learning-note.md#363-扩展节点描述)的六元组：cat／match 配 ind／att 时，供指定总量与区域阈值使用的节点描述 |
+| $f_v$ | [评分篇 §1](../local-semantics/weighted-message/region-scoring-learning-note.md#1-拼接评分)：供拼接评分、拼接区域证据、拼接上下文增益及 [encoded 编码](../local-semantics/weighted-message/region-scoring-learning-note.md#71-节点编码与局部读出)使用的特征 |
+| $E_v^{h,g}$ | [评分篇 §2](../local-semantics/weighted-message/region-scoring-learning-note.md#2-分组匹配评分)：当前内容、记忆、统计的分组编码；score、reg、key 用途默认参数独立，key 只使用 mem 组 |
+| $s_v^{\mathrm{cat}},s_v^{\mathrm{match}}$ | [评分篇 §1—3](../local-semantics/weighted-message/region-scoring-learning-note.md#3-所选局部评分)：拼接与分组匹配两种构造所得评分；match 独立编码内容、记忆与统计量 |
+| $x_v^{\mathrm{sel}},K_v^{\mathrm{sel}}$ | [评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)：区域 Attention 评分所需的当前内容投影与记忆 key；后者选择 content_stats／content，宽度相同 |
+| $z_v^E,\widehat z_v$ | [评分篇 §7](../local-semantics/weighted-message/region-scoring-learning-note.md#7-共同编码与候选自注意力)：共同编码与候选自注意力的区域表示；编码供局部读出及可选证据复用，$\widehat z_v$ 仅用于修正评分，不传给 Full |
+| $\Phi_v,z_v^{\mathrm{reg}}$ | [区域分配 §2.2](../local-semantics/weighted-message/region-allocation-learning-note.md#22-由节点特征确定发送总量)：从当前接收、当前特征与记忆描述产生区域证据的函数及其输出；cat／grouped 见[评分篇 §4](../local-semantics/weighted-message/region-scoring-learning-note.md#4-区域证据)，复用编码的 encoded 见[评分篇 §7.4](../local-semantics/weighted-message/region-scoring-learning-note.md#74-描述控制与一次计算)；固定控制取零证据 |
+| $D_v^{\mathrm{reg,ind}},D_v^{\mathrm{reg,att}}$ | [§2.3](../local-semantics/weighted-message/region-allocation-learning-note.md#23-节点评分与节点描述)的四元组与[评分篇 §6.3](../local-semantics/weighted-message/region-scoring-learning-note.md#63-扩展节点描述)的六元组：cat／match 配 ind／att 时，供指定总量与区域阈值使用的节点描述 |
 | $\gamma_v,\mu_v,D_v^{\mathrm{ind}},D_v^{\mathrm{att}}$ | [区域分配 §4.1.3](../local-semantics/weighted-message/region-allocation-learning-note.md#413-节点增益与固定阈值分配)：固定或拼接上下文增益、接收相关发送量，以及 cat／match 配 ind／att 时的三元组／五元组描述 |
-| $D_v^E,D_v^{E,\mathrm{role}}$ | [评分篇 §3.7.4](../local-semantics/weighted-message/region-scoring-learning-note.md#374-描述控制与一次计算)：encoded 配 ind／self_attention 时的四元组描述及角色边界扩展；区域证据按所选发送规则追加 |
+| $D_v^E,D_v^{E,\mathrm{role}}$ | [评分篇 §7.4](../local-semantics/weighted-message/region-scoring-learning-note.md#74-描述控制与一次计算)：encoded 配 ind／self_attention 时的四元组描述及角色边界扩展；区域证据按所选发送规则追加 |
 | $\operatorname{Describe}_v[\operatorname{Mem}_v,p_v]$ | [区域分配 §5.1](../local-semantics/weighted-message/region-allocation-learning-note.md#51-从所选函数得到完整返回)：选定各部件后，组装所需描述的完整函数 |
-| $Q_j^{\mathrm{sel}}$ | [评分篇 §3.6.4](../local-semantics/weighted-message/region-scoring-learning-note.md#364-query-与最终评分)：att 的共同 query；区域控制与角色分配按 $w_v$ 汇集，节点增益描述另可选 $\mu_v$ |
-| $s_v$ | 最终评分：ind 直接取 $s_v=s_v^{\mathrm{loc}}$；att 使用[§3.6.4](../local-semantics/weighted-message/region-scoring-learning-note.md#364-query-与最终评分)的共同 query 匹配；self_attention 使用[§3.7.3](../local-semantics/weighted-message/region-scoring-learning-note.md#373-逐候选加工与最终评分)的逐候选关系修正 |
+| $Q_j^{\mathrm{sel}}$ | [评分篇 §6.4](../local-semantics/weighted-message/region-scoring-learning-note.md#64-query-与最终评分)：att 的共同 query；区域控制与角色分配按 $w_v$ 汇集，节点增益描述另可选 $\mu_v$ |
+| $s_v$ | 最终评分：ind 直接取 $s_v=s_v^{\mathrm{loc}}$；att 使用[评分篇 §6.4](../local-semantics/weighted-message/region-scoring-learning-note.md#64-query-与最终评分)的共同 query 匹配；self_attention 使用[评分篇 §7.3](../local-semantics/weighted-message/region-scoring-learning-note.md#73-逐候选加工与最终评分)的逐候选关系修正 |
 | $W^{\mathrm{recv}},M^{\max},b^{\mathrm{recv}},U$ | [区域分配 §2.1](../local-semantics/weighted-message/region-allocation-learning-note.md#21-接收与发送上限)：截断接收之和、节点上限之和，以及允许发送总量的下界与上界 |
 | $\bar z_j^{\mathrm{reg}},f_j^{\mathrm{reg}},\xi_j,B$ | [区域分配 §2.2](../local-semantics/weighted-message/region-allocation-learning-note.md#22-由节点特征确定发送总量)：接收加权证据、区域头输入、区间内比例与指定总量；$B=b^{\mathrm{recv}}+\xi_j(U-b^{\mathrm{recv}})$ |
-| $H_j,\eta_j$ | 区域头的具体函数见[§3.5](../local-semantics/weighted-message/region-scoring-learning-note.md#35-区域头函数)，将其用于共同阈值见[§4.1.2](../local-semantics/weighted-message/region-allocation-learning-note.md#412-区域阈值分配) |
+| $H_j,\eta_j$ | 区域头的具体函数见[评分篇 §5](../local-semantics/weighted-message/region-scoring-learning-note.md#5-区域头函数)，将其用于共同阈值见[§4.1.2](../local-semantics/weighted-message/region-allocation-learning-note.md#412-区域阈值分配) |
 | $c_v,\mathcal A$ | [区域分配 §1](../local-semantics/weighted-message/region-allocation-learning-note.md#1-输入与返回)：发送强度（本支线的控制量）与正发送节点组成的激活集合 |
 | $M,S$ | $M=\sum_v\mu_v$ 为节点上限之和，见[§4.1.3](../local-semantics/weighted-message/region-allocation-learning-note.md#413-节点增益与固定阈值分配)；$S=\sum_vc_v$ 为实际发送总量，见[§4](../local-semantics/weighted-message/region-allocation-learning-note.md#4-发送规则的其他选择) |
 | $\mathcal F(\mu;\underline S,\overline S),\operatorname{Alloc}_\tau$ | [区域分配 §4.1.1](../local-semantics/weighted-message/region-allocation-learning-note.md#411-共同优化问题与正则)：以节点上限和总量范围为参数的共同可行集与正则分配；指定总量取两端均为 $B$ |
@@ -115,8 +115,8 @@ SettleGraph 用 $\theta_{v,t}=Dt+r_v$ 与端口日程对齐；$q_v^{[t]}=q_v^{Dt
 | $c^0$ | [区域分配 §4.4.2](../local-semantics/weighted-message/region-allocation-learning-note.md#442-指定总量的零温分配)：指定总量的零温分配，按评分依次填入节点允许的发送量 |
 | $F(\mu),b,k,\eta,(t_v),\tau_{\mathrm{sel}}$ | [区域分配 §4.1.3](../local-semantics/weighted-message/region-allocation-learning-note.md#413-节点增益与固定阈值分配)：节点增益与固定阈值分配的可行集、总量下限 $b=\min(1,M)$、上限、阈值、调整后评分和温度 |
 | $a_v,Z,p_v^{\mathrm{sel}}$ | [Attention 份额](../local-semantics/weighted-message/region-allocation-learning-note.md#42-通过-attention-份额分配)：三种 Attention 发送规则共同使用的基权重、归一化分母与内部份额 |
-| $\lambda,T$ | [分析篇 §6.1—6.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#61-一个标量乘子)：求解器乘子与当前由等式固定的总量；$T$ 可为起作用的上下界或模型指定的 $B$ |
-| $x_v^{\mathrm{resp}},a_v^{\mathrm{resp}},e_v^{\mathrm{resp}}$ | [分析篇 §6.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#62-约束分配的反向)：实际响应点 $t_v-\lambda$ 及在此处对自变量、发送上限的响应导数 |
+| $\lambda,T$ | [分析篇 §1.1—1.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#11-一个标量乘子)：求解器乘子与当前由等式固定的总量；$T$ 可为起作用的上下界或模型指定的 $B$ |
+| $x_v^{\mathrm{resp}},a_v^{\mathrm{resp}},e_v^{\mathrm{resp}}$ | [分析篇 §1.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#12-约束分配的反向)：实际响应点 $t_v-\lambda$ 及在此处对自变量、发送上限的响应导数 |
 | $x_v^{\mathrm{bracket}}$ | [分析篇附录 S.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s2-标量求解与隐式反向)：用于构造求根区间的逆响应点 |
 
 ### 记忆模块与共用部件
