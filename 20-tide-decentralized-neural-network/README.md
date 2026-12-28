@@ -37,6 +37,10 @@ $$
 
 建议从共同语义的四节点计算开始，沿 TimedDAG 阅读分块结论。要先看逐位置手算可从 SettleGraph 入手。需要反馈时再读正时延图。[符号与函数索引](reference/semantic-interface-index.md)用于查阅共同名称、类型与定义位置。
 
+### 基础传播与条件内容变换
+
+[条件内容教材](local-semantics/conditional-residual/conditional-residual-learning-note.md)从两个候选和一次加法开始，说明直接边、候选分发、门的分母、历史归属与固定汇合。需要在不同位置协作时，读[有限分发和局部交换](topologies/local-lanes.md)，再按[六种构造](instances/conditional-compositions.md)比较同一选择在哪一步用完。两条局部支线都服从共同语义，持续带权传播还有自己的组合假设。
+
 ### 带权消息的局部架构
 
 局部函数教材位于 local-semantics/。带权消息支线选定正典允许的一组局部空间与函数；共同架构给出组合条件，模块教材定义状态、读取、评分与发送。

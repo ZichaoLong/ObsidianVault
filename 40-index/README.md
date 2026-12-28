@@ -29,6 +29,9 @@ tags:
 
 ## TIDE
 
+- [[20-tide-decentralized-neural-network/tide-learning-note|Tide 的共同数学语义]]
+- [[20-tide-decentralized-neural-network/instances/conditional-compositions|固定汇合、独立记忆与局部协作]]
+
 - [[20-tide-decentralized-neural-network/README|TIDE 数学教材与语义总览]]
 - [[20-tide-decentralized-neural-network/reference/semantic-interface-index|数学符号与函数对应索引]]
 - [[20-tide-decentralized-neural-network/settlegraph-learning-note|SettleGraph 入门教材]]

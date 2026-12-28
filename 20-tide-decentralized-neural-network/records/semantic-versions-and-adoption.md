@@ -27,6 +27,10 @@ tide-core-5 保持 TimedDAG 与 PositiveDelayGraph 的局部函数、参数顺�
 
 2026-10-21 的教材勘误补全[分块教材 §8.3](../timed-dag-chunk-prefill-learning-note.md#83-自回归输出的结构检查)的自回归检查：采用固定输出坐标、各端口允许前缀，以及包含消息存在性依赖的保守来源集合。只追溯实际已发送消息不能独立作为自回归证据。核心递归、局部函数与继续状态保持，核心版本仍为 tide-core-5。
 
+## 2026-12-28 条件内容与多通路
+
+[条件内容局部架构](../local-semantics/conditional-residual/conditional-residual-learning-note.md)和[有限分发图](../topologies/local-lanes.md)第一次给出组合定义。比较时须绑定地址、分母、阈值、历史、时间和投影，不以“残差”或“局部”一词代替。原带权支线保持独立。数学核对与基座对接的区别见[对接范围](../reference/conditional-interface.md)。
+
 ## 局部支线的采用要点
 
 下表只记录变化及采用影响。完整函数与当前参数范围由对应教材定义；章节重排、编号和检查过程见[修订记录](history/document-revisions.md)，旧路径见[迁移索引](history/migration-map.md)。

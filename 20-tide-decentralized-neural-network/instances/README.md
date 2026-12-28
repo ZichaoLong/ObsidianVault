@@ -10,12 +10,17 @@ tags: [tide, topology, instance]
 
 从“为什么探索”开始，可先读[研究意图与探索路径](../memos/design/design-requirements-and-architecture.md)；从已有图或配置接续，可读[主干候选的形成与取舍](backbone-design.md)。后者保存异时输出、分工合作、相位覆盖、Hub、规模与共享如何推动当前候选，也保留替代选择和未解问题。
 
+## 按计算问题选读
+
+[六种构造](conditional-compositions.md)给出从残差专家、有限地址、入口记忆、多条通路到混合与持续带权的完整例子。它们是不同的语义应用。下文 K／S／X 和容量面板描述带权支线已有范围。新增的构造只在明确给出参数和函数的范围内成立。
+
 ## 拓扑与时间
 
 空间连接、区域划分和时间绑定分别说明。Lattice、Exchange、Multiscale 标识不同连接构造；Timed／Settle 标识相应时间绑定，同一空间图可以有多种绑定。
 
 | 图族 | 定义与采用方式 | 当前实例入口 |
 |---|---|---|
+| 有限分发 | [二叉展开、位交换与收拢](../topologies/local-lanes.md) | [有限地址、公共历史、多通路、混合传播](conditional-compositions.md) |
 | FC 分层 | [每层一区、相邻层全连接](../topologies/fully-connected-layered.md)，Settle | [教学实例](fully-connected-layered-weighted-message.md)；新对照采用[统一比较绑定](backbone-comparison.md) |
 | HB-Lattice | [区域展开收拢与邻域](../topologies/hb-lattice.md)，原 Settle 构造 | [教学实例](hb-lattice-weighted-message.md)；新对照采用 [Settle 共同绑定](hb-settle-weighted-message.md) |
 | HB-Exchange | [展开、位交换与收拢](../topologies/hb-exchange.md)，面向 Settle 的中途合作 | [Settle 三图共同绑定](hb-settle-weighted-message.md) |

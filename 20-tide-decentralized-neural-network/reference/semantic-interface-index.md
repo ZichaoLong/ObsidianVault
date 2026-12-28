@@ -20,6 +20,8 @@ tags:
 | [TimedDAG](../timed-dag-region-selector-learning-note.md) | 有限无环消息图、有限输入及严格递增端口日程 | 唯一有限记录、规范作用、合法暴露、关闭与切面继续 |
 | [PositiveDelayGraph](../positive-delay-graph-finite-cut-learning-note.md) | 有限正时延消息图，输入局部有限，允许空间有环 | 反馈下的在线进展与强连通分量求值 |
 | [分块求值](../timed-dag-chunk-prefill-learning-note.md) | 固定图语义并给出精确联合契约 | 状态块、输出批、契约相对阶段与整窗口求值 |
+| [条件内容](../local-semantics/conditional-residual/conditional-residual-learning-note.md) | 基础必到，正时延对齐，获选者贡献增量 | 候选地址、控制消费、记忆归属、传播与记录投影 |
+| [多条通路](../topologies/local-lanes.md)与[六种构造](../instances/conditional-compositions.md) | 逐层分发、局部选择与有限交换 | 入出度、寻址、时序及算例 |
 | [共同局部架构](../local-semantics/weighted-message/architecture-learning-note.md) | 带权载荷、接收驱动状态、标量控制与广播 | 完整计算过程、模块组合、局部条件到整网性质的推导、精确继续与联合求值 |
 | [评分篇](../local-semantics/weighted-message/region-scoring-learning-note.md) | 给定接收、描述状态及候选 | §3 的局部评分、区域头、编码与联合评分 |
 | [分析篇](../local-semantics/weighted-message/allocation-analysis-learning-note.md) | 给定分配规则与正则 | §6--8 的求解、微分、极限与反例 |
