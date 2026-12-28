@@ -340,6 +340,12 @@ def schedule_and_state_checks():
     assert (trace, right) == run_partitioned(spec, ext, [0, 1, 2, 3])
     assert [trace.states["s", t] for t in range(4)] == [0, 2, 1, 4]
     assert [o.value for o in trace.outputs] == [4, 1, 16]
+    # Full can skip a snapshot. A state block cannot discard its update.
+    assert [trace.comparison_states["s", t]**2 for t in (0, 2)] == [4, 16]
+    sparse = [ext[0], External("in", 1, 2, 3)]
+    gap, _ = run_partitioned(spec, sparse, [0, 1, 2, 3])
+    assert [gap.states["s", t] for t in range(4)] == [0, 2, 2, 5]
+    assert [o.value for o in gap.outputs] == [4, 25]
 
 
 def branch_checks():
