@@ -27,9 +27,9 @@ CANONICAL_HASHES = {
     "positive-delay-graph-finite-cut-learning-note.md":
         "3861de699b79c00619c054bda61db6c151214bcd5a6846682ee5fffd2411e430",
     "settlegraph-learning-note.md":
-        "0be57ffe70bd4ec43bae91eab7ef3145c17d3fd66530cfabccd19b01021c4a13",
+        "b55c177e8e73f0b787c52708db710a450b44df328254ae571b71aaf8ff74a261",
     "tide-learning-note.md":
-        "fa913e21876d3ee85bd5f3307f7a162a29368447be7c2793ac63a91f6da51181",
+        "e3792c709fc78d48f06fe0595a6ae12949b44784840cd5e304ee134ecf03d9dc",
     "timed-dag-chunk-prefill-learning-note.md":
         "c29eb15266b0a3c1004bbb8d9ac24ac957310fadddedcadbebc9b6b12c40a0a6",
     "timed-dag-region-selector-learning-note.md":
