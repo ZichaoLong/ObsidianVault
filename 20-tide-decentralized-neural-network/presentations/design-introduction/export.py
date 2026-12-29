@@ -69,6 +69,18 @@ def main():
               await page.waitForFunction(()=>document.querySelector('.report').textContent.includes('3 拍得 5'));
               await page.keyboard.press('Escape');
               const sandbox=before.includes('3 拍得 5，7 拍得 3/4')&&later==='3/4'&&readings.includes('2 拍得 2，3 拍得 3，6 拍得 3/4');
+              await page.keyboard.press('l');
+              await page.selectOption('[name="rule"]','upper');
+              const upper=await page.locator('.report').textContent();
+              const fields=await page.locator('#summary').textContent();
+              const roles=upper.includes('3 拍得 6，7 拍得 1') && fields.includes('d = 3')
+                && fields.includes('ℓ = log 3') && fields.includes('c = 1')
+                && fields.includes('w = 1') && fields.includes('z = 4') && fields.includes('v 未收到输入');
+              await page.keyboard.press('Escape');
+              await page.keyboard.press('c');
+              const code=await page.locator('#code-dialog').evaluate(el=>el.open &&
+                el.textContent.includes('def tick(') && el.textContent.includes('def early_output('));
+              await page.keyboard.press('Escape');
               await page.keyboard.press('End');
               const last=await page.locator('#next').isDisabled();
               await page.setViewportSize({width:390,height:844});
@@ -79,8 +91,8 @@ def main():
                   return document.documentElement.scrollWidth<=innerWidth && viewport.scrollWidth<=viewport.clientWidth;
                 });
               });
-              const interactions={forward,backward,notes,chapter,replay,last,mobileFits,sandbox};
-              if(forward!==1||backward!==0||!notes||chapter!==targetChapter||replay!==0||!last||!mobileFits||!sandbox)throw new Error(JSON.stringify(interactions));
+              const interactions={forward,backward,notes,chapter,replay,last,mobileFits,sandbox,roles,code};
+              if(forward!==1||backward!==0||!notes||chapter!==targetChapter||replay!==0||!last||!mobileFits||!sandbox||!roles||!code)throw new Error(JSON.stringify(interactions));
               await page.setViewportSize({width:1600,height:900});
               await page.addStyleTag({content:'#viewport{height:900px!important}#stage{transform:none!important}.controls{display:none!important}'});
               await page.evaluate(()=>document.fonts.ready);

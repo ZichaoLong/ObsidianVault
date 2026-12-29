@@ -63,7 +63,7 @@
     const key = Object.values(options).join(',');
     const record = trials[key][item];
     const svg = byId('lab-graph');
-    svg.querySelector('[data-live="x"] text').textContent = record.x;
+    svg.querySelector('[data-live="x"] text').textContent = 'x = '+record.x;
     svg.querySelector('[data-live="p"]').style.display = options.private === 'none' ? 'none' : '';
     svg.querySelector('[data-live="q"]').style.display = options.remember === 'off' ? 'none' : '';
     svg.querySelector('[data-delay] text').textContent = options.delay+' 拍';
@@ -72,21 +72,31 @@
     });
     svg.querySelectorAll('[data-edge]').forEach(path => {
       const edge = path.dataset.edge;
-      const branch = edge[0] !== 's';
-      const silent = edge !== 'sm' && (options.rule === 'skip' ||
-                    (branch && !record.active.includes(edge[0])));
+      const silent = edge !== 'sm' && (edge[0] === 's' ?
+        !Object.hasOwn(record.reports, edge[1]) : !Object.hasOwn(record.packets, edge[0]));
       path.classList.toggle('silent', silent);
       path.classList.toggle('sent', !silent);
     });
     byId('item-time').textContent = '时间 '+(1+4*item)+' 输入 '+record.x;
     for (const n of [0,1]) byId('item-'+n).setAttribute('aria-pressed', String(n === item));
     const out = byId('trial-output'), info = byId('summary');
-    const group = options.rule === 'skip' ? '无候选' : record.active.join('、') || '都放弃';
-    info.innerHTML = '<strong>圈内选择　'+group+'</strong><br>控制 (u, v)　'+record.controls.join('，')+
-      '<br>u 送　'+(record.packets.u || '—')+'<br>v 送　'+(record.packets.v || '—')+
-      (options.private === 'none' ? '' : '<br>v 留下　'+record.p);
+    const candidates = Object.keys(record.reports);
+    const group = candidates.length ? record.active.join('、') || '都放弃' : '无候选';
+    const branch = (node, i) => {
+      if (!candidates.includes(node)) return '<div class="trace-cell">'+node+' 未收到输入</div>';
+      const packet = record.packets[node];
+      return '<div class="trace-cell"><strong>'+node+' · '+(packet ? '入选' : '落选')+'</strong>'+
+        '<div class="score">报告　'+record.reports[node]+'</div>'+
+        '<div class="score">评分　ℓ = '+record.scores[node]+'</div>'+
+        '<div class="control">控制　c = '+record.controls[i]+'</div>'+
+        (packet ? '<div class="payload">发往 m　强度 w = '+packet[0]+'　内容 z = '+packet[1]+'</div>' :
+                  '<div class="payload">没有发往 m 的消息</div>')+'</div>';
+    };
+    info.innerHTML = ['u','v'].map(branch).join('')+
+      (options.private === 'none' ? '' : '<div class="state">v 留下的记忆 p = '+record.p+'</div>');
+    info.setAttribute('aria-label','圈内选择 '+group);
     const times = trials[key].flatMap(row => row.arrivals.map(cols => cols[0]+' 拍得 '+cols[4]));
-    const header = ['时刻','合计 a','份额 r','旧 q','输出','留下 q'];
+    const header = ['时刻','合计 a','强度 r','旧 q','输出 o','留下 q'];
     const cell = (tag, x) => '<'+tag+'>'+x+'</'+tag+'>';
     const rows = record.arrivals.map(cols => '<tr>'+cols.map((v,k)=>
       cell('td', options.remember === 'off' && (k === 3 || k === 5) ? '—' : v)).join('')+'</tr>');
@@ -96,7 +106,7 @@
   }
   // Enter at the relevant binding when there is an exact counterpart.
   const presets = {
-    write: {}, remember: {item:1}, private: {xs:'negative',private:'all'},
+    fields: {}, packing: {payload:'packed',item:1}, subset: {rule:'upper'}, write: {}, remember: {item:1}, private: {xs:'negative',private:'all'},
     adopt: {xs:'negative',private:'all',item:1}, joint: {rule:'joint'},
     allocation: {rule:'quad'}, address: {rule:'skip'}, solution: {delay:'1'},
     later: {delay:'1',item:1},
@@ -113,6 +123,7 @@
     }
     updateTrial();
     lab.showModal();
+    lab.scrollTop = 0;
   }
   choices.addEventListener('change', updateTrial);
   choices.addEventListener('reset', () => {
@@ -125,6 +136,12 @@
   next.onclick = () => show(index+1);
   byId('replay').onclick = () => show(data.findIndex(d => d.slide === data[index].slide));
   byId('notes').onclick = notes;
+  function openCode() {
+    const code = byId('code-dialog');
+    code.showModal();
+    code.scrollTop = 0;
+  }
+  byId('code').onclick = openCode;
   byId('lab').onclick = openTrial;
   byId('toc').onclick = () => tocDialog.showModal();
   byId('fullscreen').onclick = async () => {
@@ -142,6 +159,7 @@
     else if (e.key.toLowerCase() === 'n') notes();
     else if (e.key.toLowerCase() === 'g') tocDialog.showModal();
     else if (e.key.toLowerCase() === 'l') openTrial();
+    else if (e.key.toLowerCase() === 'c') openCode();
   });
   let touchX = null;
   stage.addEventListener('touchstart', e => { touchX = e.touches.length===1 ? e.touches[0].clientX : null; }, {passive:true});

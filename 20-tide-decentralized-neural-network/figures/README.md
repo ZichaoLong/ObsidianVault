@@ -13,18 +13,20 @@ tags: [tide, figures]
 
 [从一条边开始播放](../presentations/design-introduction/index.html#1.1) · [简短讲稿](../presentations/design-introduction/script.md) · [逐幅备注](../presentations/design-introduction/speaker-notes.md)
 
-沿蓝色箭头看这次送了什么，箭头旁的“拍”给出时延。橙色虚框圈出共同选择的范围，填色节点是这次的入选者。灰实线表示可用的路径，灰虚线表示这次没有发送。绿色方框标出各节点自己的记忆。
+沿蓝色箭头看这次送了什么，箭头旁的“拍”给出时延。橙色虚框圈出共同选择的范围，填色的支路节点已经入选。紫色文字标记圈内报告或评分，橙色标记决定与控制。蓝色的带权载荷分两行标出强度和内容。灰实线表示可用的路径，灰虚线表示这次没有发送。绿色方框标出各节点自己的记忆。
 
 | 节 | 按讲述顺序取用 SVG | 图上的变化 |
 |---|---|---|
-| 1 | [直达](design-introduction/four-line.svg) · [加倍](design-introduction/four-detour.svg) · [两种加工](design-introduction/four-paths.svg) · [选上路](design-introduction/four-winner.svg) · [选下路](design-introduction/four-zero.svg) | 先从 $s$ 送到 $m$，再添 $u,v$。两份报告只选出一个加工者 |
+| 1 | [直达](design-introduction/four-line.svg) · [加倍](design-introduction/four-detour.svg) · [两种加工](design-introduction/four-paths.svg) · [选上路](design-introduction/four-winner.svg) · [选下路](design-introduction/four-zero.svg) · [参与成本](design-introduction/four-cost.svg) · [一拍](design-introduction/four-tick.svg) | 先从 $s$ 送到 $m$，再添 $u,v$。两份报告只选出一个加工者 |
 | 2 | [异时到达](design-introduction/four-timing.svg) · [两项相遇](design-introduction/four-overlap.svg) · [按位置结算](design-introduction/four-settle.svg) | 直达缩短一拍，相加的两份值就可以来自相邻输入。按秩差安排时延可恢复对齐 |
 | 3 | [接长](design-introduction/four-layers.svg) · [绕回](design-introduction/four-feedback.svg) | 把 $m$ 送出的结果交给新的入口，或送回原入口 |
 | 4 | [累加](design-introduction/four-inlet.svg) · [时间窗](design-introduction/four-window.svg) | 入口可保留一个和，也可保留若干条记录 |
-| 5 | [独立评分](design-introduction/four-scores.svg) · [赢家份额](design-introduction/four-share.svg) · [发送数对](design-introduction/four-carry.svg) | 从分数 $\ell_i$ 到控制 $c_i$，再到边上携带的乘积或数对 |
-| 6 | [留下份额](design-introduction/four-write.svg) · [用旧值](design-introduction/four-remember.svg) · [落选时写入](design-introduction/four-private.svg) · [再次获选](design-introduction/four-adopt.svg) | $m$ 的记忆 $q$ 与 $v$ 的记忆 $p$ 分属两个节点 |
+| 5 | [独立评分](design-introduction/four-scores.svg) · [赢家份额](design-introduction/four-share.svg) · [发乘积](design-introduction/four-carry.svg) · [带权消息](design-introduction/four-envelope.svg) · [从报告到载荷](design-introduction/four-fields.svg) | 由评分决定谁入选。控制 $c$ 先返回节点，逐边选择发乘积或带权载荷 $(w,z)$ |
+| 6 | [留下份额](design-introduction/four-write.svg) · [用旧值](design-introduction/four-remember.svg) · [落选时写入](design-introduction/four-private.svg) · [再次获选](design-introduction/four-adopt.svg) · [两种发法](design-introduction/four-packing.svg) | $m$ 的记忆 $q$ 与 $v$ 的记忆 $p$ 分属两个节点 |
 | 7 | [增加报告字段](design-introduction/four-compare.svg) · [共同查询](design-introduction/four-joint.svg) · [二次分配](design-introduction/four-allocation.svg) · [只发直达](design-introduction/four-address.svg) | 改变打分、分配或更早的分发，分别影响排名、份额和候选 |
 | 8 | [提早到达](design-introduction/four-solution.svg) · [空拍后读记忆](design-introduction/four-later.svg) · [两路交换](design-introduction/four-lanes.svg) | 在同一段组合时延与记忆，再把段与段接起来 |
+| 9 | [规格](design-introduction/four-bindings.svg) · [程序](design-introduction/four-evaluate.svg) · [切面](design-introduction/four-resume.svg) · [迟到的贡献](design-introduction/four-defer.svg) | [每拍运行同一段程序](../examples/one_tick.py)，只改出口就能提前给值并保存晚到的贡献 |
+| 10 | [少一份报告](design-introduction/four-subset.svg) · [语言模型参照](design-introduction/four-evidence.svg) | 比较不同候选的分母，再看[R5 阶段观察](../records/reviews/2026-12-28-language-model-signals.md#2-两个具有不同用途的结果)中的损失与训练卡时 |
 
 [共同教材](../tide-learning-note.md)和[构造课](../constructions/building-a-network-learning-note.md)给出函数与日程。[绘图源](src/design_introduction.py)中的 `four_node` 和[画面内容](../presentations/design-introduction/content.py)由 `presentation-build` 组一同构建。
 

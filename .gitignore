@@ -29,6 +29,8 @@ __pycache__/
 /20-tide-decentralized-neural-network/figures/design-introduction/four-paths.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-winner.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-zero.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-cost.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-tick.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-timing.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-overlap.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-settle.svg
@@ -39,10 +41,13 @@ __pycache__/
 /20-tide-decentralized-neural-network/figures/design-introduction/four-scores.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-share.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-carry.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-envelope.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-fields.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-write.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-remember.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-private.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-adopt.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-packing.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-compare.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-joint.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-allocation.svg
@@ -50,6 +55,12 @@ __pycache__/
 /20-tide-decentralized-neural-network/figures/design-introduction/four-solution.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-later.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/four-lanes.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-bindings.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-evaluate.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-resume.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-defer.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-subset.svg
+/20-tide-decentralized-neural-network/figures/design-introduction/four-evidence.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/candidate-address.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/entrance-memory.svg
 /20-tide-decentralized-neural-network/figures/design-introduction/lane-exchange.svg

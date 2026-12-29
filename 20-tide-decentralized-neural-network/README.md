@@ -92,7 +92,7 @@ topologies/ 定义节点、区域、边、端口和时间。instances/ 引用拓
 | [研究意图与探索路径](memos/design/design-requirements-and-architecture.md) | 意图与机制的多对多关系、语义与应用的支撑、启发和后续探索；保留计算例子与有界通信推导 |
 | [架构选择](memos/design/architecture-design-space.md)与[容量及通信](theory/properties/capacity-and-locality.md) | 三类功能、可改变的职责、参数访问和实际依赖范围 |
 | [阶段回传审阅](records/reviews/2026-12-28-language-model-signals.md)与[外部参照](memos/background/conditional-computation.md) | 研究判断所依据的样本、论文和解释边界 |
-| [从一条边到一张网络](presentations/design-introduction/script.md) | 用同一张图讲清到达、选择、记忆与分配，接长、绕回，再让两条通路交换消息 |
+| [从一条边到一张网络](presentations/design-introduction/script.md) | 从一条消息读到[逐拍程序](examples/one_tick.py)，再用同一张图说明限制通信时可能失去什么 |
 | [展示材料](presentations/design-introduction/README.md) | 可逐步推进的离线 HTML、PDF、画面预览与讲者备注 |
 | [教学图集](figures/README.md) | 节点与区域、P/S/U/F、带权消息与局部模块图，以及定义出处与绘图源文件 |
 | [主干比较绑定与尺寸阶梯](instances/backbone-comparison.md) | FC／HB 的统一局部绑定、独立／共享、二次幂预算、合理维度及可复算规模表 |

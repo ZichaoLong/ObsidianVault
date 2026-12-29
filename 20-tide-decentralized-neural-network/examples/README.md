@@ -10,6 +10,7 @@ tags: [tide, examples]
 
 | 程序 | 核对范围 |
 |---|---|
+| [one_tick.py](one_tick.py) | [从图写成程序](../presentations/design-introduction/README.md#一拍是怎样算出来的)。把一拍的接收、选择、记忆与输出写在一个函数里。示范在途消息、暂停和只改出口的提前读出。局部函数与类型复用参考代码，逐拍核对切面与端口值 |
 | [four_node_checks.py](four_node_checks.py) | [共同教材 §5.6](../tide-learning-note.md#56-将开篇的计算写成局部函数)与[构造课](../constructions/building-a-network-learning-note.md)的四节点图。核对分数、份额、直达时延、反馈、私有写入、分配与入口 KV。另用独立按位置递归核对两种载荷与三种记忆选择的 750 组三步输入 |
 | [conditional_composition_checks.py](conditional_composition_checks.py) | [共同教材 §8.6](../tide-learning-note.md#86-手算一次中断)的在途消息与切面、前缀和、支路更新、归一化导数、[带权架构 §1.2](../constructions/weighted-propagation-learning-note.md#12-三个节点连续接收两次)的连续读数。[条件内容](../instances/conditional-compositions.md)的标量递归与正时延图按位置比较，覆盖四入口历史的 125 组三步输入、平局、缺席、私有写入和通路交换 |
 | [chunk_contract_checks.py](chunk_contract_checks.py) | 反馈、选择与分段继续，极大不交族的边界，1,100 张有序 DAG 上联合与分开调用的最少阶段数 |
