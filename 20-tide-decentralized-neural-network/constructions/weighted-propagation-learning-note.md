@@ -6,28 +6,22 @@ cssclasses:
 tags:
   - tide
   - mathematics
-  - local-semantics
+  - constructions
   - semantic-anchor
   - learning-note
 ---
 
-# 带权消息的有状态局部架构
+# 让强度随内容继续传播
 
-同一时刻，三个节点都收到消息，其中只有一个获准发送。另两个节点的本次接收还会影响以后吗？
+在[四节点图](building-a-network-learning-note.md)上，汇合点可以只消费一次系数。现在试着逐段保留强度。若同一时刻三个节点都收到消息，其中只有一个获准发送，另两个节点的本次接收还会影响以后吗？
 
-沿用[共同语义](../../tide-learning-note.md)的节点、区域和逻辑时间。这里让全部候选保留本次写入，让获选者把发送强度和内容一起交给下游。下游再用强度决定融合、写入以及下一次发送的范围。这样可以分别追踪一条消息留下的记忆和继续向前传播的影响。
+沿用[共同语义](../tide-learning-note.md)的节点、区域和逻辑时间。这里让全部候选保留本次写入，让获选者把发送强度和内容一起交给下游。下游再用强度决定融合、写入以及下一次发送的范围。这样可以分别追踪一条消息留下的记忆和继续向前传播的影响。
 
 ## 1. 消息、输入与候选
 
 ### 1.1 图、载荷与候选
 
-固定有限节点集 $V$、区域划分 $V=\bigsqcup_j\mathcal R_j$、有限输入端口集 $\mathsf I$ 与输出端口集 $\mathsf O$，以及具有独立身份和正整数时延的有向边。记 $\rho(v)$ 为节点所属区域，$\operatorname{In}(v),\operatorname{Out}(v)$ 为入边与出边集合，$\operatorname{InPort}(v),\operatorname{OutPort}(v)$ 为归属该节点的输入与输出端口集合。逻辑时间为 $\theta\in\mathbb N$。边 $a$ 在时间 $\eta$ 发出的消息于 $\eta+\delta(a)$ 到达。
-
-每个输入原子保留来源身份和载荷。外部原子写作 $(\mathrm{ext},i,k,p)$，其中 $i$ 是输入端口、$k$ 是该端口的输入序号、$p$ 是载荷；内部原子写作 $(\mathrm{msg},\eta,a,p)$，其中 $\eta$ 是发送时间、$a$ 是边。节点 $v$ 在 $\theta$ 的完整原子集合记为 $B_{v,\theta}$，称为输入纤维。只有 $B_{v,\theta}\ne\varnothing$ 时产生节点作用；区域的候选集合为
-
-$$
-C=\{v\in\mathcal R_j:B_{v,\theta}\ne\varnothing\}.
-$$
+图、消息、完整纤维和候选集合沿用[共同教材 §2—5](../tide-learning-note.md#2-固定结构时间节点图端口与区域划分)。以下选用[接收篇 §1.2](../components/reception-learning-note.md#12-把全部输入都看作强度和内容)的全数对输入，所有候选采用更新，正控制者激活，获选者把同一份强度和内容广播到全部输出坐标。这些条件合起来才是本篇讨论的构造。单取一种接收函数时，其他条件仍须自己指定。
 
 固定内容宽度 $d\ge1$，载荷空间取 $P=\mathbb R^{1+d}$，载荷 $(m,z)$ 含强度 $m$ 与内容 $z\in\mathbb R^d$。记 $x_+=\max(x,0)$。接收使用 $m_+$，实际发送的强度非负。缺席记为 $\bot$。数值比较使用
 
@@ -72,150 +66,25 @@ $$
 
 ## 2. 接收聚合
 
-本节给出两个接收候选：§2.1 逐条作来源残差变换后汇聚；§2.3 先在同刻消息间作自注意力，再逐条变换与汇聚。两者都返回接收总强度与一个内容向量，使用相同的来源分类。本文其余数值算例均采用 §2.1。
-
-### 2.1 来源分类与聚合
-
-为节点 $v$ 固定有限类别集 $\mathsf L_v$ 和来源分类函数
+从四节点图到这里，首先改变汇合点的 Agg。直接值写成 $(1,b)$，支路写成 $(c,z)$。使用[接收篇 §2.1](../components/reception-learning-note.md#21-来源分类与聚合)的来源残差聚合，先令残差尺度 $\alpha_{\mathrm{agg}}=0$。所得本地内容是
 
 $$
-\operatorname{SrcClass}_v:
- (\{\mathrm{ext}\}\times\operatorname{InPort}(v))
- \sqcup(\{\mathrm{msg}\}\times\operatorname{In}(v))\longrightarrow\mathsf L_v.
-$$
-
-将完整输入集合 $B$ 中的原子逐个编号。第 $i$ 个原子的载荷记为 $(m_i,z_i)$，来源 $s_i$ 取其 $(\mathrm{ext},\text{输入端口})$ 或 $(\mathrm{msg},\text{入边})$，类别为 $a_i=\operatorname{SrcClass}_v(s_i)$。分类不使用输入序号或发送时间；原子仍保留完整身份，相同类别的不同原子各参与一次聚合。
-
-取 $\alpha_{\mathrm{agg}}\ge0$，对每个类别 $a\in\mathsf L_v$ 固定在有界集上有界的连续函数 $F_{v,a}:\mathbb R^d\to\mathbb R^d$。聚合空间取 $X_v=\mathbb R^{1+d}$，定义
-
-$$
-\begin{aligned}
-r^{\mathrm{in}}&=\sum_i(m_i)_+,\\
-u&=\begin{cases}
-\displaystyle\frac{\sum_i(m_i)_+z_i+
- \alpha_{\mathrm{agg}}\sum_i(m_i)_+F_{v,a_i}(z_i)}{r^{\mathrm{in}}},&r^{\mathrm{in}}>0,\\
-0,&r^{\mathrm{in}}=0,
-\end{cases}\\
-\operatorname{Agg}_v(\theta,B)&=(r^{\mathrm{in}},u).
-\end{aligned}
+(r^{\mathrm{in}},u)=\left(1+c,\frac{b+cz}{1+c}\right).
 \tag{3}
 $$
 
-这里 $r^{\mathrm{in}}$ 是接收强度之和，$u$ 是聚合内容；写出节点下标时记为 $r_v^{\mathrm{in}},u_v$。全部输入强度同乘正数时，$u$ 保持，$r^{\mathrm{in}}$ 按比例变化。空集同样得到 $(0,0)$；无输入节点由正典规则保持状态。
+取 $b=2,c=3/4,z=4$，得到 $(7/4,20/7)$。若要恢复条件增量构造的和，必须再算 $r^{\mathrm{in}}u=5$。本篇接下来分别使用总量和代表内容。若只有支路到达且 $c>0$，代表内容就是 $z$，总量仍为 $c$。没有正强度时两项均为零。
 
-### 2.2 来源函数与参数共享
-
-取正整数宽度 $p_a$ 以及矩阵 $A_{v,a}\in\mathbb R^{p_a\times d}$、$B_{v,a}\in\mathbb R^{d\times p_a}$ 和向量 $e_{v,a}\in\mathbb R^{p_a}$。一种完整的来源函数是
+在 §1.2 的第一个节点上，两条消息都来自外部。令它们的来源类别为 $a,b'$，用[接收篇式 (4)](../components/reception-learning-note.md#22-来源函数与参数共享)中的函数逐条加工，得到
 
 $$
-F_{v,a}(z)=B_{v,a}\operatorname{SiLU}(A_{v,a}\mathcal N_d(z)+e_{v,a}),
+r^{\mathrm{in}}=1,\qquad
+u=1+\frac{\alpha_{\mathrm{agg}}}{2}
+  \bigl(F_{v,a}(1)+F_{v,b'}(1)\bigr).
 \tag{4}
 $$
 
-参数均有限。令 $j=\rho(v)$，以下绑定给出四种聚合；共享矩阵的宽度须相同：
-
-| 绑定 | 参数 |
-|---|---|
-| 区域共享 | $A_{v,a}=A_j,B_{v,a}=B_j,e_{v,a}=e_{j,a}$ |
-| 节点独立 | $A_{v,a}=A_v,B_{v,a}=B_v$，嵌入按节点和类别指定 |
-| 来源独立 | $A_{v,a}=A_{j,a},B_{v,a}=B_{j,a},e_{v,a}=e_{j,a}$ |
-| 节点与来源适配 | $A_{v,a}=A_j+L^A_{v,a}R^A_{v,a}$，$B_{v,a}=B_j+L^B_{v,a}R^B_{v,a}$ |
-
-最后一行的因子取相容形状与指定秩。式 (3) 在压缩前引入来源差异，但每个 $F_{v,a_i}$ 只读取本条内容。聚合后的函数只能使用已保留的 $u$；后续非线性仍可让这些摘要信息共同作用。相同来源类别、载荷多重集和参数才保证聚合值相同。式 (3) 在 $\alpha_{\mathrm{agg}}=0$ 时给出加权均值。
-
-### 2.3 同刻消息的局部自注意力
-
-固定节点 $v$，沿用 §2.1 的原子编号、来源类别与函数 $F_{v,a}$。令
-
-$$
-w_i=(m_i)_+,\qquad r^{\mathrm{in}}=\sum_iw_i,\qquad
-I_+=\{i:w_i>0\}.
-$$
-
-若 $r^{\mathrm{in}}=0$，定义 $\operatorname{Agg}_v(\theta,B)=(0,0)$。若 $r^{\mathrm{in}}>0$，只对 $I_+$ 中的原子进行以下计算，并记 $p_i=w_i/r^{\mathrm{in}}$。这项数值省略不删除原始事件记录。
-
-给定正整数头数 $H_A$、每头宽度 $d_h$ 和内部总宽度 $d_A=H_A d_h$，有限参数
-
-$$
-W^Q_v,W^K_v,W^V_v\in\mathbb R^{d_A\times d},\qquad
-W^O_v\in\mathbb R^{d\times d_A},\qquad
-e^{\mathrm{SA}}_{v,a}\in\mathbb R^d,
-$$
-
-以及固定残差尺度 $\lambda_{\mathrm{SA}}\ge0$。每个投影是一个数学矩阵；分头只取输出坐标的连续切片。来源嵌入 $e^{\mathrm{SA}}_{v,a}$ 与式 (4) 的 $e_{v,a}$ 分别给定。以下省略参数的节点下标。
-
-先计算
-
-$$
-x_i=\mathcal N_d(z_i)+e^{\mathrm{SA}}_{a_i},\qquad
-Q_i=W^Qx_i,\quad K_i=W^Kx_i,\quad V_i=W^Vx_i.
-$$
-
-将三个 $d_A$ 维向量各分为 $H_A$ 个 $d_h$ 维头。第 $h$ 头的分数、读取份额与读取结果为
-
-$$
-\begin{aligned}
-\ell^{(h)}_{ij}
- &=\frac{\langle Q_i^{(h)},K_j^{(h)}\rangle}{\sqrt{d_h}},\\
-A^{(h)}_{ij}
- &=\frac{p_j\exp(\ell^{(h)}_{ij})}
- {\sum_{k\in I_+}p_k\exp(\ell^{(h)}_{ik})},\\
-t_i^{(h)}&=\sum_{j\in I_+}A^{(h)}_{ij}V_j^{(h)}.
-\end{aligned}
-$$
-
-每个正强度原子都可读取包括自身在内的全部正强度原子，故分母为正。$A^{(h)}_{ij}$ 是本节点内部的读取份额，与区域激活集合 $\mathcal A$ 分别记号。接收强度提供 Key／Value 的先验；对正强度位置，上式等于对 $\ell^{(h)}_{ij}+\log p_j$ 作 softmax。固定小正数替代零强度会改变此函数。
-
-再定义逐条的残差与来源变换：
-
-$$
-\begin{aligned}
-\Delta_i&=W^O[t_i^{(1)};\ldots;t_i^{(H_A)}],\\
-y_i&=z_i+\lambda_{\mathrm{SA}}\Delta_i,\\
-g_i&=y_i+\alpha_{\mathrm{agg}}F_{v,a_i}(y_i),\\
-u&=\sum_{i\in I_+}p_i g_i,\qquad
-\operatorname{Agg}_v(\theta,B)=(r^{\mathrm{in}},u).
-\end{aligned}
-$$
-
-逐条非线性发生在最终汇聚之前：不同消息可以先读取同一背景，再各自改变加工结果。内层的 $p_j$ 控制被读取的消息，外层的 $p_i$ 控制哪些消息视角贡献摘要；两处共同排除零强度原子的影响。正强度是先验而非注意份额的上界。$\lambda_{\mathrm{SA}}=0$ 时精确得到式 (3)；仅令 $\alpha_{\mathrm{agg}}=0$ 时仍保留自注意力。
-
-这里的元素是同一 $B_{v,\theta}$ 中的原子。枚举顺序不充当位置，也不增加按输入序号的因果掩码；图的到达规则已经确定本次可见输入。不同发送时间或输入位置的信息可以同刻相遇，来源分类仍按 §2.1 给定。没有收到的上游内容不参与计算。
-
-该 Agg 不读取节点旧状态。全部中间 Query、Key、Value 和逐条表示只用于本次作用；最终 $(r^{\mathrm{in}},u)$ 再进入 Upd，每次作用按所选记忆定义写入。接收投影与历史 KV 的投影是不同参数用途。此构造为一个自注意力块，没有新增图内边、持久缓存或逻辑时间步；其物理计算计入接收工作。
-
-### 2.4 两条消息的计算与接收性质
-
-取两条同类消息 $(1,1),(1,-1)$，$d=d_A=H_A=d_h=1$，$\epsilon=1$，$e^{\mathrm{SA}}=0$，$W^Q=W^K=W^V=\sqrt2$，$W^O=1$。取 $\lambda_{\mathrm{SA}}=\alpha_{\mathrm{agg}}=1$，式 (4) 中 $A_{v,a}=B_{v,a}=1,e_{v,a}=0$。则 $p_1=p_2=1/2$，$Q_i=K_i=V_i=z_i$，读取份额为
-
-$$
-(A_{ij})=\frac1{\exp(2)+1}
-\begin{pmatrix}\exp(2)&1\\1&\exp(2)\end{pmatrix}.
-$$
-
-记 $a=1+\tanh(1)$、$c=a/\sqrt{1+a^2}$。两条消息得到 $y_1=a,y_2=-a$，最终
-
-$$
-r^{\mathrm{in}}=2,\qquad
-u=\frac{\operatorname{SiLU}(c)+\operatorname{SiLU}(-c)}2
-  =\frac c2\tanh(c/2).
-$$
-
-attention 残差在本例中的均值为零，逐条非线性仍能使其影响最终内容。取 $\lambda_{\mathrm{SA}}=0$ 后，同一公式中的 $c$ 改为 $1/\sqrt2$，得到来源残差候选的结果。这个例子比较同一组来源函数下的两种计算，不声称只有自注意力才能区分这些输入。
-
-两个接收候选共同满足以下性质：
-
-- 重排原子编号不改变输出；同类别的不同原子仍分别参与。
-- 增删零强度原子不改变 $(r^{\mathrm{in}},u)$；全部强度同乘正数只缩放 $r^{\mathrm{in}}$。
-- 固定有限参数及有限原子槽，有界内容产生有界 $u$。输入的 $\pi_P$ 收敛且极限总强度为正时，$u$ 收敛到极限输入的聚合值。
-
-最后一项对趋零原子只要求其内容一致有界，不要求内容本身收敛；证明见附录 A.1。总强度趋零时 $u$ 可以不收敛，整体的中性和连续性仍使用 §6 的记忆与控制条件。
-
-### 2.5 只有一条正消息时还改变了什么
-
-固定一个正强度原子，其余都为零。按 §2.3，唯一正项的归一化份额恰为一，故对该项改变 query 或 key 不能改变份额。只剩投影、内容项、归一化及残差仍可改变正项。若有两个正项，令某一查询对应的两个 logit 相同，则份额按两者强度成比例。要得到依赖消息间匹配的差异，需有两个可以互相改变相对份额的正项。
-
-因而接收函数改变后的收益可以来自单条内容处理。判断多消息交互时应区分同一时间有几条正消息、是否有不同内容，以及在仅一条消息时两种函数是否已经给出不同结果。上游节点对每条出边的独立投影和这里在收到以后共同作的变换也有不同的可见输入。
+只改变来源类别就可能改变这次写入。下文各手算仍取零残差尺度。若希望两条消息在汇聚前彼此影响，可改用[接收篇 §2.3 的同刻自注意力](../components/reception-learning-note.md#23-同刻消息的局部自注意力)。两种函数都交付 $(r^{\mathrm{in}},u)$。接收时比较消息、从过去的 KV 检索、区域内比较候选，三者可见的集合各不相同。
 
 ## 3. 状态与记忆描述
 
@@ -228,7 +97,7 @@ $$
 \tag{5}
 $$
 
-本次选择的激活指示记为 $a\in\{0,1\}$，发送控制记为 $c\in[0,1]$。本支线的共同采用规则是 $\kappa_j=1$：全部候选都以 $q^{\mathrm{cmp}}=\widetilde q$ 作为本次计算状态，并保留更新：
+本次选择的激活指示记为 $a\in\{0,1\}$，发送控制记为 $c\in[0,1]$。本构造取 $\kappa_j=1$：全部候选都以 $q^{\mathrm{cmp}}=\widetilde q$ 作为本次计算状态，并保留更新：
 
 $$
 \operatorname{Next}_v(q,q^{\mathrm{cmp}},\theta,h,a,c)=q^{\mathrm{cmp}}.
@@ -271,7 +140,7 @@ $$
 
 这些信息只来自本节点；区域随后同时使用所有候选的 $d_v$。绑定上述函数后，简记为 $\operatorname{Describe}_v(q,\theta,h)$。
 
-具体的 Describe 与区域选择须配套定义。节点可以先将当前内容与记忆变为局部评分，也可以同时提供区域匹配或区域控制所需的向量。[共同编码](region-scoring-learning-note.md#7-共同编码与候选自注意力)将这些输入编码为有界描述，区域可从每个候选的视角读取其他描述并修正评分。当前特征与记忆描述是构造 $d_v$ 的依据，$D_v$ 规定传给区域的描述结构；区域中间表示不传给 Full。
+具体的 Describe 与区域选择须配套定义。节点可以先将当前内容与记忆变为局部评分，也可以同时提供区域匹配或区域控制所需的向量。[共同编码](../components/selection/region-scoring-learning-note.md#7-共同编码与候选自注意力)将这些输入编码为有界描述，区域可从每个候选的视角读取其他描述并修正评分。当前特征与记忆描述是构造 $d_v$ 的依据，$D_v$ 规定传给区域的描述结构；区域中间表示不传给 Full。
 
 正典 Read 按描述模式 $\tau_j\in\{0,-,+\}$ 选取状态，再调用已绑定的 Describe：
 
@@ -301,7 +170,7 @@ $$
 
 ### 3.4 哪些历史可以复用
 
-本支线全部候选先准备接收更新，选后都保留。取 $q=4$，令本次接收使候选新状态为 $7$，并假设 Describe 返回所读状态且初态是零。三个模式依次能报出 $0,4,7$。只要激活，三者都把 $7$ 交给 Full。没有激活时也都留下 $7$。若另一构造只在获选时写入，这个未选候选就可保留 $4$。这一步变更与改用哪种描述读法相互独立。
+本构造的全部候选先准备接收更新，选后都保留。取 $q=4$，令本次接收使候选新状态为 $7$，并假设 Describe 返回所读状态且初态是零。三个模式依次能报出 $0,4,7$。只要激活，三者都把 $7$ 交给 Full。没有激活时也都留下 $7$。若另一构造只在获选时写入，这个未选候选就可保留 $4$。这一步变更与改用哪种描述读法相互独立。
 
 给两个节点共享读写矩阵，它们仍分别保留自己的历史。把历史集中到一个入口时，要由入口将可见摘要显式发出。即使各节点取相同权重，两者一般也不相等。譬如一条值为 $3$ 的消息只到达甲，初始均为零，累加后两个节点分别为 $3,0$。把相同的公共和交给两者则都会读到 $3$。
 
@@ -309,11 +178,11 @@ $$
 
 | 局部函数 | 从时间 $s$ 到时间 $\theta$ 没有输入 | 改到入口或条件支路时要保留的对象 |
 |---|---|---|
-| [KV](kv-memory-learning-note.md) | 按原写入时间与窗口判定哪些条目可见 | 键、值、强度、时间、位置函数和统计量 |
-| [仿射与 Delta](recurrent-memory/affine-delta-learning-note.md) | 在下次读取时计算有效矩阵及摘要 | 更新次序、矩阵、摘要、上次写入时刻 |
-| [Gated DeltaNet](recurrent-memory/gated-delta-learning-note.md) | 依各自的衰减率计算有效值，门更新依赖正接收 | 归一化、误差修正、各头状态与短卷积历史 |
-| [SSD](recurrent-memory/ssd-learning-note.md) | 被动遗忘与接收驱动步长分开 | 矩阵、摘要、步长规则和卷积历史 |
-| [因果短卷积](recurrent-memory/causal-convolution-learning-note.md) | 按原始时间槽取值，空档不能挤掉 | 与所属记忆一起保存投影历史和时间 |
+| [KV](../components/memory/kv-memory-learning-note.md) | 按原写入时间与窗口判定哪些条目可见 | 键、值、强度、时间、位置函数和统计量 |
+| [仿射与 Delta](../components/memory/affine-delta-learning-note.md) | 在下次读取时计算有效矩阵及摘要 | 更新次序、矩阵、摘要、上次写入时刻 |
+| [Gated DeltaNet](../components/memory/gated-delta-learning-note.md) | 依各自的衰减率计算有效值，门更新依赖正接收 | 归一化、误差修正、各头状态与短卷积历史 |
+| [SSD](../components/memory/ssd-learning-note.md) | 被动遗忘与接收驱动步长分开 | 矩阵、摘要、步长规则和卷积历史 |
+| [因果短卷积](../components/memory/causal-convolution-learning-note.md) | 按原始时间槽取值，空档不能挤掉 | 与所属记忆一起保存投影历史和时间 |
 
 空档没有新事件。表中的读取都在下一次实际需要函数值时发生。若从每次接收写入改成只有入选才写入，即使使用同一个矩阵更新式，也改变了写入流。若改为入口写入，入口须有明确定义的输出函数将可见值传给下游。可复用局部部件，原图的传播和整网极限仍按新组合重新证明。
 
@@ -331,7 +200,7 @@ $$
 
 空候选返回 $(\varnothing,(),*)$。固定整数容量 $1\le K_j\le|\mathcal R_j|$，要求每次返回的激活集合满足 $|\mathcal A|\le K_j$。SelStep 可以先求评分再分配强度，也可以直接从描述确定控制量；具体函数须给出所有候选集合上的返回值。
 
-区域控制可从描述族指定本次发送强度之和，或计算共同阈值，再由评分完成分配。这些中间量属于同一次 SelStep；描述需要提供足够的内容与记忆证据，节点上限、总量范围和激活容量各按所选函数绑定。完整定义见区域教材的[指定总量](region-allocation-learning-note.md#2-指定总量的一次分配)与[区域阈值](region-allocation-learning-note.md#412-区域阈值分配)。
+区域控制可从描述族指定本次发送强度之和，或计算共同阈值，再由评分完成分配。这些中间量属于同一次 SelStep；描述需要提供足够的内容与记忆证据，节点上限、总量范围和激活容量各按所选函数绑定。完整定义见区域教材的[指定总量](../components/selection/region-allocation-learning-note.md#2-指定总量的一次分配)与[区域阈值](../components/selection/region-allocation-learning-note.md#412-区域阈值分配)。
 
 ### 4.2 完整内容与广播
 
@@ -397,7 +266,7 @@ $$
 
 ### 4.5 一组贯穿例子
 
-沿用 §1.2 时间 $0$ 的三行输入。式 (3) 取 $\alpha_{\mathrm{agg}}=0$，仍得到 $(1,1),(1,-1),(0,0)$。三个节点均经过 Upd、Read 和 Next。现在允许两个节点同时发送，比较强度怎样影响同一次接收。
+沿用 §1.2 时间 $0$ 的三行输入。接收篇式 (3) 取 $\alpha_{\mathrm{agg}}=0$，仍得到 $(1,1),(1,-1),(0,0)$。三个节点均经过 Upd、Read 和 Next。现在允许两个节点同时发送，比较强度怎样影响同一次接收。
 
 先固定共同的记忆与内容计算，给定本次新状态上的 $G_a=2,G_b=-2$。下面比较两种发送绑定；它们都令 $c_a,c_b>0$、$c_c=0$，故只调用 $a,b$ 的 Full。若两条消息同时到达使用 $\alpha_{\mathrm{agg}}=0$ 的同一下游，则
 
@@ -408,10 +277,10 @@ $$
 
 | 发送绑定 | 控制 $(c_a,c_b,c_c)$ | $a,b$ 发出的载荷 | 下游 $(r^{\mathrm{in}},u)$ |
 |---|---|---|---|
-| [指定总量，$B=1.4$](region-allocation-learning-note.md#25-三个候选的一次计算) | $(0.95,0.45,0)$ | $(0.95,2),(0.45,-2)$ | $(1.4,5/7)$ |
-| [节点增益与固定阈值，$k=1$](region-allocation-learning-note.md#52-更换阈值与节点增益) | $(0.75,0.25,0)$ | $(0.75,2),(0.25,-2)$ | $(1,1)$ |
+| [指定总量，$B=1.4$](../components/selection/region-allocation-learning-note.md#25-三个候选的一次计算) | $(0.95,0.45,0)$ | $(0.95,2),(0.45,-2)$ | $(1.4,5/7)$ |
+| [节点增益与固定阈值，$k=1$](../components/selection/region-allocation-learning-note.md#52-更换阈值与节点增益) | $(0.75,0.25,0)$ | $(0.75,2),(0.25,-2)$ | $(1,1)$ |
 
-若直接读出这两个端口，式 (11) 分别给出 $5/7$ 与 $1$。区域教材推导两行的控制；[KV §5.1](kv-memory-learning-note.md#51-从接收到输出)用同一组接收、记忆和内容参数完成两种绑定。选择其中一行后，沿相应控制继续计算。
+若直接读出这两个端口，式 (11) 分别给出 $5/7$ 与 $1$。区域教材推导两行的控制；[KV §5.1](../components/memory/kv-memory-learning-note.md#51-从接收到输出)用同一组接收、记忆和内容参数完成两种绑定。选择其中一行后，沿相应控制继续计算。
 
 ## 5. 如何组成一个模型
 
@@ -433,16 +302,18 @@ $$
 
 | 教材 | 填入的函数或对象 | 接入共同过程的位置 |
 |---|---|---|
-| [区域评分与发送分配](region-allocation-learning-note.md) | $D_v$、Describe、SelStep 及其参数 | 使用当前接收、$p_v(u)$ 与 Mem 构造 $d_v$，再从区域描述族得到 $(\mathcal A,(c_v),*)$ |
-| [带权 KV](kv-memory-learning-note.md) | $S_v,q_v^{\mathrm{init}}$、Upd、Mem、$p_v,G_v$ | 以带权序列保存接收，实现当前内容特征、记忆描述与完整内容 |
-| [基础循环记忆](recurrent-memory/affine-delta-learning-note.md)、[Gated DeltaNet](recurrent-memory/gated-delta-learning-note.md)、[SSD](recurrent-memory/ssd-learning-note.md) | 同上 | 以矩阵及辅助状态保存接收，实现同型的当前内容特征、记忆描述与完整内容 |
-| [固定逻辑时间短卷积](recurrent-memory/causal-convolution-learning-note.md) | Conv、ConvWrite | 作为 Gated DeltaNet 与 SSD 更新、读取中的部件 |
+| [区域评分与发送分配](../components/selection/region-allocation-learning-note.md) | $D_v$、Describe、SelStep 及其参数 | 使用当前接收、$p_v(u)$ 与 Mem 构造 $d_v$，再从区域描述族得到 $(\mathcal A,(c_v),*)$ |
+| [带权 KV](../components/memory/kv-memory-learning-note.md) | $S_v,q_v^{\mathrm{init}}$、Upd、Mem、$p_v,G_v$ | 以带权序列保存接收，实现当前内容特征、记忆描述与完整内容 |
+| [基础循环记忆](../components/memory/affine-delta-learning-note.md)、[Gated DeltaNet](../components/memory/gated-delta-learning-note.md)、[SSD](../components/memory/ssd-learning-note.md) | 同上 | 以矩阵及辅助状态保存接收，实现同型的当前内容特征、记忆描述与完整内容 |
+| [固定逻辑时间短卷积](../components/memory/causal-convolution-learning-note.md) | Conv、ConvWrite | 作为 Gated DeltaNet 与 SSD 更新、读取中的部件 |
 
 记忆教材给出 Mem 与当前特征 $p_v$，区域教材给出 Describe 如何组合它们；选定后得到 §3.3 的 $\operatorname{Describe}_v[\operatorname{Mem}_v,p_v]$。更换区域评分或发送函数时，Upd 与 $G_v$ 仍按各自定义计算。式 (7) 的两个描述通道是这里复用评分族的接口；采用其他描述形式时须同时指定相容的 Describe 与 SelStep。
 
-三个图层级使用同一组 Agg、Upd、Read、SelStep、Next、Full。正时延图允许反馈；图无环时得到 TimedDAG；进一步满足区域严格分层和到达对齐时得到 SettleGraph。[全连接分层](../../topologies/fully-connected-layered.md)与 [HB-Lattice](../../topologies/hb-lattice.md)分别给出独立的图与时间定义；[完整实例](../../README.md#具体拓扑与完整实例)将它们与本支线的局部函数绑定。
+三个图层级使用同一组 Agg、Upd、Read、SelStep、Next、Full。正时延图允许反馈。再要求图无环、各输入端口的位置域有限非空、输出端口集合非空，便得到 TimedDAG。进一步满足严格区域分层、秩差时延和端口日程对齐时得到 SettleGraph。[全连接分层](../topologies/fully-connected-layered.md)与 [HB-Lattice](../topologies/hb-lattice.md)分别给出独立的图与时间定义；[完整实例](../README.md#具体拓扑与完整实例)将它们与本构造的局部函数绑定。
 
 ## 6. 数值性质的组合
+
+先确定比较什么。若关心消息的原始身份，一条零强度消息已经与缺席不同。若只观察指定的数值投影，仍须检查它会不会触发一次额外写入。比如让唯一一条零强度消息触发一次减半，旧状态非零时下一状态立刻发生变化。下面各项只在已经选定的接收、写入、控制和广播规则及所列条件下使用。
 
 ### 6.1 比较对象与局部条件
 
@@ -499,7 +370,7 @@ $$
 
 **推论：充分小正温度的精确运行。** 进一步，设一族控制由各区域正温度参数化。在极限运行的每次实际区域选择中，固定该次原始输入后，存在正温度界，使界内的控制精确等于极限控制。则存在共同正界，使全部区域温度位于该界内时，整网在切面以前的实际作用、原始状态、消息、端口记录和继续状态都精确相同。
 
-推论比较同一固定输入、参数与有限时间范围。区域分配教材的[指定总量极限](allocation-analysis-learning-note.md#22-指定总量的零温分配)、[区域阈值配对](allocation-analysis-learning-note.md#24-区域阈值与单位强度硬选择)和[节点增益与固定阈值的硬化](allocation-analysis-learning-note.md#25-节点增益与固定阈值的硬化)分别验证所选函数如何满足本节条件。各自的评分间隔、线性最优性与正则条件由该教材给定；训练过程中参数的变化另行分析。
+推论比较同一固定输入、参数与有限时间范围。区域分配教材的[指定总量极限](../components/selection/allocation-analysis-learning-note.md#22-指定总量的零温分配)、[区域阈值配对](../components/selection/allocation-analysis-learning-note.md#24-区域阈值与单位强度硬选择)和[节点增益与固定阈值的硬化](../components/selection/allocation-analysis-learning-note.md#25-节点增益与固定阈值的硬化)分别验证所选函数如何满足本节条件。各自的评分间隔、线性最优性与正则条件由该教材给定；训练过程中参数的变化另行分析。
 
 ### 6.4 从局部条件到组合结论
 
@@ -512,7 +383,7 @@ $$
 | 小正温度即精确相同 | 原始函数固定 | 固定极限运行输入时，控制在小正温度精确相同 | §6.3 推论 |
 | 精确分段继续或联合求值 | 保存完整状态、返回完整作用值 | 保留区域选择所需的全部输入和结果 | 第 7 节 |
 
-具体发送规则的适用情况由[分析篇 §3](allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)逐项验证。不同区域可选择不同记忆与发送函数，每个组合结论按本表分别核对。
+具体发送规则的适用情况由[分析篇 §3](../components/selection/allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)逐项验证。不同区域可选择不同记忆与发送函数，每个组合结论按本表分别核对。
 
 ### 6.5 强度约束、数值极限与实际参与
 
@@ -535,7 +406,7 @@ $$
 
 其中 $q_v^b$ 是该切面的持久节点状态，$y_j^b=*$，$W_b$ 保存此前发出、在 $b$ 或以后到达的消息。后续仍使用原始逻辑时间、位置函数及同一组参数。
 
-沿用[共同语义第 8 节](../../tide-learning-note.md#8-怎样在两个时间之间继续计算)的区间函数 $\Phi_{a,b}$：给定一个可达切面 $Q_a$ 和区间外部输入 $E_{[a,b)}$，它按 §4.3 运行，返回该区间的完整记录 $\mathcal U_{[a,b)}$ 与右切面 $Q_b$。因此
+沿用[共同语义第 8 节](../tide-learning-note.md#8-怎样在两个时间之间继续计算)的区间函数 $\Phi_{a,b}$：给定一个可达切面 $Q_a$ 和区间外部输入 $E_{[a,b)}$，它按 §4.3 运行，返回该区间的完整记录 $\mathcal U_{[a,b)}$ 与右切面 $Q_b$。因此
 
 $$
 \begin{aligned}
@@ -579,7 +450,7 @@ $$
 =\operatorname{RefBlock}_{K^F_{v,\Theta}}.
 $$
 
-两个等式均要求保留全部正式作用值与原始时间。它们分别对应[分块教材](../../timed-dag-chunk-prefill-learning-note.md)的区域状态契约和完整输出契约。
+两个等式均要求保留全部正式作用值与原始时间。它们分别对应[分块教材](../theory/evaluation/timed-dag-chunk-prefill-learning-note.md)的区域状态契约和完整输出契约。
 
 KV 的条目前缀、循环记忆的仿射复合分别构造这些联合函数。完整内部纤维可能仍需由上游 Full 产生；何时能取得这些输入，由图和因果依赖决定。函数等式保证结果相同，计算量与并行性还需分析具体构造。
 
@@ -589,21 +460,7 @@ KV 的条目前缀、循环记忆的仿射复合分别构造这些联合函数�
 
 固定切面以前，每条边的每个发送时间至多有一个消息槽，外部输入槽也有限。把缺席按零投影补齐，得到共同有限比较空间。正时延使时间 $\theta$ 的内部输入只来自更早发送。
 
-若输入投影收敛，则接收强度收敛。正极限强度的单条内容可由 $(m,mz)$ 相除恢复。对 §2.1，零极限强度的有界内容和来源项对加权和的贡献趋零，因而在 $r^{\mathrm{in},*}>0$ 处有 $u\to u^*$。
-
-对 §2.3，固定有限参数与来源类，归一化特征、Query、Key、Value 有界，故存在统一的 $L<\infty$ 使 $|\ell^{(h)}_{ij}|\le L$。在正总强度处，
-
-$$
-0\le A^{(h)}_{ij}
-\le e^{2L}p_j,\qquad
-\sum_jA^{(h)}_{ij}=1.
-$$
-
-读取是有界 Value 的凸组合，所以 $\Delta_i,y_i,g_i$ 及 $u$ 在有界输入上有界。若 $r^{\mathrm{in},*}>0$，对极限正强度的 Query，其内容和 Query 收敛；极限正强度的 Key／Value 也收敛，零极限强度项则由上界在分子和分母中消失。分母始终至少为 $e^{-L}$，于是这些 Query 的读取与 $g_i$ 收敛。其余 Query 的 $g_i$ 保持有界，最终贡献 $p_i g_i$ 趋零。有限求和给出 $u\to u^*$。
-
-两个候选在 $r^{\mathrm{in}}\to0$ 时都只要求 $u$ 有界。局部自注意力的外层强度权重和完整正强度读取集参与了上述证明；另换掩码或等权 Query 汇聚时须重新核对。
-
-重排原子对 §2.1 只重排求和，对 §2.3 同时重排 attention 的行列和最终求和，故结果不变。零强度项在 §2.1 的求和中为零，在 §2.3 不进入 $I_+$；整体强度缩放在两个候选中均保持归一化份额。因此 §2.4 的性质全部成立。有限槽、发送强度至多为 $1$ 及局部有界性，沿时间给出统一的有限时间界。
+[接收篇 §3](../components/reception-learning-note.md#3-归一化的边界与极限)证明了这里采用的两个 Agg 都有零强度中性、有界性和正总强度处的投影连续性。总强度趋零时只需内容有界。有限槽、发送强度至多为 $1$ 及局部有界性，沿时间给出统一的有限时间界。
 
 ### A.2 零消息与正温度
 
@@ -629,13 +486,13 @@ $$
 
 | 配置名 | 数学选择与定义归属 |
 |---|---|
-| agg_mode | source_residual 取 §2.1；incoming_self_attention 取 §2.3。旧绑定未另指定时沿用 source_residual |
+| agg_mode | source_residual 取接收篇 §2.1，incoming_self_attention 取接收篇 §2.3。旧绑定未另指定时沿用 source_residual |
 | `agg_attention_width`、`agg_attention_heads`、`agg_attention_scale` | 仅用于 `incoming_self_attention`，分别为 $d_A,H_A,\lambda_{\mathrm{SA}}$；$H_A$ 整除 $d_A$，每头宽度为 $d_A/H_A$；一个自注意力块 |
 | memory_family | 选择第 5 节所列记忆模块的状态、Upd、Mem、当前特征与内容函数绑定；模块附录给出具体参数 |
 | memory_read | 选择该记忆模块的 Mem 读取函数；两个通道的含义由模块定义 |
 | read_mode | 本文 §3.3 的正典描述模式 $\tau_j\in\{0,-,+\}$ |
-| local_score、region_score、region_key | 选择局部评分、区域评分与 att 所需的记忆 key，见[分析篇附录 S.1](allocation-analysis-learning-note.md#s1-配置名称) |
-| descriptor_width、region_attention_heads、region_attention_head_dim、region_ffn_width | encoded 描述及 self_attention 区域块的尺寸，见[分析篇 S.5](allocation-analysis-learning-note.md#s5-编码与区域自注意力)；不改变 Agg 或记忆尺寸 |
+| local_score、region_score、region_key | 选择局部评分、区域评分与 att 所需的记忆 key，见[分析篇附录 S.1](../components/selection/allocation-analysis-learning-note.md#s1-配置名称) |
+| descriptor_width、region_attention_heads、region_attention_head_dim、region_ffn_width | encoded 描述及 self_attention 区域块的尺寸，见[分析篇 S.5](../components/selection/allocation-analysis-learning-note.md#s5-编码与区域自注意力)；不改变 Agg 或记忆尺寸 |
 | selection_mode | 选择完整发送函数及其描述绑定，见同一配置表 |
 | region_control_mode、region_evidence、region_control_width | 选择区域控制、其证据构造及宽度，见同一配置表 |
 | send_gain、query_weight、eta、total_fraction 等 | 所选区域函数的组成部件或参数；生效范围见同一配置表 |
@@ -660,7 +517,7 @@ $$
 
 区域控制的节点证据构造归入 Read，包括所选拼接投影或分组编码；区域汇集、控制头和分配求解归入 SelStep。固定控制无需计算证据；其余准备、状态更新与 Full 按实际绑定计量。
 
-局部自注意力在每个候选节点的 Agg 中执行。若本次正强度原子数为 $n_+$，四个投影与成对读取的主要工作为 $O(n_+dd_A+n_+^2d_A)$；式 (4) 的逐条来源变换另计 $O(\sum_{i\in I_+}dp_{a_i})$。显式保存全部读取矩阵需要 $O(H_A n_+^2)$ 个数；分块求值可减少中间存储，仍须恢复同一函数。没有正接收时直接返回零，单消息时只有单条变换。
+局部自注意力在每个候选节点的 Agg 中执行。若本次正强度原子数为 $n_+$，四个投影与成对读取的主要工作为 $O(n_+dd_A+n_+^2d_A)$；接收篇式 (4) 的逐条来源变换另计 $O(\sum_{i\in I_+}dp_{a_i})$。显式保存全部读取矩阵需要 $O(H_A n_+^2)$ 个数；分块求值可减少中间存储，仍须恢复同一函数。没有正接收时直接返回零，单消息时只有单条变换。
 
 $n_+$ 是本次实际到达数，不是静态入度或区域节点数。接收自注意力的参数与工作属于准备阶段，不能按 Full 的预算比例直接折减。不同节点、时间纤维可批量求值；无效填充位置按零强度屏蔽，原子顺序不产生位置编码。给定完整驱动后的联合求值及严格区域分层前提继续按第 7 节核对，物理时延与吞吐另行计量。
 

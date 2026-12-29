@@ -7,7 +7,7 @@ tags: [tide, weighted-message, parameter-sharing]
 
 # 三档整体参数绑定
 
-本页为 FC／HB 比较实例与 LH 探索实例规定完整的参数归属，复用[共同架构](../local-semantics/weighted-message/architecture-learning-note.md)、[KV](../local-semantics/weighted-message/kv-memory-learning-note.md)和 [SSD](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md)的有效参数与函数。三档为 `independent`、`region_shared`、`layer_shared`，组成模型时选定，运行中不切换。旧配置名 `shared` 在本页迁移为 `layer_shared`，改名本身保持分组与参数化，当前参数数目按所选局部函数重算；`region_shared` 是新增绑定。旧教学实例保留自身定义。
+本页为 FC／HB 比较实例与 LH 探索实例规定完整的参数归属，复用[带权构造](../constructions/weighted-propagation-learning-note.md)、[KV](../components/memory/kv-memory-learning-note.md)和 [SSD](../components/memory/ssd-learning-note.md)的有效参数与函数。三档为 `independent`、`region_shared`、`layer_shared`，组成模型时选定，运行中不切换。旧配置名 `shared` 在本页迁移为 `layer_shared`，改名本身保持分组与参数化，当前参数数目按所选局部函数重算；`region_shared` 是新增绑定。旧教学实例保留自身定义。
 
 这里补全实例的参数化与训练归属，局部教材的计算公式继续适用。完全共享可写为 $W_v=W_{g(v),W}$；带私有适配器的有效矩阵则使用 §3 的基座加修正。同形且同用途的参数才可绑定为同一个参数，不能仅因存储尺寸相等就共用。
 
@@ -29,7 +29,7 @@ LH 的 $g_L$ 使用“侧 I/O、层次、角色、记忆种类、形状”，$h_
 
 ## 2. 独立配置
 
-`independent` 为每节点分别给定全部有限可训练参数；每区域分别给定 query 及其他区域头。聚合取共同架构的“节点独立”行：$A_v,B_v,e_{v,a}$，同一节点的不同来源类共用 $A_v,B_v$，类别嵌入分别给定。不同节点之间不绑定相等。
+`independent` 为每节点分别给定全部有限可训练参数；每区域分别给定 query 及其他区域头。聚合取[接收篇 §2.2](../components/reception-learning-note.md#22-来源函数与参数共享)的“节点独立”行：$A_v,B_v,e_{v,a}$，同一节点的不同来源类共用 $A_v,B_v$，类别嵌入分别给定。不同节点之间不绑定相等。
 
 KV 的区域基座接口仍可表示完全独立的写入。取
 
@@ -93,7 +93,7 @@ $$
 
 有限参数的形状与合法范围继续服从所选函数。矩阵适配只用于本表所指的实数投影；带约束的门参数保留教材的原始参数化，再在原始参数上绑定共享。未启用的函数不引入闲置参数。
 
-接收候选另由 `agg_mode` 指定。[incoming_self_attention](../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力) 在原 $A_v,B_v,e_{v,a}$ 之外增加上表两行，使用同一个共享分组；它与 KV、SSD 及区域 Attention 的参数分别归属。$W_v^Q,W_v^K,W_v^V$ 各是 $d_A\times d$ 的一个数学矩阵，$W_v^O$ 是 $d\times d_A$，各加一份适配器，再分头读取输出切片。这里的合并投影是新候选的明确参数化，与 KV 查询按数学头适配的原定义不同。
+接收候选另由 `agg_mode` 指定。[incoming_self_attention](../components/reception-learning-note.md#23-同刻消息的局部自注意力) 在原 $A_v,B_v,e_{v,a}$ 之外增加上表两行，使用同一个共享分组；它与 KV、SSD 及区域 Attention 的参数分别归属。$W_v^Q,W_v^K,W_v^V$ 各是 $d_A\times d$ 的一个数学矩阵，$W_v^O$ 是 $d\times d_A$，各加一份适配器，再分头读取输出切片。这里的合并投影是新候选的明确参数化，与 KV 查询按数学头适配的原定义不同。
 
 主参考绑定的 $\lambda_{\mathrm{SA}}=1$ 为固定尺度。精确关闭该支路时不计不再参与函数的四个投影和新来源嵌入；本次接收的 attention 中间表示属于临时量，全部持久状态继续逐节点私有。
 

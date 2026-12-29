@@ -31,7 +31,7 @@ SSA 给每个变量定义独立名字，便于看清 def-use 关系；MemorySSA 
 
 抽象解释以较小的抽象状态追踪具体程序的性质。它通常追求健全的充分条件，并不总是精确恢复原程序。
 
-Tide 的 cache 压缩、消息聚合也需要声明抽象映射，但精确等价与保守分析应分开：一个来源集合上界可以安全地多记依赖；一个替代原模型的压缩状态则要保证未来输出仍可由它决定。对应条件与反例见 [来源、聚合与读出](../mathematics/provenance-and-readout.md)。
+Tide 的 cache 压缩、消息聚合也需要声明抽象映射，但精确等价与保守分析应分开：一个来源集合上界可以安全地多记依赖；一个替代原模型的压缩状态则要保证未来输出仍可由它决定。对应条件与反例见 [来源、聚合与读出](../../theory/properties/provenance-and-readout.md)。
 
 参考：[Cousot 与 Cousot，Abstract Interpretation](https://www.di.ens.fr/~cousot/COUSOTpapers/POPL77.shtml)。
 
@@ -77,7 +77,7 @@ Lamport 的逻辑顺序区分因果先后与物理完成时间。Naiad/Timely �
 
 | 用途 | 概念与条件 | 对 Tide 的对应 |
 |---|---|---|
-| 联合求出状态前缀 | Prefix scan 使用可结合且可有效表示的转移摘要 | 节点状态块须给出精确联合函数，条件见[分块教材 §5.1](../../timed-dag-chunk-prefill-learning-note.md#51-状态顺序与因果状态块)；函数复合的结合律本身不保证摘要紧凑或求值高效 |
+| 联合求出状态前缀 | Prefix scan 使用可结合且可有效表示的转移摘要 | 节点状态块须给出精确联合函数，条件见[分块教材 §5.1](../../theory/evaluation/timed-dag-chunk-prefill-learning-note.md#51-状态顺序与因果状态块)；函数复合的结合律本身不保证摘要紧凑或求值高效 |
 | 追踪来源 | 数据库 provenance 保存所需的来源信息 | 聚合后能回答哪些来源问题，取决于保留了什么；指定后继只依赖总和时，可以只维护相应观察 |
 | 判断顺序无关性 | CALM／confluence 在各自的程序与通信条件下研究结果 | 神经状态更新的执行重排仍须验证其局部函数和依赖 |
 | 维护变化后的结果 | Differential Dataflow 使用带时间集合与增量维护 | 可启发派生索引和执行布局；这些表示须保持既有模型的可观察行为 |

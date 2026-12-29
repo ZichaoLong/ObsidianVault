@@ -11,7 +11,7 @@ tags:
 
 # 显式残差 MoE：从专家贡献到局部节点
 
-本例为[展示材料](../presentations/design-introduction/README.md)提供一套可复核的教学绑定。它使用现有 TimedDAG 接口，新增具体函数，不改变正典或既有带权实例，也不代表已经训练的 Tide 模型。先给出无状态专家的一次计算，再仅增加供选择使用的本地计数。
+本例为[三专家对照图](../figures/design-introduction/moe-result.svg)提供一套可复核的教学绑定。它使用现有 TimedDAG 接口，新增具体函数，不改变正典或既有带权实例，也不代表已经训练的 Tide 模型。先给出无状态专家的一次计算，再仅增加供选择使用的本地计数。
 
 ## 1. 要表达的计算
 
@@ -24,7 +24,7 @@ $$
 
 $A$ 是本次激活的专家集合；$a_i$ 是本次控制，不是持久状态。专家返回贡献，旁路携带基线 $x$，合并处先累加贡献，再作一次 residual add。本例以标量仿射函数代替真实 FFN，保持这些职责及数据依赖；数值例子不声称与一个完整 Transformer 等价。
 
-分块教材的 [MoE 区域](../timed-dag-chunk-prefill-learning-note.md#73-moe-区域)已经将专家放入区域，并按激活时间集合执行 Full。本例补齐其展示所需的输入分发、权重、旁路、合并与时间对齐。
+分块教材的 [MoE 区域](../theory/evaluation/timed-dag-chunk-prefill-learning-note.md#73-moe-区域)已经将专家放入区域，并按激活时间集合执行 Full。本例补齐其展示所需的输入分发、权重、旁路、合并与时间对齐。
 
 ## 2. 图、时间与边界
 
@@ -82,7 +82,7 @@ a_i=\begin{cases}
 \tag{4}
 $$
 
-这是只在所选集合上归一化的 softmax，底数 $2$ 仅方便手算。所有区域的空候选均返回空选择、空控制和原历史；非空作用也保留单点历史。它不采用带权支线的 quad 分配或其参数。
+这是只在所选集合上归一化的 softmax，底数 $2$ 仅方便手算。所有区域的空候选均返回空选择、空控制和原历史；非空作用也保留单点历史。它不采用带权传播构造的 quad 分配或其参数。
 
 ### 3.3 完整输出
 
@@ -133,7 +133,7 @@ $$
 
 第二次仍收到当前表示 $2$；它与持久计数是不同对象。$E_3(2)=7$、$E_1(2)=4$，故 $r=14/3+4/3=6$，$y_1=2+6=8$。若第二次重置计数，评分恢复 $(2,1,0)$，输出恢复 $4$。这直接验证历史改变本次选择与结果，未证明该惩罚有利于任务。
 
-这是激活计数历史，专家内容函数仍无状态。它与既有 KV 实例的“候选接收时写入、Read$^+$ 读取新状态”属于不同绑定。一般 Read 已能读取本例计数；带权支线的 [Mem／Describe](../local-semantics/weighted-message/architecture-learning-note.md#3-状态与记忆描述)另负责从 KV 或循环记忆取得描述并结合当前接收，本例不冒用该接口的签名。
+这是激活计数历史，专家内容函数仍无状态。它与既有 KV 实例的“候选接收时写入、Read$^+$ 读取新状态”属于不同绑定。一般 Read 已能读取本例计数；带权传播构造的 [Mem／Describe](../constructions/weighted-propagation-learning-note.md#3-状态与记忆描述)另负责从 KV 或循环记忆取得描述并结合当前接收，本例不冒用该接口的签名。
 
 ## 5. 工作量与局部性
 
@@ -147,7 +147,7 @@ $$
 
 ## 6. 与已有 residual 的关系
 
-[KV 内容函数 §4.2](../local-semantics/weighted-message/kv-memory-learning-note.md#42-内容函数)在节点内部执行 Attention residual 和前馈 residual。整个 block 包为节点是直接的粗粒度表达；等价性还要匹配 Norm、Attention／KV、参数、路由和边界。现有[全连接例子](fully-connected-layered-weighted-message.md#2-两层图上的两次输入)保留 Attention residual；[HB 例子](hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆)的两个内部尺度为零，$G=u$，但另有图外 residual。三者的位置应分开说明。
+[KV 内容函数 §4.2](../components/memory/kv-memory-learning-note.md#42-内容函数)在节点内部执行 Attention residual 和前馈 residual。整个 block 包为节点是直接的粗粒度表达；等价性还要匹配 Norm、Attention／KV、参数、路由和边界。现有[全连接例子](fully-connected-layered-weighted-message.md#2-两层图上的两次输入)保留 Attention residual；[HB 例子](hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆)的两个内部尺度为零，$G=u$，但另有图外 residual。三者的位置应分开说明。
 
 如果所有专家使用同一个 $x$，且所选权重和为 $1$，则有
 
@@ -159,6 +159,6 @@ $$
 
 这是有条件的数值等式。主展示保留专家贡献与旁路，便于看清职责；不同输入或权重不归一时不能直接使用此等式。加法移动经过 Norm 或非线性也不自动等价。
 
-[带权消息聚合 §2.1](../local-semantics/weighted-message/architecture-learning-note.md#21-来源分类与聚合)在关闭聚合修正时是按接收强度归一化的平均。把 $(1,x)$、$(1,F(x))$ 送入该聚合，会得到 $(x+F(x))/2$。本例选用通用 TimedDAG 的来源分组求和，不是将既有平均暗改为加法。
+[带权消息聚合 §2.1](../components/reception-learning-note.md#21-来源分类与聚合)在关闭聚合修正时是按接收强度归一化的平均。把 $(1,x)$、$(1,F(x))$ 送入该聚合，会得到 $(x+F(x))/2$。本例选用通用 TimedDAG 的来源分组求和，不是将既有平均暗改为加法。
 
 独立的[可执行核对](../examples/explicit_residual_moe_checks.py)比较按边与时延求值的结果和直接公式，检查旁路对齐、两次状态变化、平分规则、消息和角色计数。它是有限数值验证，不替代一般定义的论证。

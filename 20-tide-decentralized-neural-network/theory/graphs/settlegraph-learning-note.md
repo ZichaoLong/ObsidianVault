@@ -12,7 +12,7 @@ tags:
 
 # 单次结算图 SettleGraph：从一次输入到有状态序列
 
-本文面向第一次接触 TIDE 的数学读者，只需集合、函数、有限求和与数学归纳法。我们从一次输入出发，定义消息、记忆、共同选择和输出，再将多次结算连接成有状态序列。
+沿[共同教材 §9](../../tide-learning-note.md#9-同一递归的不同结构条件)的图，直达边走两拍，支路也走两拍。给 $s$ 秩 $1$、$u,v$ 秩 $2$、$m$ 秩 $3$，从 $4t+1$ 出发，两条路都在 $4t+3$ 结束。这个计算可以只写位置 $t$。把直达边缩短一拍后，即使仍按四拍输入，$m$ 也会在一个位置内处理两次。怎样判断一张更大的图能否省去这些中间时间槽？
 
 SettleGraph 的消息边严格通向更高区域，边时延与输入日程共同使同一位置的消息在目标节点对齐。因此每个节点对每个输入位置至多处理一次。局部函数、参数顺序和返回值族取自 [[tide-learning-note|共同语义]]。本篇以位置为索引推演这些函数，与 [[timed-dag-region-selector-learning-note|TimedDAG]] 逐坐标对应。第 10 节证明这是一项结构限制与时间重索引。
 
@@ -36,34 +36,11 @@ SettleGraph 的消息边严格通向更高区域，边时延与输入日程共�
 
 ### 2.1 值与带名字的坐标族
 
-令 $\mathbb N=\{0,1,2,\ldots\}$，$[L]=\{0,\ldots,L-1\}$，并用 $[b,c)$ 表示满足 $b\le\theta<c$ 的自然数集合。固定非空承载值空间 $P$，另取 $\bot\notin P$，令
-
-$$
-P_\bot=P\cup\{\bot\}.
-$$
-
-$\bot$ 表示某个输出坐标确定不产生值。标量和向量教材例子分别取 $P=\mathbb R$ 和 $P=\mathbb R^d$。
-
-全函数 $f:X\to Y$ 对每个 $x\in X$ 恰好给出一个值。若 $C$ 为有限集合，则 $\prod_{v\in C}D_v$ 是所有按名字 $v$ 索引的坐标族 $(d_v)_{v\in C}$；空积只含唯一空族 $()$。$Y^E$ 表示所有函数 $E\to Y$，$\mathcal P_{\mathrm{fin}}(X)$ 表示 $X$ 的有限子集。不同名字即使携带相同数值，仍是不同坐标。
+沿用[共同篇 §1](../../tide-learning-note.md#1-基础记号)的 $[L]$、半开时间区间、有限子集、全函数、带名字的坐标族和 $P_\bot$。位置计算仍然要区分 $0$、$\bot$ 和空坐标族 $()$。例如一个端口给出了零，另一个端口没有值，与整个节点没有输出端口是三种情况。
 
 ### 2.2 消息图与端口
 
-给定有限非空节点集 $V$、有限边集 $A$ 及函数
-
-$$
-G=(V,A,\operatorname{src},\operatorname{dst},\delta),
-\qquad \operatorname{src},\operatorname{dst}:A\to V,
-\qquad \delta:A\to\mathbb N_{>0}.
-$$
-
-边 $a$ 把源节点在时间 $\eta$ 产生的值送到目标节点的时间 $\eta+\delta(a)$。边的身份由 $a\in A$ 给出；允许不同边具有相同起点和终点。定义
-
-$$
-\operatorname{In}(v)=\{a:\operatorname{dst}(a)=v\},\qquad
-\operatorname{Out}(v)=\{a:\operatorname{src}(a)=v\}.
-$$
-
-首尾相接的有限边列称为有向游走，允许停在一个节点的零长度游走。无重复节点的游走称为路径。非空闭游走含有有向环；没有有向环的图称为有向无环图，简称 DAG。
+使用[共同篇 §2](../../tide-learning-note.md#2-固定结构时间节点图端口与区域划分)的正时延消息图 $G=(V,A,\operatorname{src},\operatorname{dst},\delta)$，以及各节点的入边、出边集合。平行边保留独立身份。以下只增设端口、区域与时间编码的条件。
 
 给定有限非空输入、输出端口集合 $\mathsf I,\mathsf O$，以及
 
@@ -142,27 +119,7 @@ $$
 
 ### 3.1 三类带标签记录
 
-取不同形式标签 $\mathrm{ext},\mathrm{msg},\mathrm{out}$，定义
-
-$$
-\begin{aligned}
-\mathsf{Ext}&=\{(\mathrm{ext},i,k,p):i\in\mathsf I,k\in[L_i],p\in P\},\\
-\mathsf{Msg}&=\{(\mathrm{msg},\eta,a,p):\eta\in\mathbb N,a\in A,p\in P\},\\
-\mathsf{OutRec}&=\{(\mathrm{out},\theta,o,p):\theta\in\mathbb N,o\in\mathsf O,p\in P\}.
-\end{aligned}
-$$
-
-外部记录 $e=(\mathrm{ext},i,k,p)$ 的目标、时间和值分别为 $\gamma(i),\iota_i(k),p$。内部消息 $m=(\mathrm{msg},\eta,a,p)$ 的发送时间、边、目标、到达时间和值分别为
-
-$$
-\operatorname{send}(m)=\eta,\quad \operatorname{edge}(m)=a,\quad
-\operatorname{target}(m)=\operatorname{dst}(a),\quad
-\operatorname{time}(m)=\eta+\delta(a),\quad \operatorname{value}(m)=p.
-$$
-
-输出记录的时间、端口和值由其后三个坐标给出，记为 $\operatorname{outtime},\operatorname{outport},\operatorname{outvalue}$。输出记录终止于图的外部。
-
-令 $\mathsf{Atom}=\mathsf{Ext}\cup\mathsf{Msg}$，$\mathsf{Atom}_v=\{z\in\mathsf{Atom}:\operatorname{target}(z)=v\}$。实际外部输入为
+沿用[共同篇 §3](../../tide-learning-note.md#3-外部输入记录内部消息与时间纤维)的 $\mathsf{Ext},\mathsf{Msg},\mathsf{OutRec}$ 和 $\mathsf{Atom}_v$。位置重排保留输入端口和序号、发送时刻和边、输出时刻和端口。例如从位置 $t$ 的 $s$ 沿边 $a$ 发往 $m$ 的载荷 $p$，记录仍是 $(\mathrm{msg},Dt+r_{s},a,p)$。由秩差时延，到达时刻恰是 $Dt+r_{m}$。实际外部输入为
 
 $$
 E_x=\{(\mathrm{ext},i,k,x_i(k)):i\in\mathsf I,k\in[L_i]\}.
@@ -605,7 +562,7 @@ $$
 
 这里 $M^*$ 是整次计算实际产生的消息集合。每条消息都在同一个位置的区间内发送和到达。因此在位置边界 $b=Dt$，$W_{Dt}=\varnothing$，所以 $Q_{Dt}$ 恰由 $(t,S_t)$ 给出。位置内部切面仍可能具有非空 $W_b$。
 
-共同区间接口 $\Phi_{a,b}(Q_a,E_{[a,b)})=(\mathcal U_{[a,b)},Q_b)$ 返回完整区间记录及右切面，见 [[tide-learning-note|共同语义]] 第 8 节与[分块教材 §8.1](timed-dag-chunk-prefill-learning-note.md#81-输入分块组合)。取 $a=Dp,b=Dq$ 并投影到端口槽，就得到第 9 节的 $T_{p:q}$。
+共同区间接口 $\Phi_{a,b}(Q_a,E_{[a,b)})=(\mathcal U_{[a,b)},Q_b)$ 返回完整区间记录及右切面，见 [[tide-learning-note|共同语义]] 第 8 节与[分块教材 §8.1](../evaluation/timed-dag-chunk-prefill-learning-note.md#81-输入分块组合)。取 $a=Dp,b=Dq$ 并投影到端口槽，就得到第 9 节的 $T_{p:q}$。
 
 ## 11. 节点级时间批的含义
 
@@ -620,9 +577,9 @@ $$
 
 前者返回区域全部实际 $P,S,U$、状态和历史轨迹及右边界；后者返回全部 $F$ 值及展开的消息、输出。若将两者合为区域联合函数，记为 $\operatorname{BatchRegion}_{j,I}$。精确性均为 $\mathcal K(z)=\operatorname{RefBlock}_K(z)$，其中 $K$ 指明覆盖范围，$z$ 包含全部块外自变量。
 
-[分块教材 §6](timed-dag-chunk-prefill-learning-note.md#6-严格分层区域的整块定理) 证明：具有相应精确见证时，整窗口策略每区域至多使用一个状态块，每节点至多使用一个额外 Full 时间批。激活为空时仍保存候选状态与历史；没有 Full 坐标的节点无需 Full 批。
+[分块教材 §6](../evaluation/timed-dag-chunk-prefill-learning-note.md#6-严格分层区域的整块定理) 证明：具有相应精确见证时，整窗口策略每区域至多使用一个状态块，每节点至多使用一个额外 Full 时间批。激活为空时仍保存候选状态与历史；没有 Full 坐标的节点无需 Full 批。
 
-这个结论计量外层调用。状态递归可以在块内顺序进行，块内工作量和并行深度由局部代数结构决定。立即处理当前安全前缀的策略也可能把同节点分成多批；[§6.7](timed-dag-chunk-prefill-learning-note.md#67-对齐路径仍可能被即时前缀分开) 给出时间已经对齐的例子。
+这个结论计量外层调用。状态递归可以在块内顺序进行，块内工作量和并行深度由局部代数结构决定。立即处理当前安全前缀的策略也可能把同节点分成多批；[§6.7](../evaluation/timed-dag-chunk-prefill-learning-note.md#67-对齐路径仍可能被即时前缀分开) 给出时间已经对齐的例子。
 
 ## 12. 接入已有模型时的函数保持
 

@@ -6,14 +6,16 @@ cssclasses:
 tags:
   - tide
   - mathematics
-  - local-semantics
+  - components
   - semantic-anchor
   - learning-note
 ---
 
 # 带权 KV：写入、描述与内容读取
 
-本模块把节点状态定义为带原始时间和写入权重的 KV 序列。接收发生时保存信息，Read 提取候选描述，激活后的 Full 再读取完整内容。聚合、状态采用和广播使用[局部架构教材](architecture-learning-note.md)的共同函数，评分与发送使用[区域分配教材](region-allocation-learning-note.md)。本文具体给出架构的 $S_v,q_v^{\mathrm{init}}$、Upd、Mem、当前特征 $p_v$ 与内容函数 $G_v$。
+只想让[四节点图](../../constructions/building-a-network-learning-note.md)的入口保留历史时，需要在入口写入本次表示，读取可见窗口，再把读出的结果发给其他节点。若入口有输入必选，完全可以省去用记忆竞争这一步。§5.3 给出这样一套标量绑定。
+
+本模块把节点状态定义为带原始时间和写入权重的 KV 序列。接收发生时保存信息，Read 提取候选描述，激活后的 Full 再读取完整内容。聚合、状态采用和广播使用[带权传播教材](../../constructions/weighted-propagation-learning-note.md)的共同函数，评分与发送使用[区域分配教材](../selection/region-allocation-learning-note.md)。本文具体给出架构的 $S_v,q_v^{\mathrm{init}}$、Upd、Mem、当前特征 $p_v$ 与内容函数 $G_v$。
 
 固定内容宽度 $d$。消息 $(m,z)$、聚合 $h=(r^{\mathrm{in}},u)$、归一化 $\mathcal N$ 及数值投影 $\pi_P(m,z)=(m_+,m_+z)$ 均沿用共同定义。各参数在一次运行中固定。
 
@@ -206,7 +208,7 @@ $$
 
 sum 使用式 (2) 的摘要投影，当前内容在后续评分中与摘要交互；qry 从已写入的 K/V 再投影，并由当前内容参与检索。两者改变描述向量的来源，保持相同的四元组形状与写入量统计。
 
-Read$^+$ 在新状态 $\widetilde q$ 上求 Mem，Read$^-$ 在旧状态上按当前时间读取，Read$^0$ 使用空序列。Full 始终在 $\widetilde q$ 上读取。[区域教材的 Describe](region-allocation-learning-note.md#51-从所选函数得到完整返回)使用这些 Mem 返回值、式 (2) 的当前特征 $p_v(u_v)$ 及接收 $(r_v^{\mathrm{in}},u_v)$，计算节点描述 $d_v$；SelStep 收齐区域描述后得到 $c_v$ 与激活集合。sum／qry 改变记忆信息的取得方式，区域评分和发送函数仍可分别选择。
+Read$^+$ 在新状态 $\widetilde q$ 上求 Mem，Read$^-$ 在旧状态上按当前时间读取，Read$^0$ 使用空序列。Full 始终在 $\widetilde q$ 上读取。[区域教材的 Describe](../selection/region-allocation-learning-note.md#51-从所选函数得到完整返回)使用这些 Mem 返回值、式 (2) 的当前特征 $p_v(u_v)$ 及接收 $(r_v^{\mathrm{in}},u_v)$，计算节点描述 $d_v$；SelStep 收齐区域描述后得到 $c_v$ 与激活集合。sum／qry 改变记忆信息的取得方式，区域评分和发送函数仍可分别选择。
 
 ## 4. 激活后的内容读取
 
@@ -276,13 +278,13 @@ G_v(q,\theta,u)
 \tag{8}
 $$
 
-式 (7) 负责读取历史，式 (8) 将读出与当前内容合成，再作预归一化的 SwiGLU 前馈残差。$G_v$ 接入[共同 Full](architecture-learning-note.md#4-分配完整计算与发送)，发送 $(c_v,G_v)$；下一状态仍取接收后的 $\widetilde q$。取 $\alpha_{\mathrm{att}}=0$ 得到只在 Full 使用前馈残差的变式，KV 仍可供 Read 选择使用；若再删除记忆写入，需改用相应无记忆模块定义。
+式 (7) 负责读取历史，式 (8) 将读出与当前内容合成，再作预归一化的 SwiGLU 前馈残差。$G_v$ 接入[共同 Full](../../constructions/weighted-propagation-learning-note.md#4-分配完整计算与发送)，发送 $(c_v,G_v)$；下一状态仍取接收后的 $\widetilde q$。取 $\alpha_{\mathrm{att}}=0$ 得到只在 Full 使用前馈残差的变式，KV 仍可供 Read 选择使用；若再删除记忆写入，需改用相应无记忆模块定义。
 
 ## 5. 完整例子
 
 ### 5.1 从接收到输出
 
-本例为[架构 §4.5](architecture-learning-note.md#45-一组贯穿例子)的两种发送绑定提供共同的记忆与内容函数。先计算接收、记忆及评分，再分别使用指定总量、节点增益与固定阈值分配，最后代入同一 Full。
+本例为[架构 §4.5](../../constructions/weighted-propagation-learning-note.md#45-一组贯穿例子)的两种发送绑定提供共同的记忆与内容函数。先计算接收、记忆及评分，再分别使用指定总量、节点增益与固定阈值分配，最后代入同一 Full。
 
 取 `source_residual` 的共享聚合、Read$^+$、时间摘要、cat 局部评分和 ind 区域评分。区域 $\{a,b,c\}$ 无内部边，初始缓存为空，$d=d_s=H_{\mathrm{att}}=1$、$\epsilon=1$、$\alpha_{\mathrm{agg}}=0$，Attention 只按内容匹配。本次 $a$ 收到 $(0.5,1),(0.5,1)$，$b$ 收到 $(1,-1)$，$c$ 收到 $(0,9)$。三个节点都是候选。令 key、query 为零，value 与摘要投影均为 $\sqrt2$，故单位内容的归一化投影仍是 $\pm1$。
 
@@ -308,8 +310,8 @@ $$
 
 **发送绑定。** 两种绑定均使用 quad、正典容量 $K_j=3$，先取 $\tau_{\mathrm{sel}}=2$：
 
-- 指定总量按[区域教材 §2.5](region-allocation-learning-note.md#25-三个候选的一次计算)取 $\gamma_{\max}=2,d_{\mathrm{reg}}=1,k_j=2$，使用该例的上下文控制：证据为 $(-1/2,-1/2,0)$，区域头给出 $\xi_j=0.4$。此时 $\mu^{\max}=(1,1,0)$、$B=1.4$；Describe 返回四元组，SelStep 得到 $(0.95,0.45,0)$。
-- 节点增益与固定阈值按[区域教材 §5.2](region-allocation-learning-note.md#52-更换阈值与节点增益)取固定 $\gamma_v=1,\eta_j=0,k_j=1$。此时 $\mu=(1,1,0)$；Describe 返回三元组，SelStep 得到 $(0.75,0.25,0)$。
+- 指定总量按[区域教材 §2.5](../selection/region-allocation-learning-note.md#25-三个候选的一次计算)取 $\gamma_{\max}=2,d_{\mathrm{reg}}=1,k_j=2$，使用该例的上下文控制：证据为 $(-1/2,-1/2,0)$，区域头给出 $\xi_j=0.4$。此时 $\mu^{\max}=(1,1,0)$、$B=1.4$；Describe 返回四元组，SelStep 得到 $(0.95,0.45,0)$。
+- 节点增益与固定阈值按[区域教材 §5.2](../selection/region-allocation-learning-note.md#52-更换阈值与节点增益)取固定 $\gamma_v=1,\eta_j=0,k_j=1$。此时 $\mu=(1,1,0)$；Describe 返回三元组，SelStep 得到 $(0.75,0.25,0)$。
 
 **共同的内容与返回。** 三个候选均保留接收后的状态。令 $W_v^O=1,\alpha_{\mathrm{att}}=1,\alpha_{\mathrm{ff}}=0$；$a,b$ 激活时，Attention 分别读出 $1,-1$，得到内容 $G_a=2,G_b=-2$。节点 $c$ 在两种绑定中上限均为零，始终不调用 Full。
 
@@ -333,7 +335,7 @@ s_a=0.5,\qquad
 s_b=0.75-M_{\mathrm{long}}^{\mathrm{sum}}(\widetilde q_b,\theta).
 $$
 
-这属于[拼接评分](region-scoring-learning-note.md#1-拼接评分)的网络：$\operatorname{SiLU}(x)-\operatorname{SiLU}(-x)=x$，两个隐藏单元即可表达该线性项。
+这属于[拼接评分](../selection/region-scoring-learning-note.md#1-拼接评分)的网络：$\operatorname{SiLU}(x)-\operatorname{SiLU}(-x)=x$，两个隐藏单元即可表达该线性项。
 
 | 位置 | 两节点新写入的 $(\xi,\nu,p,w)$ | $M_{\mathrm{long}}$ | $(s_a,s_b)$ | 激活者 | 终端 $O$ |
 |---|---|---|---|---|---|
@@ -344,6 +346,16 @@ $$
 
 <a id="6-局部批量契约"></a>
 
+### 5.3 只在入口使用 KV
+
+取[构造篇 §1.1](../../constructions/building-a-network-learning-note.md#11-让两条路相遇)的图与周期。入口仍有输入必选，给区域的报告恒为零。这里仅使用本篇的写入和内容读取。入口把非空标量接收聚成 $(1,u)$，其中 $u$ 是实数项之和，忽略其他标签。空集上取 $(0,0)$。取初态为空、默认 Next、采用更新、$T_s=5$。因为两次写入相隔四拍，读取时可以看见上一次的条目。
+
+取 $d=d_s=H_{\mathrm{att}}=d_h=r_a=1$，$\epsilon=1$。式 (2) 的基座两行分别为 $0,\sqrt2$，适配矩阵与摘要矩阵取零。匹配采用 NoPE、恒等时间坐标和零 query。式 (8) 取 $W_s^O=1,\alpha_{\mathrm{att}}=1$，前馈宽度一、前馈参数及尺度取零。入口在三条出边都发送当次快照的标量内容 $G_s$，无需发送强度或调用 Mem。其他节点按[构造篇 §2.4](../../constructions/building-a-network-learning-note.md#24-补齐所有取值)的甲计算，惟独令汇合点没有记忆，直接输出 $a$。
+
+输入 $1,0$。在时间 $1$，写入权重一、value 为 $1$，读出 $1$，入口送出 $2$，端口得到 $5$。在时间 $5$，即使输入为零，接收强度仍为一。新增 value 为零，两个条目的匹配分数相同，读出 $1/2$。支路收到 $1/2$，$u$ 获选且系数为 $3/5$，端口得到 $1/2+(3/5)\cdot1=11/10$。
+
+将窗口缩到四拍，第二次读取时第一条记忆恰被遮掉，入口发送零，支路全退，端口仍输出零。这里变化的是入口可见的历史。支路从未读取过入口的缓存。
+
 ## 6. 联合求值与分段继续
 
 固定区域、时间窗口 $I=[b,c)$，给定可达左状态以及区域全部节点、全部时刻的完整输入纤维，包括确定为空的纤维。按如下方式构造联合函数：
@@ -353,7 +365,7 @@ $$
 3. 按所选描述模式取得旧状态、新状态或空状态的 Mem，形成描述与区域分配，返回各候选的计算状态和下一状态。
 4. 收集每节点正式激活时刻 $\Theta$，在对应快照上联合求 Full，再按边和端口展开结果。
 
-记上述状态联合函数为 $\operatorname{BatchRegionState}^{\mathrm{KV}}_{j,I}$，完整计算联合函数为 $\operatorname{BatchFull}^{\mathrm{KV}}_{v,\Theta}$。前者返回实际 P/S/U 作用、全部值及右边界，后者返回全部正式 Full 值与消息、输出记录。参考函数 $\operatorname{RefRegionState}_{j,I}$ 和 $\operatorname{RefBlock}_{K^F_{v,\Theta}}$ 沿用[分块教材](../../timed-dag-chunk-prefill-learning-note.md)，其中 $K^F_{v,\Theta}$ 是节点 $v$ 在时刻集 $\Theta$ 上的 Full 作用块。
+记上述状态联合函数为 $\operatorname{BatchRegionState}^{\mathrm{KV}}_{j,I}$，完整计算联合函数为 $\operatorname{BatchFull}^{\mathrm{KV}}_{v,\Theta}$。前者返回实际 P/S/U 作用、全部值及右边界，后者返回全部正式 Full 值与消息、输出记录。参考函数 $\operatorname{RefRegionState}_{j,I}$ 和 $\operatorname{RefBlock}_{K^F_{v,\Theta}}$ 沿用[分块教材](../../theory/evaluation/timed-dag-chunk-prefill-learning-note.md)，其中 $K^F_{v,\Theta}$ 是节点 $v$ 在时刻集 $\Theta$ 上的 Full 作用块。
 
 写入不依赖本地选择或 Full，因此第 2 步等于逐次递归；第 3 步在相同输入上求同一函数；第 4 步使用同一快照。由此得到
 
@@ -382,12 +394,12 @@ $$
 
 因此有效状态适合比较弱写入的数值影响。要复原原始记录，还须区分尚未清理的过期条目和已清理的条目。
 
-**引理。** 从空缓存开始，在固定有限时间和有界接收内容、强度下，KV 更新、sum／qry 描述与式 (8) 的内容函数满足[共同架构 §6.1](architecture-learning-note.md#61-比较对象与局部条件)的有界性、零接收中性、更新连续性和读取连续性。三种 Read 模式均成立。证明见附录 A。
+**引理。** 从空缓存开始，在固定有限时间和有界接收内容、强度下，KV 更新、sum／qry 描述与式 (8) 的内容函数满足[带权构造 §6.1](../../constructions/weighted-propagation-learning-note.md#61-比较对象与局部条件)的有界性、零接收中性、更新连续性和读取连续性。三种 Read 模式均成立。证明见附录 A。
 
 <a id="7-有效状态与正温度连续性"></a>
 <a id="8-单位输入的整网软硬极限"></a>
 
-该引理验证记忆与内容一侧的条件。与所选发送函数组合时，按[分析篇 §3 的性质对照](allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)核对发送侧条件，再应用共同架构的组合命题；各候选的极限比较及其条件由分析篇 §2.2、§2.4—2.5 分别给出。与循环模块混合时，各节点分别验证自己的记忆条件。
+该引理验证记忆与内容一侧的条件。与所选发送函数组合时，按[分析篇 §3 的性质对照](../selection/allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)核对发送侧条件，再应用带权构造的组合命题；各候选的极限比较及其条件由分析篇 §2.2、§2.4—2.5 分别给出。与循环模块混合时，各节点分别验证自己的记忆条件。
 
 ## 附录 A：局部性质的证明
 
@@ -439,4 +451,4 @@ key 可存原始形式，也可存按原始写入位置旋转后的形式，后�
 
 带权 Attention 在正权重上使用匹配分数加 $\log\widehat w_i$ 的稳定 softmax，再乘总权重系数；空记忆直接返回零。内容与权重分开保存。频率或局部函数改变后，旧状态包含旧计算结果，重新旋转不能一般地恢复新模型的历史。
 
-有效条目数为 $N$ 时，普通写入工作约为 $O(d^2+dr_a+dd_s)$；时间摘要朴素读取 $O(Nd_s)$，可用累计减少重复扫描；qry 的投影和检索约为 $O(dd_s+Nd_s)$，未保存辅助投影时另计重投影；Full 约为 $O(d^2+dd_f+Nd)$。有限窗口的每节点存储为 $O(T_v(2d+d_s))$。这些工作按[共同成本式](architecture-learning-note.md#s2-工作量)分别计入候选准备和激活计算。
+有效条目数为 $N$ 时，普通写入工作约为 $O(d^2+dr_a+dd_s)$；时间摘要朴素读取 $O(Nd_s)$，可用累计减少重复扫描；qry 的投影和检索约为 $O(dd_s+Nd_s)$，未保存辅助投影时另计重投影；Full 约为 $O(d^2+dd_f+Nd)$。有限窗口的每节点存储为 $O(T_v(2d+d_s))$。这些工作按[共同成本式](../../constructions/weighted-propagation-learning-note.md#s2-工作量)分别计入候选准备和激活计算。

@@ -2,7 +2,7 @@
 """Finite-cut reference for a positive-delay directed graph.
 
 This standard-library-only executable witnesses the concrete semantics in
-``positive-delay-graph-finite-cut-learning-note.md``.  It deliberately keeps
+``theory/graphs/positive-delay-graph-finite-cut-learning-note.md``.  It deliberately keeps
 node kernels tiny.  The checks concern the outer mathematical contract:
 
 * directed cycles are allowed, but every message edge has positive delay;

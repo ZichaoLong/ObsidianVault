@@ -35,6 +35,7 @@ jobs:
           python3 20-tide-decentralized-neural-network/examples/chunk_contract_checks.py
           python3 20-tide-decentralized-neural-network/examples/conditional_composition_checks.py
           python3 20-tide-decentralized-neural-network/examples/explicit_residual_moe_checks.py
+          python3 20-tide-decentralized-neural-network/examples/four_node_checks.py
           python3 20-tide-decentralized-neural-network/examples/hb_compact_checks.py
           python3 20-tide-decentralized-neural-network/examples/hb_lh_checks.py
           python3 20-tide-decentralized-neural-network/examples/hb_settle_checks.py

@@ -1,6 +1,7 @@
 """Native SVG figures for the design introduction.
 
-HB states use instance §2: b=2, h=1, n=3, offsets={0,1}. The explicit
+The four-node series follows the common chapter and the construction course.
+The standalone HB states use instance §2: b=2, h=1, n=3, offsets={0,1}. The explicit
 residual diagram uses instances/explicit-residual-moe.md and checked traces
 supplied by build.py. Transformer is a pre-norm structural illustration.
 """
@@ -296,3 +297,231 @@ def lane_exchange():
     p.append(text(289,438,'本路',20,INK))
     p.append(text(450,529,'关闭交换时，第二轮输出为 4 和 9，合并得到 13。',23,INK))
     return ''.join(p)+'</svg>'
+
+
+# The talk uses one board. The older diagrams above remain standalone references.
+NAVY, SEA, RUST, LEAF = '#172d48', '#006f98', '#a94816', '#007555'
+LIGHT, EMPTY = '#8e9ba8', '#bdc8cf'
+POINTS = {'s': (138, 256), 'u': (470, 98), 'v': (470, 414), 'm': (802, 256)}
+FIVE = ('su', 'sv', 'sm', 'um', 'vm')
+
+
+def _tag(x, y, value, size=25, color=NAVY, *, math=False, bold=False):
+    family = 'Georgia, DejaVu Serif, serif' if math else 'Noto Sans CJK SC, Microsoft YaHei, sans-serif'
+    weight = 700 if bold else 500
+    return (f'<text x="{x}" y="{y}" text-anchor="middle" fill="{color}" '
+            f'font-family="{family}" font-size="{size}" font-weight="{weight}" '
+            f'font-style="{"italic" if math else "normal"}">{escape(value)}</text>')
+
+
+def _node(x, y, name, chosen=False, radius=42):
+    col = RUST if chosen else NAVY
+    fill = '#ffdb91' if chosen else '#fff'
+    return (f'<circle cx="{x}" cy="{y}" r="{radius}" stroke="{col}" stroke-width="3.5" fill="{fill}"/>'
+            + _tag(x, y+radius*.31, name, int(radius*.96), NAVY, math=True, bold=True))
+
+
+def _edge(start, end, color, kind='send', gap=46):
+    x, y = start
+    u, v = end
+    length = ((u-x)**2 + (v-y)**2)**.5
+    a, b = (u-x)/length, (v-y)/length
+    x, y, u, v = x+gap*a, y+gap*b, u-gap*a, v-gap*b
+    dashed = ' stroke-dasharray="7 9"' if kind == 'off' else ''
+    width = 4.5 if kind == 'send' else 3
+    part = f'<path d="M{x} {y}L{u-12*a} {v-12*b}" stroke="{color}" stroke-width="{width}"{dashed}/>'
+    return part + (f'<path d="M{u} {v}l{-16*a-7*b} {-16*b+7*a}l{14*b} {-14*a}Z" fill="{color}"/>')
+
+
+def _memory(x, y, label):
+    return (f'<rect x="{x-88}" y="{y-27}" width="176" height="48" rx="12" '
+            f'stroke="{LEAF}" stroke-width="2" fill="#dcf3e7"/>'
+            + _tag(x, y+5, label, 23, LEAF, bold=True))
+
+
+def _two_layers():
+    parts = []
+    for dx, name, suffix in [(0, '第一段', ''), (530, '第二段', '′')]:
+        pts = {n: (dx+x, y) for n, x, y in (
+            ('s', 43, 256), ('u', 205, 125), ('v', 205, 387), ('m', 367, 256))}
+        parts += [_tag(dx+205, 45, name, 25, bold=True),
+                  f'<rect x="{dx+134}" y="66" width="142" height="380" rx="46" '
+                  'fill="#fff2d9" stroke="#cf8a41" stroke-width="2" stroke-dasharray="7 6"/>']
+        for edge in FIVE:
+            parts.append(_edge(pts[edge[0]], pts[edge[1]],
+                               EMPTY if edge == 'vm' else SEA, 'off' if edge == 'vm' else 'send', 34))
+        for n, (x, y) in pts.items():
+            parts.append(_node(x, y, n+suffix, n == 'u', 31))
+        parts += [_tag(dx+205, 232, '2 拍', 21), _tag(dx+205, 494, '支路 1 + 1 拍', 22)]
+    return ''.join(parts + [_edge((367, 256), (573, 256), LEAF, gap=34),
+                             _tag(470, 229, '连接 1 拍', 22, LEAF, bold=True),
+                             _tag(470, 304, '3x', 30, SEA, math=True)])
+
+
+def _parallel_lanes():
+    parts = []
+    # Each small diamond abbreviates the same four nodes, before selection.
+    for y in (134, 386):
+        for x in (185, 755):
+            pts = {'s': (x-151, y), 'u': (x, y-82), 'v': (x, y+82), 'm': (x+151, y)}
+            parts.append(f'<rect x="{x-48}" y="{y-114}" width="96" height="228" rx="38" '
+                         'fill="#fff2d9" stroke="#c77928" stroke-width="2" stroke-dasharray="6 6"/>')
+            for edge in FIVE:
+                parts.append(_edge(pts[edge[0]], pts[edge[1]], '#648399', 'ready', 29))
+            for name, pos in pts.items():
+                parts.append(_node(*pos, name, radius=25))
+        parts.append(_edge((336, y), (604, y), SEA, gap=29))
+    for src, dst in ((134, 386), (386, 134)):
+        if src == 386:
+            parts.append('<circle cx="470" cy="260" r="10" fill="#fffdf8"/>')
+        parts.append(_edge((336, src), (604, dst), LEAF, gap=29))
+    parts.extend((_tag(470, 103, '本路 · 结果', 24, SEA, bold=True),
+                  _tag(470, 433, '本路 · 结果', 24, SEA, bold=True),
+                  _tag(313, 265, '邻路 · 强度与结果', 21, LEAF, bold=True),
+                  _tag(627, 265, '邻路 · 强度与结果', 21, LEAF, bold=True)))
+    return ''.join(parts)
+
+
+def _first_edges(detour):
+    parts = []
+    for edge in (('su', 'um', 'sm') if detour else ('sm',)):
+        parts.append(_edge(POINTS[edge[0]], POINTS[edge[1]], SEA))
+    parts += [_edge((12, 256), (92, 256), SEA, gap=0), _edge((848, 256), (928, 256), SEA, gap=0),
+              _tag(48, 233, 'x', 32, SEA, math=True), _tag(888, 233, 'o', 32, SEA, math=True)]
+    for name in ('sum' if detour else 'sm'):
+        parts.append(_node(*POINTS[name], name))
+    if detour:
+        parts += [_tag(274, 152, '1 拍', 21), _tag(666, 152, '1 拍', 21),
+                  _tag(218, 164, 'x', 26, SEA, math=True), _tag(736, 134, '2x', 28, SEA, math=True)]
+    else:
+        parts += [_tag(138, 179, '入口', 24), _tag(802, 179, '出口', 24)]
+    parts += ['<rect x="416" y="234" width="108" height="44" rx="22" fill="#fffdf8" stroke="#006f98" stroke-width="2"/>',
+              _tag(470, 265, '2 拍', 23, SEA, bold=True), _tag(677, 232, 'x', 28, SEA, math=True),
+              '<path d="M138 400H802" fill="none" stroke="#a9b5b9" stroke-width="2"/>']
+    for i, (x, what) in enumerate([(138, '发出'), (470, '上路加倍' if detour else '在途中'),
+                                    (802, '两份同到' if detour else '收到')]):
+        parts += [f'<circle cx="{x}" cy="400" r="7" fill="{SEA}"/>',
+                  _tag(x, 374, '时间 '+str(i), 22, '#516278'), _tag(x, 449, what, 24, SEA, bold=True)]
+    return ''.join(parts)
+
+
+def four_node(stage):
+    """Native SVG, 940 × 520. Keep the original endpoints as the graph expands."""
+    label = {
+        'line': '一条从 s 到 m 的直达边',
+        'detour': '直达边和经过 u 的支路',
+        'layers': '两个四节点图串联',
+        'lanes': '并行的两条通路在两段之间交换消息',
+    }.get(stage, '入口 s、候选 u 与 v、汇合点 m 的消息图')
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="940" height="520" '
+             f'role="img" aria-label="{label}">']
+    if stage in ('line', 'detour'):
+        return ''.join(parts)+_first_edges(stage == 'detour')+'</svg>'
+    if stage == 'lanes':
+        return ''.join(parts)+_parallel_lanes()+'</svg>'
+    if stage == 'layers':
+        return ''.join(parts)+_two_layers()+'</svg>'
+
+    off, chosen, pending = set(), set(), set()
+    if stage in ('paths', 'compare', 'play', 'window'):
+        pending.update(('um', 'vm'))
+    elif stage in ('zero', 'adopt', 'joint'):
+        off.add('um')
+        chosen.add('v')
+    elif stage == 'allocation':
+        chosen.update('uv')
+    elif stage in ('address', 'remember', 'later'):
+        off.update(('um', 'vm'))
+        if stage == 'address':
+            off.update(('su', 'sv'))
+    else:
+        off.add('vm')
+        chosen.add('u')
+
+    # The narrow band groups the two candidates, never the outer endpoints.
+    parts.append('<rect x="320" y="12" width="300" height="488" rx="56" fill="#fff2d9" '
+                 'stroke="#c77928" stroke-width="2.2" stroke-dasharray="8 8"/>')
+    parts.append(_tag(470, 43, '共同选择', 21, RUST, bold=True))
+    for edge in FIVE:
+        kind = 'off' if edge in off else 'ready' if edge in pending else 'send'
+        color = EMPTY if edge in off else LIGHT if edge in pending else SEA
+        parts.append(f'<g data-edge="{edge}" data-status="{kind}">'
+                     + _edge(POINTS[edge[0]], POINTS[edge[1]], color, kind) + '</g>')
+
+    parts += [_edge((12, 256), (92, 256), SEA, gap=0),
+              _edge((848, 256), (928, 256), SEA if not pending or stage == 'play' else LIGHT, gap=0)]
+    for name, (x, y) in POINTS.items():
+        parts.append(f'<g data-node="{name}">'+_node(x, y, name, name in chosen)+'</g>')
+    incoming = 'x, y' if stage == 'overlap' else 'x'
+    parts += [_tag(48, 233, incoming, 32, SEA, math=True), _tag(888, 233, 'o', 32, SEA, math=True)]
+    for x, y, edge in ((274, 152, 'su'), (666, 152, 'um'), (274, 377, 'sv'), (666, 377, 'vm')):
+        parts.append(_tag(x, y, '1 拍', 21, LIGHT if edge in off else NAVY))
+    short = stage in ('timing', 'overlap', 'solution', 'later')
+    direct = '1' if short else '2'
+    parts += ['<rect x="416" y="234" width="108" height="44" rx="22" fill="#fffdf8" '
+              f'stroke="{RUST if short else SEA}" stroke-width="2"/>',
+              '<g data-delay="sm">'+_tag(470, 265, direct+' 拍', 23, RUST if short else SEA, bold=True)+'</g>']
+
+    reports = {
+        'paths': ('可以加倍', '可以变号'), 'scores': ('ℓᵤ = log(1 + √3)', 'ℓᵥ = 0'),
+        'winner': ('选中 u', 'v 落选'), 'zero': ('u 落选', '改选 v'),
+        'window': ('', ''), 'write': ('cᵤ = 3/4', 'v 落选'),
+        'share': ('cᵤ = √3 − 1', '分母里还有 1'),
+        'carry': ('cᵤ = 3/4', 'v 落选'),
+        'remember': ('零分', '零分'), 'private': ('第一次选 u', 'v 提出 p + 2'),
+        'adopt': ('u 落选', '第二次选 v'), 'compare': ('报告 (3, 0)', '报告 (1, 2)'),
+        'joint': ('得分 log 3', '得分 2'), 'later': ('零分', '零分'),
+        'allocation': ('cᵤ = 3/4', 'cᵥ = 1/4'),
+        'address': ('没有候选', ''),
+        'settle': ('4t + 2', '4t + 2'),
+    }
+    upper, lower = reports.get(stage, ('', ''))
+    for y, value in [(185, upper), (343, lower)]:
+        if value:
+            parts.append(_tag(470, y, value, 24, RUST, bold=True))
+
+    # Messages sit outside the selection boundary. Reports/controls stay inside.
+    values = {
+        'winner': ('x', '2x', ''), 'zero': ('x', '', '−x'),
+        'timing': ('x', '2x', ''), 'overlap': ('y', '2x', ''), 'later': ('0', '', ''),
+        'feedback': ('x', '2x', ''), 'write': ('2', '(3/4, 4)', ''),
+        'share': ('x', 'cᵤ · 2x', ''), 'carry': ('2', '(3/4, 4)', ''),
+        'remember': ('0', '', ''), 'private': ('2', '(3/4, 4)', ''), 'adopt': ('−2', '', '(3/4, z)'),
+        'allocation': ('2', '(3/4, 4)', '(1/4, −2)'), 'address': ('2', '', ''),
+        'solution': ('2', '(3/4, 4)', ''), 'joint': ('2', '', '(cᵥ, −2)'),
+        'inlet': ('x', '2x', ''), 'paths': ('x', '', ''), 'scores': ('x', '', ''),
+    }
+    base, top, bottom = values.get(stage, ('', '', ''))
+    for x, y, value in ((677, 232, base), (753, 114, top), (753, 420, bottom)):
+        if value:
+            parts.append(_tag(x, y, value, 28, SEA, bold=True))
+    if stage in ('paths', 'scores', 'winner', 'zero', 'remember', 'later'):
+        signal = '0' if stage in ('remember','later') else 'x'
+        parts += [_tag(217, 168, signal, 27, SEA, math=True), _tag(217, 363, signal, 27, SEA, math=True)]
+    if stage == 'play':
+        parts += ['<g data-live="x">'+_tag(677, 232, '2', 30, SEA, bold=True)+'</g>',
+                  '<g data-live="p">'+_memory(470, 490, '私有 p')+'</g>',
+                  '<g data-live="q">'+_memory(832, 335, '记忆 q')+'</g>']
+    if stage == 'feedback':
+        parts += [f'<path d="M802 303V470Q802 503 770 503H170Q138 503 138 470V307" '
+                  f'stroke="{LEAF}" fill="none" stroke-width="4.5"/>',
+                  f'<path d="M130 318L138 301L146 318Z" fill="{LEAF}"/>',
+                  _tag(236, 488, '返回 1 拍', 23, LEAF, bold=True)]
+    if stage == 'settle':
+        parts += [_tag(131, 344, '4t + 1', 27, LEAF, bold=True),
+                  _tag(809, 344, '4t + 3', 27, LEAF, bold=True)]
+    if stage in ('write', 'remember', 'private', 'adopt', 'solution', 'later'):
+        parts.append(_memory(832, 335, {'remember': 'q = 3/4', 'later': 'q = 3/4',
+                                         'adopt': 'q = 3/4'}.get(stage, '记忆 q')))
+    if stage == 'window':
+        parts += [_memory(115, 332, '入口 KV'), _tag(68, 412, '时间 1', 21, LEAF),
+                  _tag(177, 412, '时间 5', 21, LEAF), _tag(68, 455, '1', 26, LEAF, bold=True),
+                  _tag(177, 455, '0', 26, LEAF, bold=True)]
+    if stage == 'inlet':
+        parts.append(_memory(112, 339, '入口的和'))
+    if stage in ('private', 'adopt'):
+        parts.append(_memory(470, 490, '私有 p'))
+    if stage in ('winner', 'zero', 'address', 'joint', 'remember', 'adopt', 'private', 'carry', 'later', 'write'):
+        for edge in sorted(off & {'um','vm'}):
+            parts.append(_tag(745, 114 if edge == 'um' else 418, '未发送', 22, '#647482'))
+    return ''.join(parts)+'</svg>'

@@ -64,7 +64,7 @@ $$
 
 ### 1.3 在 SettleGraph 中选择观察
 
-应用于 SettleGraph 时，一步端口结果为 $(b_{o,t})_{o\in\mathsf O}\in(P_\bot)^{\mathsf O}$，其中每个 $\bot$ 表示相应端口无值。可取共同输出空间 $Y=(P_\bot)^{\mathsf O}$；采用共同输入与终端聚合的边界实例时，也可比较其派生单槽 $b_t\in P_\bot$，或进一步比较指定向量读出。若原模型每位置返回 $P$ 中的值，要求原始输出保持就必须保证新图实际产生该值；仅验证已有 Full 与聚合调用的恒等等式还不够。相应输出存在条件见 [SettleGraph §12](../../settlegraph-learning-note.md#12-接入已有模型时的函数保持)；声明空输出回退的方案则须连同回退规则一起验证。
+应用于 SettleGraph 时，一步端口结果为 $(b_{o,t})_{o\in\mathsf O}\in(P_\bot)^{\mathsf O}$，其中每个 $\bot$ 表示相应端口无值。可取共同输出空间 $Y=(P_\bot)^{\mathsf O}$；采用共同输入与终端聚合的边界实例时，也可比较其派生单槽 $b_t\in P_\bot$，或进一步比较指定向量读出。若原模型每位置返回 $P$ 中的值，要求原始输出保持就必须保证新图实际产生该值；仅验证已有 Full 与聚合调用的恒等等式还不够。相应输出存在条件见 [SettleGraph §12](../graphs/settlegraph-learning-note.md#12-接入已有模型时的函数保持)；声明空输出回退的方案则须连同回退规则一起验证。
 
 ## 2. 中性残差分支
 
@@ -100,7 +100,7 @@ $$
 
 ## 4. 一个受限的 fixed-merge 闭包
 
-本节研究固定汇合模型：各分支独立保存状态，选择可以在执行分支以前确定，未选分支保持状态。当前[带权局部架构](../../local-semantics/weighted-message/architecture-learning-note.md#31-接收更新与状态保留)让全部候选保留接收更新，因此未激活节点的这些更新仍须计算；其联合求值使用[区域状态与 Full 的分步契约](../../local-semantics/weighted-message/architecture-learning-note.md#72-一次求出多步时必须返回什么)。下面单独给出满足本节假设时可以删除未选位置的条件。
+本节研究固定汇合模型：各分支独立保存状态，选择可以在执行分支以前确定，未选分支保持状态。当前[带权传播构造](../../constructions/weighted-propagation-learning-note.md#31-接收更新与状态保留)让全部候选保留接收更新，因此未激活节点的这些更新仍须计算；其联合求值使用[区域状态与 Full 的分步契约](../../constructions/weighted-propagation-learning-note.md#72-一次求出多步时必须返回什么)。下面单独给出满足本节假设时可以删除未选位置的条件。
 
 ### 4.1 分支状态、选择与父输出
 
@@ -128,7 +128,7 @@ $$
 
 若转移使用时间差，打包后保持原时间，才能计算相同的衰减与读取。
 
-有限层次地组合满足同一契约的模块，可对组合树高度归纳得到相同结论。$T_j$ 内部可以有递推，其正确 chunk 实现仍是前提。若选择还读取未知分支状态，须重新分析完整输入何时确定及可以联合求值的范围；一般条件见 [TimedDAG 分块预填充教材](../../timed-dag-chunk-prefill-learning-note.md)。
+有限层次地组合满足同一契约的模块，可对组合树高度归纳得到相同结论。$T_j$ 内部可以有递推，其正确 chunk 实现仍是前提。若选择还读取未知分支状态，须重新分析完整输入何时确定及可以联合求值的范围；一般条件见 [TimedDAG 分块预填充教材](../evaluation/timed-dag-chunk-prefill-learning-note.md)。
 
 ## 5. 从推导到实验
 

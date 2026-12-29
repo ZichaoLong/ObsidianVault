@@ -6,14 +6,14 @@ cssclasses:
 tags:
   - tide
   - mathematics
-  - local-semantics
+  - components
   - semantic-anchor
   - learning-note
 ---
 
 # 基础循环记忆：仿射写入与 Delta 写入
 
-本模块用固定大小的矩阵与摘要保存历史。每次接收对状态作一次仿射更新，当前内容再查询该状态。它与[带权 KV](../kv-memory-learning-note.md)共用[局部架构](../architecture-learning-note.md)的载荷、聚合、描述、区域分配、Next 和广播 Full。
+本模块用固定大小的矩阵与摘要保存历史。每次接收对状态作一次仿射更新，当前内容再查询该状态。它与[带权 KV](kv-memory-learning-note.md)共用[带权构造](../../constructions/weighted-propagation-learning-note.md)的载荷、聚合、描述、区域分配、Next 和广播 Full。
 
 下面完整定义两种接收更新，配置名为 affine 和 delta。固定当前输入时，两者都对旧矩阵作仿射变换；affine 衰减旧矩阵后累加当前写入，delta 按当前关联预测的误差修正矩阵。[Gated DeltaNet](gated-delta-learning-note.md)与 [Mamba-2／SSD](ssd-learning-note.md)分别定义包含短卷积、多头、具体门和输出归一化的完整候选；它们使用独立的 memory_family 名称。
 
@@ -25,7 +25,7 @@ tags:
 | §2 的当前特征 $p_v(u)$，§3.1 的 Mem | 从当前内容取得特征，从描述模式指定的状态取得记忆描述，供 Describe 使用 |
 | §3.2 的 $G_v$ | 区域返回 $c_v$ 后，激活节点在 $\widetilde q_v$ 上计算完整内容 |
 
-Describe 如何使用这些记忆量，以及 SelStep 如何形成评分和控制，见[区域教材 §2](../region-allocation-learning-note.md#2-指定总量的一次分配)。
+Describe 如何使用这些记忆量，以及 SelStep 如何形成评分和控制，见[区域教材 §2](../selection/region-allocation-learning-note.md#2-指定总量的一次分配)。
 
 ## 1. 状态与逻辑时间
 
@@ -130,7 +130,7 @@ $$
 
 sum 按时间汇集独立摘要，state 让当前内容分别查询两份矩阵。读取方式与 §2 的 affine／delta 更新可独立组合；选定后，每次调用在给定状态与时间上使用同一组函数。
 
-在描述模式指定的状态上求这个四元组。[区域教材定义的 Describe](../region-allocation-learning-note.md#51-从所选函数得到完整返回)使用它、式 (3) 的 $p_v(u)$ 及当前接收 $(r^{\mathrm{in}},u)$ 计算 $d_v$。区域 SelStep 随后将完整描述族变为控制 $c_v$ 与激活集合。
+在描述模式指定的状态上求这个四元组。[区域教材定义的 Describe](../selection/region-allocation-learning-note.md#51-从所选函数得到完整返回)使用它、式 (3) 的 $p_v(u)$ 及当前接收 $(r^{\mathrm{in}},u)$ 计算 $d_v$。区域 SelStep 随后将完整描述族变为控制 $c_v$ 与激活集合。
 
 这里 $W_a$ 是衰减后的接收写入量之和；Delta 会覆盖或抵消矩阵中的部分内容，故 $W_a$ 不表示可恢复的记忆条数，也不度量矩阵存储的精确信息量。
 
@@ -218,9 +218,9 @@ $$
 
 原始时间戳可以因微弱写入改变，投影比较相同时刻的有效状态。
 
-**引理。** 从零初态开始，在固定有限时间和有界接收内容、强度下，affine 与 delta 满足[共同架构 §6.1](../architecture-learning-note.md#61-比较对象与局部条件)的有界性、零接收中性、更新连续性和读取连续性。描述与内容函数使用本文给定的绑定。证明见附录 A。
+**引理。** 从零初态开始，在固定有限时间和有界接收内容、强度下，affine 与 delta 满足[带权构造 §6.1](../../constructions/weighted-propagation-learning-note.md#61-比较对象与局部条件)的有界性、零接收中性、更新连续性和读取连续性。描述与内容函数使用本文给定的绑定。证明见附录 A。
 
-该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[分析篇 §3 的性质对照](../allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由分析篇 §2.2、§2.4—2.5 分别给出。
+该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[分析篇 §3 的性质对照](../selection/allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由分析篇 §2.2、§2.4—2.5 分别给出。
 
 矩阵状态的时间信息由式 (2) 提供；增加位置机制须给出相容的状态与查询定义。
 

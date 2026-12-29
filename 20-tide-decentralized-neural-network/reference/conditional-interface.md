@@ -7,11 +7,11 @@ tags: [tide, interface]
 
 # 条件内容与现有实现的对接范围
 
-[共同教材](../tide-learning-note.md)定义数学记录。[局部函数](../local-semantics/conditional-residual/conditional-residual-learning-note.md)规定一段计算如何使用记录。[六种构造](../instances/conditional-compositions.md)中的每个返回值可由小图独立求出。本页只界定将来实现时可以依赖哪些事实。
+[共同教材](../tide-learning-note.md)定义数学记录。[局部函数](../constructions/conditional-contributions-learning-note.md)规定一段计算如何使用记录。[六种构造](../instances/conditional-compositions.md)中的每个返回值可由小图独立求出。本页只界定将来实现时可以依赖哪些事实。
 
 ## 1. 现有接口可以证明什么
 
-本轮只读核对 graph-execution-foundation 的 docs/upstream.json 与 docs/r5-bindings.md。前者仍指向上游 4f5b9f20 的 tide-core-5，后者说明具体实验绑定。核对范围限于两份声明，不据此判断所有代码路径或设备支持。
+2026-12-29 只读核对 graph-execution-foundation 的 c301db46 和 tide-learning-lab 的 d8501841。基座 docs/upstream.json 仍固定上游 4f5b9f20 的 tide-core-5。下表先按 docs/r5-bindings.md 对照名字。采用新绑定时，先填写[实例核对表](model-specification.md)，再逐项给出所用代码及验证范围。
 
 | 已有对应 | 可沿用的概念 | 新构造还需要单独核对 |
 |---|---|---|
@@ -26,12 +26,21 @@ tags: [tide, interface]
 
 | 构造 | 核对对象 | 算例或适用范围 |
 |---|---|---|
+| [四节点图](../examples/four_node_checks.py) | 独立位置递归、完整图记录与继续 | 750 组三步输出和指定持久状态。全记录比较共用图求值器 |
 | 残差专家 | [专家贡献、汇合与两轮状态](../examples/explicit_residual_moe_checks.py) | 无状态时输入 $2$，输出 $4$ |
 | 有限地址 | 整数评分下的归一化 | 半整数另用实数公式核对 |
 | 公共记忆 | 公共入口与私有写入 | 全体写入与仅获选者写入 |
 | 多条通路 | 四个入口独立更新 | 125 组三步输入 |
 | 混合传播 | 缺席与零强度消息 | 本路必到时输出同、记录不同 |
 | 持续带权 | [分配、接收与记忆部件](../examples/README.md) | 整网尚未验证 |
+
+### 三个名字相似但要另查的选择
+
+实验仓 pilotlab/ 下可从以下三处追踪。这里只核对源码中的计算，设备运行和训练结果仍查各自的回执。
+
+- **归一化范围。** `r5_models.py` 中 G 组的 moe 取 exchange、每组四人。fixed 取一人。`local_moe.py` 先算该组全部分数，取入选者在全组 softmax 中的份额。growing 的人数为二或四，多人时在入选者内重新归一化。只给出人数还不能复算系数。构造课另有严格阈值与显式平局次序。
+- **地址与消息。** 上一项的 exchange 改变查找的组地址。用同一个异或公式选邻居，仍不能据此推断存在两条各自带状态的通路、一次实际边发送或[位交换图](../topologies/hb-exchange.md)的全部连接。
+- **读出时刻。** `models3.py` 的 `last_nonempty_readout` 在每个已消费的周期内，逐样本选总强度为正的最后一拍。整周期为空时返回零向量和索引 $-1$。其余时刻的完整记录、跨界消息及后续周期仍须按模型处理。仅给出终端集合不能决定这项读出。
 
 ## 2. 不依赖设备的最小核对
 

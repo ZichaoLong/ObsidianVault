@@ -8,7 +8,7 @@ requires a reviewed diff, a revision record, and an explicit hash update.
 """
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 from pathlib import Path
 import re
@@ -21,19 +21,19 @@ BASE = Path(__file__).resolve().parents[1]
 ROOT = BASE.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from check_artifacts import ArtifactRegistry
-from document_links import anchors, prose_lines, references, resolve
+from document_links import anchors, heading_text, prose_lines, references, resolve, slug
 
 CANONICAL_HASHES = {
-    "positive-delay-graph-finite-cut-learning-note.md":
-        "cc4ad9d01c274a91367b05cb3311652c17be5558ec2a73fd7fbb29203e5958bf",
-    "settlegraph-learning-note.md":
-        "b55c177e8e73f0b787c52708db710a450b44df328254ae571b71aaf8ff74a261",
+    "theory/graphs/positive-delay-graph-finite-cut-learning-note.md":
+        "80666c18269b8e4798ef71d0c1976d455380338f210f67cdc0791b721a5acbc6",
+    "theory/graphs/settlegraph-learning-note.md":
+        "051f48c4f47b88d2bde8d22d794505f43c9541a19077977f700831f325b68154",
     "tide-learning-note.md":
-        "e3792c709fc78d48f06fe0595a6ae12949b44784840cd5e304ee134ecf03d9dc",
-    "timed-dag-chunk-prefill-learning-note.md":
-        "5ecd3de388e855beb57ab56992cf06454982fc654d3b664292d13060c41e3e56",
-    "timed-dag-region-selector-learning-note.md":
-        "885e87954a9ed728e0eced015499b5b7f5c8efd50d135d72d3e67c7e2cfe4bb7",
+        "6ab56a4326fcfde05c003121a4ce8d026eea737a660955ee2d93bb69deea3d1e",
+    "theory/evaluation/timed-dag-chunk-prefill-learning-note.md":
+        "2bbfda12d9eb7ccbc08f44e0fa99fdbfa750c16cad25530451c27d1293fd0767",
+    "theory/graphs/timed-dag-region-selector-learning-note.md":
+        "cf34194f8e555e9d2d98e51ecada67ce124938cf1c3116c1c079bc631584e4ac",
 }
 REMOVED_ENTRIES = {
     "semantics-anchor",
@@ -135,7 +135,9 @@ OWNERS = {
     "TimedDAG": "timed-dag-region-selector",
     "分块": "timed-dag-chunk-prefill", "分块篇": "timed-dag-chunk-prefill",
     "分块教材": "timed-dag-chunk-prefill", "正时延图教材": "positive-delay-graph-finite-cut",
-    "共同架构": "architecture", "架构": "architecture",
+    "共同架构": "weighted-propagation", "架构": "weighted-propagation",
+    "带权构造": "weighted-propagation", "接收篇": "reception",
+    "构造篇": "building-a-network", "条件篇": "conditional-contributions",
     "KV": "kv-memory",
     "评分篇": "region-scoring", "分配篇": "region-allocation", "分析篇": "allocation-analysis",
 }
@@ -223,11 +225,40 @@ def check_references(name, text, books, errors):
                     errors.append(f"{name}:{n}: missing {target} {m['kind']} {value}")
 
 
+# Unnumbered results have the same standing as numbered ones in the index.
+RESULT_TITLE = re.compile(r"^(?:> \[![^]]+\] |\*\*)(" + RESULT + r"(?: \d+)?)[：。]")
+INDEX_ENTRY = re.compile(r"^\| [^|]*?\[(" + RESULT + r"(?: \d+)?)\]\(\.\./([^#)]+)#([^)]+)\)")
+
+
+def result_locations(text):
+    """Match the enclosing section, independent of callout formatting."""
+    section = ""
+    for _, line in prose_lines(text):
+        if line.startswith("#"):
+            section = slug(heading_text(line.lstrip("# ")))
+        match = RESULT_TITLE.match(line)
+        if match:
+            yield match[1], section
+
+
+def check_result_index(locations, index, errors):
+    """Check coverage and location, leaving hypotheses and proofs for review."""
+    expected = Counter(locations)
+    found = Counter(m.groups() for _, line in prose_lines(index) if (m := INDEX_ENTRY.match(line)))
+    for difference, label in ((expected - found, "missing"), (found - expected, "unexpected")):
+        for (result, name, section), n in sorted(difference.items()):
+            errors.append(f"mathematical-results.md: {label} {n} × {result} at {name}#{section}")
+
+
 def check_formulas(path, errors):
     """Check TeX grouping. Numbered references are checked across books."""
-    text = "\n".join(line for _, line in prose_lines(path.read_text()))
+    text = "\n".join(re.sub(r"`[^`]*`", "", line) for _, line in prose_lines(path.read_text()))
     for match in re.finditer(r"\$\$[\s\S]*?\$\$|\$(?!\$)[^\n$]*\$", text):
         formula = match[0]
+        unsupported = re.search(r"\\(?:multicolumn|multirow)\b", formula)
+        if unsupported:
+            number = text.count("\n", 0, match.start() + unsupported.start()) + 1
+            errors.append(f"{path.relative_to(ROOT)}:{number}: unsupported MathJax command {unsupported[0]}")
         level = 0
         for brace in re.finditer(r"(?<!\\)[{}]", formula):
             level += 1 if brace[0] == "{" else -1
@@ -272,8 +303,14 @@ def main():
         if (BASE / f"{name}.md").exists():
             errors.append(f"{name}.md: obsolete redirect entry has returned")
 
-    local_notes = sorted((BASE / "local-semantics").rglob("*learning-note.md"))
-    textbooks = canonical.union(local_notes)
+    textbooks = {p for p in paths if p.is_relative_to(BASE)
+                 and p.name.endswith("-learning-note.md")}
+    for path in textbooks:
+        if path.parent in (BASE, BASE / "theory/graphs", BASE / "theory/evaluation") and path not in canonical:
+            errors.append(f"{path.relative_to(ROOT)}: unregistered canonical edition")
+    if len({p.name for p in textbooks}) != len(textbooks):
+        errors.append("textbook names must be unique for cross-book references")
+    locations = []
     layout_count = 0
     links = 0
     inbound = 0
@@ -282,9 +319,13 @@ def main():
         inside = source.is_relative_to(BASE)
         if inside and (source in textbooks or source.name == 'README.md'
                        or (text.startswith("---\n") and "textbook-math" in text.partition("\n---")[0])
-                       or source.parent.name in {'instances', 'topologies', 'mathematics', 'reference'}):
+                       or source.parent.name in {'instances', 'topologies', 'properties', 'evaluation', 'reference'}):
             check_layout(source.relative_to(ROOT), text, errors, textbook=source in textbooks)
             layout_count += 1
+        if inside and (source in textbooks or source.parent.name in
+                       {"instances", "topologies", "properties", "evaluation"}):
+            locations.extend((result, source.relative_to(BASE).as_posix(), section)
+                             for result, section in result_locations(text))
         if inside and any(ord(char) < 32 and char not in "\n\t\r" for char in text):
             errors.append(f"{source.relative_to(ROOT)}: unexpected control character")
         if inside and source not in canonical and not source.is_relative_to(BASE / "records"):
@@ -314,6 +355,7 @@ def main():
             if source in canonical and destination not in canonical:
                 errors.append(f"{location}: canonical textbook refers to downstream material: {raw}")
 
+    check_result_index(locations, (BASE / "records/mathematical-results.md").read_text(), errors)
     sources = {p.name.removesuffix("-learning-note.md"): p for p in sorted(textbooks)}
     books = {name: numbering(name, p.read_text(), errors) for name, p in sources.items()}
     for name, path in sources.items():
@@ -327,6 +369,7 @@ def main():
         return 1
     documents = sum(path.is_relative_to(BASE) for path in paths)
     print(f"PASS: {len(canonical)} canonical editions match and refer only to canonical textbooks")
+    print(f"PASS: {len(locations)} stated results linked at their defining sections")
     print(f"PASS: {links} local Markdown/wiki links ({inbound} incoming) across {documents} Tide documents")
     print(f"PASS: frontmatter, headings, table columns and math delimiters in {layout_count} sources")
     print(f"PASS: explicit references and TeX grouping in {len(books)} textbooks, "

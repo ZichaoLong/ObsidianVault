@@ -31,12 +31,14 @@ tags:
 
 - [[20-tide-decentralized-neural-network/README|TIDE 数学教材与语义总览]]
 - [[20-tide-decentralized-neural-network/tide-learning-note|Tide 的共同数学语义]]
+- [[20-tide-decentralized-neural-network/constructions/building-a-network-learning-note|怎样构造一段 Tide 网络]]
+- [[20-tide-decentralized-neural-network/reference/model-specification|实例、读出与继续状态核对]]
 - [[20-tide-decentralized-neural-network/instances/conditional-compositions|固定汇合、独立记忆与局部协作]]
 - [[20-tide-decentralized-neural-network/reference/semantic-interface-index|数学符号与函数对应索引]]
-- [[20-tide-decentralized-neural-network/settlegraph-learning-note|SettleGraph 入门教材]]
-- [[20-tide-decentralized-neural-network/timed-dag-region-selector-learning-note|TimedDAG 数学教材]]
-- [[20-tide-decentralized-neural-network/timed-dag-chunk-prefill-learning-note|TimedDAG chunk-prefill 教材]]
-- [[20-tide-decentralized-neural-network/positive-delay-graph-finite-cut-learning-note|正时延 Graph 有限切面教材]]
+- [[20-tide-decentralized-neural-network/theory/graphs/settlegraph-learning-note|SettleGraph 入门教材]]
+- [[20-tide-decentralized-neural-network/theory/graphs/timed-dag-region-selector-learning-note|TimedDAG 数学教材]]
+- [[20-tide-decentralized-neural-network/theory/evaluation/timed-dag-chunk-prefill-learning-note|TimedDAG chunk-prefill 教材]]
+- [[20-tide-decentralized-neural-network/theory/graphs/positive-delay-graph-finite-cut-learning-note|正时延 Graph 有限切面教材]]
 - [[20-tide-decentralized-neural-network/memos/README|分类研究备忘]]
 - [[20-tide-decentralized-neural-network/resources/learning-resources|按需学习资源]]
 

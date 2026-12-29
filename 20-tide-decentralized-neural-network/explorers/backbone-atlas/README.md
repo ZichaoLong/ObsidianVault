@@ -8,7 +8,7 @@ tags: [tide, topology]
 
 打开[离线面板](generated/index.html)。页面内嵌图数据、交互代码、MathML 与阶梯图；无需网络。源码和定义入库，HTML、SVG、PNG 及数据报告由统一构建生成。
 
-本面板只统计下列带权主干。[多条通路的新图](../../topologies/local-lanes.md)另有节点数、区域数与度数的推导，不在本页的规模表内。
+本面板只统计下列带权主干。端点矩阵列出可能的连接。实际调用次数、写入次数和跨边消息取决于输入与绑定，活跃参数代理量的解释见[计量边界](../../theory/properties/capacity-and-locality.md)。[多条通路的新图](../../topologies/local-lanes.md)另有节点数、区域数与度数的推导，不在本页的规模表内。
 
 共用一个入口，按拓扑与时间选择候选，再选择尺寸和参数配置。多跨度 Timed／Settle 在连接视图和规模筛选中分别列项，并可保留同一空间图切换时间。连接视图覆盖三类 HB，规模筛选另包含 FC；FC 连接视图与 LH 探索图尚未接入。三类空间图的范围为：
 
@@ -32,12 +32,12 @@ tags: [tide, topology]
 
 正式语义入口：
 
-- [局部接收自注意力](../../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)及[四个接收配置](../../instances/hb-multiscale-weighted-message.md#11-接收自注意力的完整替换)。轻量与加宽档使用相同函数，尺寸和准备成本的差异见[比较绑定 §5.1](../../instances/backbone-comparison.md#51-接收自注意力的参数与准备成本)。
+- [局部接收自注意力](../../components/reception-learning-note.md#23-同刻消息的局部自注意力)及[四个接收配置](../../instances/hb-multiscale-weighted-message.md#11-接收自注意力的完整替换)。轻量与加宽档使用相同函数，尺寸和准备成本的差异见[比较绑定 §5.1](../../instances/backbone-comparison.md#51-接收自注意力的参数与准备成本)。
 - [共同拓扑、全部尺寸、分区与 hub 放置](../../topologies/hb-multiscale.md)。其他配置已有构造定义，暂不都提供界面切换。
 - [位交换拓扑与覆盖证明](../../topologies/hb-exchange.md)、[Settle 三图共同绑定](../../instances/hb-settle-weighted-message.md)、[三档整体参数绑定](../../instances/parameter-profiles.md)。
 - [统一主干比较绑定与计数口径](../../instances/backbone-comparison.md)、[完整 CSV](generated/capacity.csv)、[生成范围表](generated/capacity-summary.md)。
 - [K／S／X 三组主局部绑定](../../instances/hb-multiscale-weighted-message.md)。显示筛选不会隐式切换模型。
-- [角色上下界](../../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)、[设计问题与取舍](../../instances/backbone-design.md)。
+- [角色上下界](../../components/selection/region-allocation-learning-note.md#415-带角色上下界的二次分配)、[设计问题与取舍](../../instances/backbone-design.md)。
 - [逐候选核对数据](generated/checks.json)、[9 层区域图](generated/regions-9.svg)、[节点矩阵](generated/node-pair-matrix.svg)、[层数阶梯](generated/depth-ladder.svg)。
 
 ## 在另一台机器构建

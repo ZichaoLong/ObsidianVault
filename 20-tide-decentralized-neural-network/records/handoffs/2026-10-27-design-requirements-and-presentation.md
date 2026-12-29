@@ -70,7 +70,7 @@ tags:
 |---|---|
 | [教材入口](../../README.md)、[语义接口索引](../../reference/semantic-interface-index.md) | 四篇正典、拓扑、局部函数与完整实例的归属和阅读入口 |
 | [共同语义 §4—5](../../tide-learning-note.md#4-节点的局部函数) | 局部函数、节点状态、区域历史、选择、计算快照与下一持久状态 |
-| [共同局部架构](../../local-semantics/weighted-message/architecture-learning-note.md) | 带权支线的完整计算、Mem／Describe 与模块组合；先看 §1—5，再按问题查性质 |
+| [共同局部架构](../../constructions/weighted-propagation-learning-note.md) | 带权支线的完整计算、Mem／Describe 与模块组合；先看 §1—5，再按问题查性质 |
 | [局部设计总览](../../memos/design/weighted-message-design.md) | 记忆、控制、评分、发送与拓扑的取舍、机制判断及外部证据 |
 | [可选研究问题](../../memos/training/weighted-message-research-questions.md)、[学习风险](../../memos/training/sparse-routing-risks-and-diagnostics.md) | 可比较的问题、观测，以及状态、稀疏路由与反馈之间的区别 |
 | [脑科学启发的模型问题](../../memos/design/neuroscience-inspired-model-questions.md) | 启发怎样转为数字模型问题；生物依据与具体模型结论的范围 |

@@ -14,10 +14,10 @@ Git 保存正文、维护源、原始素材和明确留存的证据。能由源�
 |---|---|---|
 | [控制反馈](10-control-feedback-token-instruction/README.md) | 正文为手工 Markdown；历史动机的五张图维护于 [assets/images/](assets/images/)，SVG → PNG，属于 `editable-assets` | 图文含义变化时核对历史动机与 SVG；修改图源后重建该组。复杂拓扑 PNG 是原始素材，继续保留 |
 | [递归分解与 Memory](11-recursive-decomposition-memory/README.md) | 当前主要维护 Markdown，暂无登记的机械生成物 | 同步本线入口、当前状态、证据与相互引用；新增图片／报告时先确定维护源和生成方式，再登记 |
-| [Tide 正典、局部语义、拓扑与实例](20-tide-decentralized-neural-network/README.md) | 教材和实例是人工维护的语义来源；图和展示不会自动从教材解析定义 | 核对共同名称、定义、证明、实例、图形源和展示内容；查清影响后分别改源。正典修订继续遵守 Tide 的版本核验约定 |
+| [Tide 正典、构造、部件、拓扑与实例](20-tide-decentralized-neural-network/README.md) | 教材和实例是人工维护的语义来源；图和展示不会自动从教材解析定义 | 核对共同名称、定义、证明、实例、图形源和展示内容；查清影响后分别改源。正典修订继续遵守 Tide 的版本核验约定 |
 | [Tide 原有三图](20-tide-decentralized-neural-network/figures/README.md#整体结构与一次区域作用) | [src/legacy/](20-tide-decentralized-neural-network/figures/src/legacy/) → PNG／SVG，`legacy-figures` | 改绘图源后重建；正典或接口变化时人工核对图示。来源快照不随日常构建改写 |
 | [Tide 局部图集](20-tide-decentralized-neural-network/figures/README.md#带权消息与两个算例) | [figures/src/](20-tide-decentralized-neural-network/figures/src/) 中局部、记忆、控制、传播和时间绘图源 → PNG／SVG／报告，`local-figures` | 教材或算例变化时核对图中参数、条件和公式，再生成。报告记录教材哈希，不代表已完成语义审阅 |
-| [Tide 展示](20-tide-decentralized-neural-network/presentations/design-introduction/README.md) | `content.py`、`build.py`、CSS／JS、数值核对程序和 Transformer／MoE／局部通路／HB 图源 → HTML／备注／分步 SVG，`presentation-build`；其后 `presentation-export` → PDF／预览／报告 | 讲述脚本、实例、引用的阶段结果或设计说明变化时，核对屏幕内容、图形源和备注；需要交付静态版时再导出 |
+| [Tide 展示](20-tide-decentralized-neural-network/presentations/design-introduction/README.md) | `content.py`、`workbench.py`、`build.py`、CSS／JS、算例与绘图源 → HTML／备注／分步 SVG 与独立对照图，`presentation-build`。`presentation-export` → PDF／预览／报告 | 共同教材、构造课或讲述脚本变化时核对画面、变体与备注。另按各自实例复核 Transformer、MoE、局部通路和 HB 对照图 |
 | [主干拓扑与规模面板](20-tide-decentralized-neural-network/explorers/backbone-atlas/README.md) | [reference/backbones/](20-tide-decentralized-neural-network/reference/backbones/README.md) 的公共构图与计数、面板绘图／报表脚本和 HTML/CSS/JS → `generated/` 图、页面、参数表与核对数据，`backbone-atlas` | 先核对三类 HB 的逐边定义、分区、时间绑定，以及 FC／HB 的局部绑定、参数计数与界面公式，再构建；浏览器核对证据写仓库外临时目录 |
 | [技术笔记](30-technical-notes/README.md)与[共享素材](assets/README.md) | Markdown 为正文；三份 PPTX → SVG／PNG／PDF，属于 `editable-assets` | PowerPoint 修改 PPTX 后重建；改变数学符号或连线含义时核对正文。所有八张可编辑图的对应关系见素材说明 |
 | [总入口](00-entry/README.md)、[索引](40-index/README.md)、[归档](90-archive/README.md) | 人工维护的 Markdown，暂无机械生成物 | 移动／改名正文时同步入口和引用；归档保留历史含义，活跃版本另行维护 |

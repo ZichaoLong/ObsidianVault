@@ -3,13 +3,13 @@ type: implementation-conformance-guide
 status: active
 tags:
   - tide
-  - local-semantics
+  - weighted-message
   - validation
 ---
 
 # 带权消息架构：实现与数学定义的对应
 
-本文核对已选择的组合与数学定义是否一致。共同函数见[局部架构](../local-semantics/weighted-message/architecture-learning-note.md)，评分、分配和反向见[区域分配](../local-semantics/weighted-message/region-allocation-learning-note.md)，组合性质见[共同架构 §6](../local-semantics/weighted-message/architecture-learning-note.md#6-数值性质的组合)，记忆定义由各模块教材给出。训练效果和研究优先级由[独立研究文档](../memos/training/weighted-message-research-questions.md)讨论。
+本文核对已选择的组合与数学定义是否一致。共同函数见[带权传播构造](../constructions/weighted-propagation-learning-note.md)，评分、分配和反向见[区域分配](../components/selection/region-allocation-learning-note.md)，组合性质见[带权构造 §6](../constructions/weighted-propagation-learning-note.md#6-数值性质的组合)，记忆定义由各模块教材给出。训练效果和研究优先级由[独立研究文档](../memos/training/weighted-message-research-questions.md)讨论。
 
 ## 1. 采用声明与比较对象
 
@@ -31,8 +31,8 @@ tags:
 |---|---|
 | 参考递归与同一函数实现 | 完整 P/S/U/F 作用支持、结果、快照、持久状态、逐边与逐端口值族 |
 | 联合求值与逐次求值 | 上述记录及右切面，包含在途消息和原始时钟 |
-| 精确零消息的增删 | 共同架构命题 1 声明的消息投影、有效状态与读出；原始事件支持可不同 |
-| 弱输入的极限 | 共同架构命题 2 声明的消息投影、有效状态与读出 |
+| 精确零消息的增删 | 带权构造命题 1 声明的消息投影、有效状态与读出；原始事件支持可不同 |
+| 弱输入的极限 | 带权构造命题 2 声明的消息投影、有效状态与读出 |
 | 指定总量与自身零温分配的极限 | 固定参数、有界输入、有限切面，每次零温线性最优解唯一；保留同一总量头与小数发送 |
 | 区域阈值分配、节点增益与固定阈值分配各自的硬化 | 固定参数、单位输入、有限切面、配对硬运行评分条件下的数值投影；区域阈值保留同一控制头 |
 | quad／固定 $\alpha>1$ 的 ent 的正温度精确性 | 在所选极限的条件及充分小正温度下，比较实际作用支持、全部作用结果、原始状态和完整切面 |
@@ -40,7 +40,7 @@ tags:
 
 有效状态投影可以遗忘过期项或不同时间戳，不能替代精确状态解码。数值试验核对实现，命题的一般性由证明给出。候选、控制正分量、Full 调用和消息数分别记录。
 
-组合合法性核对类型、容量、依赖与时间条件；连续性、硬化等性质另核对各自的前提。例如固定总强度 Attention 可以组成模型并精确继续，弱接收连续性一般不成立，见[分析篇 §3.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#31-零接收与正温度连续性)。验收结论须指明所采用的函数与所核验的性质。
+组合合法性核对类型、容量、依赖与时间条件；连续性、硬化等性质另核对各自的前提。例如固定总强度 Attention 可以组成模型并精确继续，弱接收连续性一般不成立，见[分析篇 §3.1](../components/selection/allocation-analysis-learning-note.md#31-零接收与正温度连续性)。验收结论须指明所采用的函数与所核验的性质。
 
 ### 1.3 从定义到验证证据
 
@@ -59,7 +59,7 @@ tags:
 
 ### 1.4 Read⁺ 的对应示例
 
-以[共同架构 §3.3 式 (8)](../local-semantics/weighted-message/architecture-learning-note.md#33-节点描述与状态快照)为定义入口，固定所选记忆模块、Describe 及其参数，配置取 read_mode=+。给定旧状态 $q$、时间 $\theta$ 和聚合 $h$，应有
+以[带权构造 §3.3 式 (8)](../constructions/weighted-propagation-learning-note.md#33-节点描述与状态快照)为定义入口，固定所选记忆模块、Describe 及其参数，配置取 read_mode=+。给定旧状态 $q$、时间 $\theta$ 和聚合 $h$，应有
 
 $$
 \begin{aligned}
@@ -73,7 +73,7 @@ $$
 
 测试取描述确实依赖记忆的参数，构造旧状态、候选状态和初态能给出不同描述的输入。由独立参考计算得到 $\widetilde q$ 与 $d_v$，核对候选状态及完整描述返回。若还支持 read_mode=-／0，在相同时间、聚合与参数下分别按旧状态和初态求预期值；测试应能发现快照误用。
 
-状态保留另按共同架构 §3.1 核验：当所选发送函数允许正接收候选不激活时，构造已写入但未激活的候选，断言其下一状态仍为 $\widetilde q$。记录分别链接描述读取和状态保留的测试及运行结果，注明配置、参数材料和误差。它们核验这两项要求，完整 Full、联合求值及继续仍按各自条目核验。
+状态保留另按带权构造 §3.1 核验：当所选发送函数允许正接收候选不激活时，构造已写入但未激活的候选，断言其下一状态仍为 $\widetilde q$。记录分别链接描述读取和状态保留的测试及运行结果，注明配置、参数材料和误差。它们核验这两项要求，完整 Full、联合求值及继续仍按各自条目核验。
 
 ## 2. 共同函数
 
@@ -91,7 +91,7 @@ $$
 
 相同参数与输入的共享求值只记一次工作，仍须恢复各节点的原始状态。前向移除依赖与 stop-gradient 的反向约定分别检查。
 
-采用[接收自注意力](../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)时，零总强度直接返回 $(0,0)$，零强度及填充位置精确屏蔽，不用固定 epsilon 将其变为正质量。覆盖单消息、同类不同原子、不等强度、多头、输入重排和整体强度缩放；单独检查弱消息内容不收敛但有界的极限。$\lambda_{\mathrm{SA}}=0$ 应恢复相同来源参数下的原 Agg，$\alpha_{\mathrm{agg}}=0$ 单独关闭来源非线性，不能误关 attention。
+采用[接收自注意力](../components/reception-learning-note.md#23-同刻消息的局部自注意力)时，零总强度直接返回 $(0,0)$，零强度及填充位置精确屏蔽，不用固定 epsilon 将其变为正质量。覆盖单消息、同类不同原子、不等强度、多头、输入重排和整体强度缩放；单独检查弱消息内容不收敛但有界的极限。$\lambda_{\mathrm{SA}}=0$ 应恢复相同来源参数下的原 Agg，$\alpha_{\mathrm{agg}}=0$ 单独关闭来源非线性，不能误关 attention。
 
 单头及双头的独立手算、上述不变性和参数增量见[有限数值核对](../examples/incoming_attention_checks.py)。这些检查未验证下游自动微分或设备实现；实现反向时在正强度光滑点核对各消息内容、强度、四投影和两组来源参数的方向导数，零强度边界按数值约定记录。改变 Agg 后，旧记忆缓存不自动等于新模型从初态运行的缓存。
 
@@ -105,11 +105,11 @@ $$
 
 对实现支持的 quad、bern、Shannon 与固定形状 ent，按区域教材 §4.1 向 Alloc 传入各候选的评分、节点上限及总量范围。检查边界、互补条件和最优性；小规模可与独立求解或断点算法比较。覆盖单点可行集、全低分、总和上下界、松弛总和、零个或一个未饱和分量。constrained 另核对 $M=1$ 两侧及 $M\le1$ 的全上限分支。
 
-求根区间、乘子符号、残差与误差分别报告。区间构造使用 $x_v^{\mathrm{bracket}}$；Newton 导数在当前迭代点求值，精确解映射的反向在最优响应点 $x_v^{\mathrm{resp}}=t_v-\lambda$ 求值。softmax 等值按[区域分配 §5.6](../local-semantics/weighted-message/region-allocation-learning-note.md#56-与-softmaxsparsemaxentmax-的关系)核对：区分对任意评分成立的单位上限条件与给定评分的可行性判定。覆盖非单位上限但 softmax 可行的算例，以及触及、超过上限时的前向与边界反向。ent 的 $\alpha=2$ 在总和可变时核对阈值移位。
+求根区间、乘子符号、残差与误差分别报告。区间构造使用 $x_v^{\mathrm{bracket}}$；Newton 导数在当前迭代点求值，精确解映射的反向在最优响应点 $x_v^{\mathrm{resp}}=t_v-\lambda$ 求值。softmax 等值按[区域分配 §5.6](../components/selection/region-allocation-learning-note.md#56-与-softmaxsparsemaxentmax-的关系)核对：区分对任意评分成立的单位上限条件与给定评分的可行性判定。覆盖非单位上限但 softmax 可行的算例，以及触及、超过上限时的前向与边界反向。ent 的 $\alpha=2$ 在总和可变时核对阈值移位。
 
 ### 3.2 指定总量与区域阈值
 
-正温度的两个候选使用同一 Alloc：指定总量见[区域分配 §2.2—2.4](../local-semantics/weighted-message/region-allocation-learning-note.md#22-由节点特征确定发送总量)，区域阈值见[§4.1.2](../local-semantics/weighted-message/region-allocation-learning-note.md#412-区域阈值分配)，共同求解见分析篇 §1。按以下依赖逐步核对：
+正温度的两个候选使用同一 Alloc：指定总量见[区域分配 §2.2—2.4](../components/selection/region-allocation-learning-note.md#22-由节点特征确定发送总量)，区域阈值见[§4.1.2](../components/selection/region-allocation-learning-note.md#412-区域阈值分配)，共同求解见分析篇 §1。按以下依赖逐步核对：
 
 | 步骤 | 核对内容 |
 |---|---|
@@ -127,7 +127,7 @@ $$
 - 三种证据都满足 $\|z_v^{\mathrm{reg}}\|\le\sqrt{d_{\mathrm{reg}}}$；接收趋零时检查 $w_vz_v^{\mathrm{reg}}\to0$，包括内容方向改变或记忆描述不收敛的序列。精确零接收候选的增删不改变汇集结果。
 - 在不跨接收截断与总量分支的输入上，对编码参数、当前内容、记忆与统计量作方向差分，核对经证据、汇集、区域头到发送的完整反向。分组构造的归一化与乘积也须参与；总量范围退化或阈值被约束抵消时允许控制路径梯度为零。
 
-按[配置表](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)另核对 regional_total_zero 与 regional_threshold_hard：保留对应 Describe、评分和区域头，直接执行区域教材 §4.4.2、§4.4.3 的配对函数。前者保持总量 $B$ 和区域大小容量；后者以 $k_j$ 限制激活数。两者与 hard_selection 均不读取温度或正则，不调用正温度求根器；覆盖全零接收、平票次序及非单位上限。一般非二元接收下，区域阈值硬函数未必保持 $b^{\mathrm{recv}}$，按其自身函数核对。
+按[配置表](../components/selection/allocation-analysis-learning-note.md#s1-配置名称)另核对 regional_total_zero 与 regional_threshold_hard：保留对应 Describe、评分和区域头，直接执行区域教材 §4.4.2、§4.4.3 的配对函数。前者保持总量 $B$ 和区域大小容量；后者以 $k_j$ 限制激活数。两者与 hard_selection 均不读取温度或正则，不调用正温度求根器；覆盖全零接收、平票次序及非单位上限。一般非二元接收下，区域阈值硬函数未必保持 $b^{\mathrm{recv}}$，按其自身函数核对。
 
 复现区域教材 §2.5 的指定总量计算、§5.2 的阈值比较和 §5.3 的弱接收例子。首例使用评分篇 §4—5 的证据投影与区域头参数，核对证据变化到 $B$ 及分配的完整计算。两个候选不能套用 constrained 的“$M\le1$ 返回全部上限”捷径；全上限分支由实际下界等于节点上限之和判定。单节点也可能在 $b^{\mathrm{recv}}<U$ 时由区域头改变发送。$k=1$ 在弱总接收时未必消除这项余量。
 
@@ -163,7 +163,7 @@ Attention 规则分别检查 $dp$、外乘幅度或区域总量的乘积法则�
 
 ### 3.6 区域 Attention 的记忆 key
 
-按[评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)核对两种 key 及其区域匹配：`region_key=content_stats`／content 均返回原描述字段中的 $d_{\mathrm{sel}}$ 维 key。
+按[评分篇 §6](../components/selection/region-scoring-learning-note.md#6-区域-attention-评分)核对两种 key 及其区域匹配：`region_key=content_stats`／content 均返回原描述字段中的 $d_{\mathrm{sel}}$ 维 key。
 
 | 核对项 | 覆盖情形 |
 |---|---|
@@ -178,13 +178,13 @@ Attention 规则分别检查 $dp$、外乘幅度或区域总量的乘积法则�
 
 ### 3.7 角色上下界
 
-采用 [role_bounded_quad](../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配) 或 [role_bounded_shannon](../local-semantics/weighted-message/region-allocation-learning-note.md#416-带角色上下界的-shannon-分配) 时，记录每节点角色、全输入可行条件、L/U、lower_base、总量模式、评分快照和边界反向；不把普通 quad 的硬化结论自动用于小数保底。描述须属于对应 $D_v$，上下界须等于所选角色函数在本次 $\mu_v$ 的值，不能只检查 $0\le\underline c_v\le\overline c_v\le\mu_v$。
+采用 [role_bounded_quad](../components/selection/region-allocation-learning-note.md#415-带角色上下界的二次分配) 或 [role_bounded_shannon](../components/selection/region-allocation-learning-note.md#416-带角色上下界的-shannon-分配) 时，记录每节点角色、全输入可行条件、L/U、lower_base、总量模式、评分快照和边界反向；不把普通 quad 的硬化结论自动用于小数保底。描述须属于对应 $D_v$，上下界须等于所选角色函数在本次 $\mu_v$ 的值，不能只检查 $0\le\underline c_v\le\overline c_v\le\mu_v$。
 
 核对乘积定义域内各候选子集的可行性、零接收、缺席 hub、固定通过、预算冲突、未选中写入以及可微分支的上下界／温度／总量导数。新主绑定显式取 received；旧 mu 在弱上限总量下强制全上限，不能沿用其结果。Shannon 的熵作用于 $c$，不平移为 $c-\underline c$；在对数域计算响应，区分精确正控制与浮点下溢。预算被保底耗尽时直接返回下界，不声称普通节点必正。[独立数值程序](../examples/role_bounded_allocation_checks.py)用活动面枚举核对两种正则，并验证有限光滑分支。
 
 ### 3.8 共同编码与区域 self_attention
 
-按[评分篇 §7](../local-semantics/weighted-message/region-scoring-learning-note.md#7-共同编码与候选自注意力)逐项核对 $f_v$、编码归一化、局部读出、四个无偏置投影、分头、$w$ 先验、残差、逐候选 SiLU 与关系读出。零接收必须精确屏蔽，正接收包括自身；不按候选枚举添加位置。仅改变其他候选记忆应能改变本候选评分，完整检查继续经过所选分配。
+按[评分篇 §7](../components/selection/region-scoring-learning-note.md#7-共同编码与候选自注意力)逐项核对 $f_v$、编码归一化、局部读出、四个无偏置投影、分头、$w$ 先验、残差、逐候选 SiLU 与关系读出。零接收必须精确屏蔽，正接收包括自身；不按候选枚举添加位置。仅改变其他候选记忆应能改变本候选评分，完整检查继续经过所选分配。
 
 检查重排等变、增删零候选、弱候选对其他评分的消失、全部趋弱时的控制，以及 $a_j^R=0$ 恢复 encoded＋ind。[有限参考](../examples/regional_attention_checks.py)覆盖标量手算、多头加权读取和这些边界；它没有实现完整记忆网络或训练反向。设备实现另按所选自动微分及分配隐式反向核对梯度。
 
@@ -212,7 +212,7 @@ Read 快照、私有状态与 Full 输入保持原定义。区域中间表示不
 
 ### 4.2 原模型的对应范围
 
-[Gated DeltaNet 附录 S](../local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md#附录-s配置原模型对应与工作量)与 [SSD 附录 S](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md#附录-s配置原模型对应与工作量)固定参考实现及开关。以相同归一化输入、单位接收、零矩阵与空缓存、零矩阵被动衰减进行对照，接收时间满足 $\theta_i=\theta_0+i\delta_{\mathrm{conv}}$。逐步比较投影、卷积、门、矩阵、读取、输出门与 Mix；先恢复普通序列混合器，再核对 Tide 的描述和外部内容函数。
+[Gated DeltaNet 附录 S](../components/memory/gated-delta-learning-note.md#附录-s配置原模型对应与工作量)与 [SSD 附录 S](../components/memory/ssd-learning-note.md#附录-s配置原模型对应与工作量)固定参考实现及开关。以相同归一化输入、单位接收、零矩阵与空缓存、零矩阵被动衰减进行对照，接收时间满足 $\theta_i=\theta_0+i\delta_{\mathrm{conv}}$。逐步比较投影、卷积、门、矩阵、读取、输出门与 Mix；先恢复普通序列混合器，再核对 Tide 的描述和外部内容函数。
 
 GDN 核对 $\epsilon$ 所在位置、query 的 $d_k^{-1/2}$、每头 RMS 与门的顺序、矩阵采用 value-first 的轴排列。原实现对应还要求 RMS 缩放跨头共享、beta 投影无偏置，卷积偏置匹配。beta 取 sigmoid 范围，不能默用允许负特征值的其他开关。SSD 核对组数整除头数、B/C 共享映射、写入系数为 $d_h$、直通参数的逐头广播、norm_before_gate=False。参考卷积权重若按从旧到新排列，与教材按滞后 $0,1,\ldots$ 的顺序互相反转。
 
@@ -220,7 +220,7 @@ GDN 核对 $\epsilon$ 所在位置、query 的 $d_k^{-1/2}$、每头 RMS 与门�
 
 ### 4.3 带权、时间与反向
 
-覆盖不等间隔、长空档、conv_size=1、不同 conv_stride、快照延后读取，以及在原本空槽插入零或逐渐变弱的事件。conv_stride 按逻辑时间确定抽头间距，与框架输出采样 stride 分别对应；实例取 conv_stride=$D$ 后应逐输入位置读取历史。比较新增事件之后的多次有效缓存、矩阵和读出，不能只看插入当步。复现[短卷积教材 §3](../local-semantics/weighted-message/recurrent-memory/causal-convolution-learning-note.md#3-弱接收与固定时间)的按事件移位反例；切分继续同时保留卷积与矩阵状态。
+覆盖不等间隔、长空档、conv_size=1、不同 conv_stride、快照延后读取，以及在原本空槽插入零或逐渐变弱的事件。conv_stride 按逻辑时间确定抽头间距，与框架输出采样 stride 分别对应；实例取 conv_stride=$D$ 后应逐输入位置读取历史。比较新增事件之后的多次有效缓存、矩阵和读出，不能只看插入当步。复现[短卷积教材 §3](../components/memory/causal-convolution-learning-note.md#3-弱接收与固定时间)的按事件移位反例；切分继续同时保留卷积与矩阵状态。
 
 GDN 与 SSD 的正接收全候选都执行 Upd。测试本次未激活、下次激活且读取既有记忆的轨迹；本次发送控制不得改变本次缓存写入。给定完整驱动后，核对短卷积的预计算、仿射复合和逐步递归的所有中间结果，SSD 另与其历史展开式比较。缺失位置不能通过压紧序列后调用普通短卷积而隐式改变距离。
 
@@ -228,7 +228,7 @@ GDN 与 SSD 的正接收全候选都执行 Upd。测试本次未激活、下次�
 
 ## 5. 数值性质、图与继续
 
-数值比较按共同架构 §6 的固定图、参数、原始时间槽和有限切面进行，状态模块分别核对该节的局部假设。精确零消息增删与弱输入极限分别依照[性质对照](../local-semantics/weighted-message/allocation-analysis-learning-note.md#31-零接收与正温度连续性)选择函数范围，覆盖弱消息、弱候选、全零接收、空档和正时延反馈。
+数值比较按带权构造 §6 的固定图、参数、原始时间槽和有限切面进行，状态模块分别核对该节的局部假设。精确零消息增删与弱输入极限分别依照[性质对照](../components/selection/allocation-analysis-learning-note.md#31-零接收与正温度连续性)选择函数范围，覆盖弱消息、弱候选、全零接收、空档和正时延反馈。
 
 复现分析篇 §3.1 的固定总强度 Attention 算例，分别检查 mu 与 uniform 的零候选行为。混合组合使用全候选参考计算时，保留消息存在掩码；只有满足零消息删除条件时，才以显式零消息替代缺席并比较相同数值。
 
@@ -236,7 +236,7 @@ GDN 与 SSD 的正接收全候选都执行 Upd。测试本次未激活、下次�
 
 复现分析篇 §2.3.2 的第二名间隔条件与四候选算例，核对有限正温度的精确分配。按分析篇 §2.4 比较 regional_threshold 与 regional_threshold_hard，按分析篇 §2.5 比较 constrained 与 hard_selection；两组均使用单位输入和各自硬运行的评分条件，区域阈值保留同一 Describe 与阈值头。另复现分析篇 §2.6 的平票、阈值临界及固定 $0<\mu_v<1$ 上限反例。
 
-对满足相应条件的全区域 quad／固定 $\alpha>1$ 的 ent，逐事件取得正温度界，再按共同架构附录 A.4 取有限最小值，比较完整记录与切面。指定总量使用区域教材附录 A.4 的顶点间隔证明。其他情形的数值收敛按自己的支持性质判断；pooled_attention 的固定正温度连续性不直接给出整网硬化保证。
+对满足相应条件的全区域 quad／固定 $\alpha>1$ 的 ent，逐事件取得正温度界，再按带权构造附录 A.4 取有限最小值，比较完整记录与切面。指定总量使用区域教材附录 A.4 的顶点间隔证明。其他情形的数值收敛按自己的支持性质判断；pooled_attention 的固定正温度连续性不直接给出整网硬化保证。
 
 [全连接拓扑](../topologies/fully-connected-layered.md)与 [HB-Lattice 拓扑](../topologies/hb-lattice.md)分别核对节点、区域、边、端口和时间对齐；图规模按固定结构计数。[全连接实例](../instances/fully-connected-layered-weighted-message.md)核对单位接收、配置等值及 KV 写入时间；[HB 实例](../instances/hb-lattice-weighted-message.md)核对区域到达、候选并集及广播计数。两类实例均检查各记忆模块的完整绑定和实际工作量。复现 direct_attention 的三层总量 $1,1/4,1/8$ 与固定总强度 Attention（unit_attention）的 $1,1,1$；不同评分的响应另按函数核对。
 
@@ -248,16 +248,16 @@ HB-Settle 的[三图主绑定](../instances/hb-settle-weighted-message.md)另核
 
 整段、不同长度分段、逐位置和位置内部切面均比较完整记录与边界。左状态须含原始时钟、区域历史和在途消息；给定完整驱动窗口后再核对各模块的联合契约。变更参数、位置或记忆类型后的继续，使用另外声明的转换或重算规则。
 
-自回归任务按[分块教材 §8.3](../timed-dag-chunk-prefill-learning-note.md#83-自回归输出的结构检查)声明输出坐标与各端口允许前缀。固定前缀、改变其余输入，比较输出值及输出是否存在；来源检查覆盖候选、激活与消息缺席的控制依赖。有限输入比较用于检验实现，一般前缀不变性由保守依赖集合及其包含关系证明。
+自回归任务按[分块教材 §8.3](../theory/evaluation/timed-dag-chunk-prefill-learning-note.md#83-自回归输出的结构检查)声明输出坐标与各端口允许前缀。固定前缀、改变其余输入，比较输出值及输出是否存在；来源检查覆盖候选、激活与消息缺席的控制依赖。有限输入比较用于检验实现，一般前缀不变性由保守依赖集合及其包含关系证明。
 
 报告明确通过范围、误差、未覆盖组合与复现入口。性能测量与训练质量独立报告，不从局部数学性质推出加速或效果。
 
 ## 6. 仓库文档检查
 
-[check_documents.py](../tools/check_documents.py)核对本地链接与锚点、全部局部教材的公式编号与 TeX 分组、空目录、正典版本及引用方向。现行非正典文档另检查已迁移的发送模式、正则和温度配置名，名称映射由版本记录维护；历史记录保留当时名称。普通 Markdown 链接按源文件目录解析，wiki 链接另支持仓库根目录和唯一文件名。局部教材检查递归覆盖 weighted-message/ 的子目录。正典的仓库内链接只指向四份正典之一，局部教材、实例与检索文档向上引用。脚本从自身位置定位仓库，可在任意工作目录执行；在仓库根目录使用：
+[check_documents.py](../tools/check_documents.py)核对本地链接与锚点、全部教材的公式编号与 TeX 分组、空目录、正典版本及引用方向。另按陈述种类、编号与所在章节核对[结论索引](../records/mathematical-results.md)，包括未编号的显式陈述。现行非正典文档另检查已迁移的发送模式、正则和温度配置名，名称映射由版本记录维护；历史记录保留当时名称。普通 Markdown 链接按源文件目录解析，wiki 链接另支持仓库根目录和唯一文件名。按文件名递归识别各目录的学习笔记，并检查跨篇名称唯一。五篇正典的仓库内链接只指向正典，构造、部件、实例与检索文档向上引用。脚本从自身位置定位仓库，可在任意工作目录执行；在仓库根目录使用：
 
 ```bash
-python -B 20-tide-decentralized-neural-network/tools/check_documents.py
+python3 -B 20-tide-decentralized-neural-network/tools/check_documents.py
 ```
 
 正典的预期哈希对应已审阅版本。确需修改正典时，先审阅差异并记入修订记录，再更新预期哈希。结构检查不判定数学命题的真假；神经函数的验证仍使用前述比较对象。
@@ -271,7 +271,7 @@ python -B 20-tide-decentralized-neural-network/tools/check_documents.py
 程序只使用标准库，随机例子固定种子，方向差分取不跨分支的扰动。它覆盖有限的二次分配公式；其他正则、神经评分与区域头、完整图的连续性和训练效果按各自定义另行验证。
 
 ```bash
-python -B 20-tide-decentralized-neural-network/examples/region_allocation_checks.py
+python3 -B 20-tide-decentralized-neural-network/examples/region_allocation_checks.py
 ```
 
 ### 循环记忆的有限公式核对
@@ -279,12 +279,12 @@ python -B 20-tide-decentralized-neural-network/examples/region_allocation_checks
 [recurrent_memory_checks.py](../examples/recurrent_memory_checks.py)以已投影的特征为输入，检查规则时间卷积、旧／新快照、Delta 误差式与仿射式及状态方向导数、SSD 递归与历史展开、全部切分点的继续，以及插入弱事件后的多步收敛。程序使用标准库，覆盖单头、不同步长和空档；完整多头模块、输出变换、区域分配和设备内核仍按第 4 节核对。
 
 ```bash
-python -B 20-tide-decentralized-neural-network/examples/recurrent_memory_checks.py
+python3 -B 20-tide-decentralized-neural-network/examples/recurrent_memory_checks.py
 ```
 
 ### 正时延图的规范记录
 
-[正时延图教学程序](../examples/positive_delay_graph_reference.py)用整数与有理数函数展示切面、快照和调度重排。比较对象与检验方法见 [PDG 附录 S.8](../positive-delay-graph-finite-cut-learning-note.md#s8-有限检验的比较对象)，本程序的已覆盖范围见下文。
+[正时延图教学程序](../examples/positive_delay_graph_reference.py)用整数与有理数函数展示切面、快照和调度重排。比较对象与检验方法见 [PDG 附录 S.8](../theory/graphs/positive-delay-graph-finite-cut-learning-note.md#s8-有限检验的比较对象)，本程序的已覆盖范围见下文。
 
 | 程序名称或表示 | 数学对应 |
 |---|---|

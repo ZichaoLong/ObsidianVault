@@ -2,6 +2,7 @@
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import unittest
+from unittest.mock import Mock
 
 
 source = (Path(__file__).resolve().parents[1] / "20-tide-decentralized-neural-network"
@@ -85,6 +86,43 @@ $$x$$
     def test_textbook_paragraphs_and_code(self):
         self.assertIn("paragraph split", self.check("First\nline.\n"))
         self.assertEqual(self.check("First.\n\nSecond.\n\n> A\n> B\n\n- A\n- B"), "")
+
+    def test_mathjax_array_commands(self):
+        path = Mock()
+        path.relative_to.return_value = "sample.md"
+        path.read_text.return_value = r"""$$
+\begin{array}{cc}
+\multicolumn{2}{c}{x}
+\end{array}
+$$
+"""+chr(96)+r"$\multirow$"+chr(96)
+        errors = []
+        checker.check_formulas(path, errors)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("sample.md:3: unsupported MathJax command", errors[0])
+
+
+class ResultIndexTests(unittest.TestCase):
+    def test_numbered_unnumbered_and_code(self):
+        self.assertEqual(list(checker.result_locations("""## 1. First
+> [!theorem|keep] 定理 1：区间
+### 1.1 Second
+**命题。** 结论
+~~~
+**推论 2。** 样例
+~~~
+""")), [("定理 1", "1-first"), ("命题", "11-second")])
+
+    def test_coverage_includes_section_and_cardinality(self):
+        positions = [("命题", "example.md", "1-first")] * 2
+        row = "| 样例 [命题](../example.md#1-first) | 有限 | 归纳 |\n"
+        errors = []
+        checker.check_result_index(positions, row * 2, errors)
+        self.assertEqual(errors, [])
+        checker.check_result_index(positions, row + row.replace("1-first", "2-last"), errors)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("missing 1", errors[0])
+        self.assertIn("unexpected 1", errors[1])
 
 
 class NumberingTests(unittest.TestCase):

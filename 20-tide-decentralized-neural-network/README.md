@@ -8,63 +8,57 @@ tags:
   - semantic-anchor
 ---
 
-# TIDE：数学教材与语义总览
+# Tide 数学教材与语义总览
 
-Tide 用具有局部信息、有限通信能力、可独立维护历史的节点组织计算。一个节点可以承担多项职责，也可以与相邻节点分工。区域规定共同选择的范围，消息沿正时延边传递。
+给一份信号 $x$，先让它直达出口。再添一条支路，就可以把原值和加工结果加在一起。多添一种加工方法，就能在两者中选一种。把这次选择留下的份额记在出口，下一次收到零时，仍然可以读到它。
 
-本目录是数学与语义上游。教材面向第一次接触 TIDE 的数学读者，给出对象、函数、例子与证明；共同名称和返回值族为下游实现提供直接对应。计算表示与系统术语见各篇附录。
+## 从四个节点开始
 
-阅读分为语义与语义应用：语义内部包括上层正典与局部教材，应用则选择拓扑与局部候选，形成完整实例。[研究意图与探索路径](memos/design/design-requirements-and-architecture.md)说明为什么探索这些方向、不同机制如何共同支持意图；[应用目录](instances/README.md)连接具体候选及其形成理由。
+1. **沿图算一次。** [共同教材](tide-learning-note.md)从一条直达边画到四个节点。输入 $x=\sqrt3$，选加倍的支路就得到 $3\sqrt3$。再给它一个系数，输出变成 $6-\sqrt3$。
+2. **自己构造一段。** [怎样构造一段 Tide 网络](constructions/building-a-network-learning-note.md)从希望看到的输出倒推时延和记忆，给出完整的两次计算。沿原图试换独立评分、共同查询、二次分配和私有写入。
+3. **接入下一段。** 试做[第二段练习](constructions/building-a-network-learning-note.md#4-自己接第二段)，再用[两通路算例](instances/conditional-compositions.md#5-局部用完一个门跨区再保留一份强度)和[实例核对表](reference/model-specification.md)检查。
+4. **自己说明为什么成立。** 用[图与求值理论](#正典教材)检查会不会串入别的位置、什么时候能确认缺席、怎样从中途继续。
+
+[从第一条边开始播放](presentations/design-introduction/index.html#1.1)，或在[图集](figures/README.md#逐步展开的四节点图)按顺序取用单幅图。教材本身不依赖展示文件。图集和展示在新克隆中按[维护地图](../ARTIFACTS.md)构建。
 
 ## 语义
 
 ### 正典教材
 
-图的层级为
+[共同教材](tide-learning-note.md)定义同一套递归。后四篇分别研究结构条件和求值办法。只需设计一个小网络时，读完共同篇可以直接进入构造课。
 
-$$
-\mathrm{SettleGraph}\subseteq\mathrm{TimedDAG}\subseteq\mathrm{PositiveDelayGraph}.
-$$
-
-三个层级沿用同一组局部函数。分块教材研究这些函数的联合求值，是另一条阅读方向。
-
-| 教材 | 主要问题 | 前置 |
-|---|---|---|
-| [Tide 的共同数学语义](tide-learning-note.md) | 图、节点函数、区域、实际作用、有限切面与区间复合 | 集合、函数与归纳法 |
-| [SettleGraph：单次结算图](settlegraph-learning-note.md) | 严格分层与到达对齐下的单次结算、有状态序列 | 集合、函数与归纳法 |
-| [带区域选择的 TimedDAG](timed-dag-region-selector-learning-note.md) | 有限终止、合法暴露与关闭、空间图与事件图 | 共同语义 |
-| [正时延图的反馈、有限切面与联合求值](positive-delay-graph-finite-cut-learning-note.md) | 空间反馈、在线进展、强连通分量与批次 | 共同语义。第 7 节还用到分块教材 |
-| [TimedDAG 的分块预填充](timed-dag-chunk-prefill-learning-note.md) | 因果状态块、完整输出时间批与求值阶段 | 共同语义、TimedDAG |
-
-建议从共同语义的四节点计算开始，沿 TimedDAG 阅读分块结论。要先看逐位置手算可从 SettleGraph 入手。需要反馈时再读正时延图。[符号与函数索引](reference/semantic-interface-index.md)用于查阅共同名称、类型与定义位置。
-
-### 基础传播与条件内容变换
-
-[条件内容教材](local-semantics/conditional-residual/conditional-residual-learning-note.md)从两个候选和一次加法开始，说明直接边、候选分发、门的分母、历史归属与固定汇合。需要在不同位置协作时，读[有限分发和局部交换](topologies/local-lanes.md)，再按[六种构造](instances/conditional-compositions.md)比较同一选择在哪一步用完。两条局部支线都服从共同语义，持续带权传播还有自己的组合假设。
-
-### 带权消息的局部架构
-
-局部函数教材位于 local-semantics/。带权消息支线选定正典允许的一组局部空间与函数；共同架构给出组合条件，模块教材定义状态、读取、评分与发送。
-
-| 文档 | 定义与证明的分工 |
+| 想判断什么 | 从哪里开始 |
 |---|---|
-| [共同局部架构](local-semantics/weighted-message/architecture-learning-note.md) | 来源残差与同刻局部自注意力两种接收、完整计算过程、模块组合与数值性质，精确继续与联合求值 |
-| [区域发送分配](local-semantics/weighted-message/region-allocation-learning-note.md) | 指定总量、阈值、节点增益、角色边界及正支持 |
-| [描述与评分](local-semantics/weighted-message/region-scoring-learning-note.md) | 独立分数、共同查询、编码与候选自注意力 |
-| [求解、导数与极限](local-semantics/weighted-message/allocation-analysis-learning-note.md) | 可行性、分支反向、弱接收、正温度与硬选择 |
-| [带权 KV](local-semantics/weighted-message/kv-memory-learning-note.md) | KV 写入、描述与内容读取、位置及局部状态性质 |
-| [基础循环记忆](local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md) | affine／delta 的完整局部定义，循环候选共用的仿射复合 |
-| [固定逻辑时间短卷积](local-semantics/weighted-message/recurrent-memory/causal-convolution-learning-note.md) | 带权历史槽、当前读取、空档与弱事件；供完整循环候选复用的部件 |
-| [Gated DeltaNet](local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md) | 多头 Delta、短卷积、保留与写入门、输出归一化及完整局部绑定 |
-| [Mamba-2／SSD](local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md) | 分组状态、输入步长、标量转移、短卷积、直通与输出门的完整绑定 |
+| 输入怎样变成完整记录，保存什么可以继续 | [共同语义 §6—8](tide-learning-note.md#6-从输入历史到有限记录) |
+| 有限输入什么时候全部算完 | [TimedDAG](theory/graphs/timed-dag-region-selector-learning-note.md) 给出空间无环图上的末时刻上界和合法暴露 |
+| 什么条件下可以只按输入位置计算 | [SettleGraph](theory/graphs/settlegraph-learning-note.md) 用秩差时延和日程对齐保证每节点每位置至多一次处理 |
+| 如何一起计算多个时刻 | [分块求值](theory/evaluation/timed-dag-chunk-prefill-learning-note.md) 研究精确见证、完备性、阶段依赖和整窗条件 |
+| 加入反馈以后怎样求有限窗口 | [PositiveDelayGraph](theory/graphs/positive-delay-graph-finite-cut-learning-note.md) 给出在线关闭、反馈进展和强连通分量的边界 |
 
-recurrent-memory/ 汇集三份循环记忆候选教材及共用的短卷积部件。三份教材分别定义可独立绑定的状态与读取；接口和组合条件由共同架构给出，仿射复合的推导集中在[基础循环 §4.1](local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md#41-仿射复合)。
+按规格限制有 $\mathrm{SettleGraph}\subseteq\mathrm{TimedDAG}\subseteq\mathrm{PositiveDelayGraph}$。共同正时延规格允许反馈。TimedDAG 另需空间无环、各端口输入有限非空和输出端口集合非空。严格区域分层可以支持整窗求值，按位置单次结算还需时间对齐。具体记忆与评分选择不由图名决定。
 
-接收候选由 agg_mode 选择。[局部自注意力](local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)在同一节点的到达消息间进行带强度先验的多头读取，逐条加工后仍交付 $(r^{\mathrm{in}},u)$；它与历史 KV 读取和区域 Attention 评分分别定义。完整参考绑定见 [HB §1.1](instances/hb-multiscale-weighted-message.md#11-接收自注意力的完整替换)，规模表分别计入来源残差、两种轻量与加宽配置。
+### 构造和部件
 
-第一次阅读可先读共同架构 §1—5，理解一次接收到发送的过程。区域分配 §1—2 随后算出三个节点的发送强度，KV §1—5.1 继续完成同一例子的记忆与内容计算。走完这次计算后，读[评分篇](local-semantics/weighted-message/region-scoring-learning-note.md)和[分配篇 §4](local-semantics/weighted-message/region-allocation-learning-note.md#4-发送规则的其他选择)，了解各部件的具体构造与替换。
+[条件增量构造](constructions/conditional-contributions-learning-note.md)在固定汇合处使用系数，给出寻址、归一化、传播与计数。[持续带权构造](constructions/weighted-propagation-learning-note.md)把一套接收、写入、分配和广播规则组合起来，并证明相应的数值性质。两者都可以只用在一段。可以在同一段用二次分配决定增量，再让汇合点给另一条边发新的强度。
 
-学习矩阵记忆可先读基础循环。完整 Gated DeltaNet 与 SSD 使用短卷积部件，再定义自己的更新、描述与内容；它们填入同一套架构函数。
+| 要改变哪一步 | 函数与例子 |
+|---|---|
+| 收到什么，保留什么 | [接收聚合](components/reception-learning-note.md)区分按来源求和、来源残差和同刻自注意力 |
+| 谁保存过去 | [入口独有 KV](components/memory/kv-memory-learning-note.md#53-只在入口使用-kv)与[私有写入](constructions/building-a-network-learning-note.md#34-想让落选者记住输入) |
+| 用矩阵记住过去 | [基础循环](components/memory/affine-delta-learning-note.md)给出 affine、Delta 和有序仿射复合 |
+| 组合更长的记忆计算 | [固定时间短卷积](components/memory/causal-convolution-learning-note.md)为[Gated DeltaNet](components/memory/gated-delta-learning-note.md)和[SSD](components/memory/ssd-learning-note.md)提供部件 |
+| 比较所需的信息从哪里来 | [节点描述与区域评分](components/selection/region-scoring-learning-note.md)分开本地报告、共同查询和候选自注意力 |
+| 选多少人，给多少强度 | [区域分配](components/selection/region-allocation-learning-note.md)给出总量、阈值、节点与角色约束。[求解和分析](components/selection/allocation-analysis-learning-note.md)给出反向与极限 |
+| 哪条边收到什么 | [逐边发送](components/emission-learning-note.md)区分系数消费、强度、广播和缺席 |
+
+要顺读一套持续带权的计算，先读[带权构造 §1—5](constructions/weighted-propagation-learning-note.md)，再读[区域分配 §2](components/selection/region-allocation-learning-note.md#2-指定总量的一次分配)，最后用 [KV §5.1](components/memory/kv-memory-learning-note.md#51-从接收到输出)的同一组三个候选算到读出。带权构造 §6 的各项结论有自己的写入与控制条件。
+
+### 替换与计量
+
+- [来源与读出](theory/properties/provenance-and-readout.md)说明选择不同观察量时，哪些信息仍须保留。
+- [函数保持的扩展](theory/properties/function-preserving-growth.md)研究新增支路、内部细化及保序打包。
+- [容量、实际访问和有限通信](theory/properties/capacity-and-locality.md)分开连接、调用、唯一参数与实际消息。
+- [自适应查询下界](theory/evaluation/adaptive-routing-prefill-lower-bound.md)给出特定精确黑盒模型下的轮数限制。
 
 ## 语义应用
 
@@ -84,7 +78,7 @@ topologies/ 定义节点、区域、边、端口和时间。instances/ 引用拓
 | HB-Exchange 位交换 | [展开、分阶段交换与收拢](topologies/hb-exchange.md) | [Settle 三种空间图的共同主绑定](instances/hb-settle-weighted-message.md) |
 | LH-DAG／LH-PDG | [双侧层次、局部网格与可选反馈](topologies/lh-exploration.md) | [复用主局部候选的探索绑定](instances/lh-exploration-weighted-message.md) |
 
-选择一种拓扑和相容的局部函数即可形成新的绑定。单位强度传播、输入连续性、软硬极限与联合求值分别使用各自的前提。
+还要指定初态、参数身份、端口日程和读出，才能由拓扑与局部函数得到完整绑定。单位强度传播、输入连续性、软硬极限与联合求值分别使用各自的前提。
 
 原有全连接与 HB-Lattice 两份实例先给出完整的 KV 基础绑定，再从小图上的两个连续输入位置展开计算：[全连接例子](instances/fully-connected-layered-weighted-message.md#2-两层图上的两次输入)展示接收、状态、选择及下一层聚合；[HB 例子](instances/hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆)展示多区域分叉、稀疏邻域与汇合。随后分别讨论传播性质、可替换的局部绑定和计算量。
 
@@ -94,10 +88,11 @@ topologies/ 定义节点、区域、边、端口和时间。instances/ 引用拓
 
 | 入口 | 用途 |
 |---|---|
+| [接口索引](reference/semantic-interface-index.md)与[规格核对](reference/model-specification.md) | 数学对象、函数签名、调用标签和切面返回 |
 | [研究意图与探索路径](memos/design/design-requirements-and-architecture.md) | 意图与机制的多对多关系、语义与应用的支撑、启发和后续探索；保留计算例子与有界通信推导 |
-| [架构选择](memos/design/architecture-design-space.md)与[容量及通信](memos/mathematics/capacity-and-locality.md) | 三类功能、可改变的职责、参数访问和实际依赖范围 |
+| [架构选择](memos/design/architecture-design-space.md)与[容量及通信](theory/properties/capacity-and-locality.md) | 三类功能、可改变的职责、参数访问和实际依赖范围 |
 | [阶段回传审阅](records/reviews/2026-12-28-language-model-signals.md)与[外部参照](memos/background/conditional-computation.md) | 研究判断所依据的样本、论文和解释边界 |
-| [首次展示讲述脚本](presentations/design-introduction/script.md) | 从 Transformer 残差到显式 MoE，再展开局部网络、历史与接口；数值源和附页各有明确归属 |
+| [从一条边到一张网络](presentations/design-introduction/script.md) | 用同一张图讲清到达、选择、记忆与分配，接长、绕回，再让两条通路交换消息 |
 | [展示材料](presentations/design-introduction/README.md) | 可逐步推进的离线 HTML、PDF、画面预览与讲者备注 |
 | [教学图集](figures/README.md) | 节点与区域、P/S/U/F、带权消息与局部模块图，以及定义出处与绘图源文件 |
 | [主干比较绑定与尺寸阶梯](instances/backbone-comparison.md) | FC／HB 的统一局部绑定、独立／共享、二次幂预算、合理维度及可复算规模表 |

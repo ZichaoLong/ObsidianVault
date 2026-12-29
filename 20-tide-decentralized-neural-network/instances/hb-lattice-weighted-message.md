@@ -13,7 +13,7 @@ tags:
 
 # HB-Lattice 上的带权消息实例
 
-本文在 [HB-Lattice 拓扑](../topologies/hb-lattice.md)上绑定[共同局部架构](../local-semantics/weighted-message/architecture-learning-note.md)，给出 KV、稠密发送与混合记忆实例。候选传播、发送强度和计算量由图与所选函数共同决定；[全连接分层实例](fully-connected-layered-weighted-message.md)提供另一种拓扑下的组合。
+本文在 [HB-Lattice 拓扑](../topologies/hb-lattice.md)上绑定[带权传播构造](../constructions/weighted-propagation-learning-note.md)，给出 KV、稠密发送与混合记忆实例。候选传播、发送强度和计算量由图与所选函数共同决定；[全连接分层实例](fully-connected-layered-weighted-message.md)提供另一种拓扑下的组合。
 
 ## 1. 完整的 KV 基础绑定
 
@@ -21,7 +21,7 @@ tags:
 
 取拓扑定义中的 $b,h,n,N$、区域关系 $\mathcal H_\ell$ 与偏移集 $\mathcal D_\ell$，沿用节点、区域、边 $e_{\ell,\omega,\omega',s,a}$、端口及日程，$L=2h+1,D=L+2$。全部实例在一次运行中保持空间图和时间。
 
-以下定义一族 KV 基线，记忆描述和区域评分允许逐区域选择。表中的函数由共同架构及模块教材给定。
+以下定义一族 KV 基线，记忆描述和区域评分允许逐区域选择。表中的函数由带权构造及模块教材给定。
 
 | 对象 | 基线固定的选择 | 仍需给定的参数及范围 |
 |---|---|---|
@@ -33,11 +33,11 @@ tags:
 | 窗口与位置 | §1.2 的位置尺度与衰减换算 | 逐区域的窗口、短期衰减、Read 与 Full 旋转参数 |
 | 外部边界 | §1.4 的单位入口和残差读出 | 内容序列 $h_t$、读出矩阵与尺度 |
 
-本节给出基础绑定所需的选择、来源映射与外部边界。每个完整参数取值确定一个模型；第 2 节给出具体取值及运行，第 3 节推导传播性质，第 4 节给出其他局部选择及各例的最终绑定。相连节点共用载荷宽度，描述与评分按共同架构的组合条件检查相容性。
+本节给出基础绑定所需的选择、来源映射与外部边界。每个完整参数取值确定一个模型；第 2 节给出具体取值及运行，第 3 节推导传播性质，第 4 节给出其他局部选择及各例的最终绑定。相连节点共用载荷宽度，描述与评分按带权构造的组合条件检查相容性。
 
 ### 1.2 KV 的位置、窗口与衰减
 
-采用 [KV 教材的时间换算](../local-semantics/weighted-message/kv-memory-learning-note.md#附录-b输入位置与逻辑时间的换算)。对第 $\ell$ 层节点取 $o_v^{\mathrm{pos}}=\ell,s_v^{\mathrm{pos}}=D$，即
+采用 [KV 教材的时间换算](../components/memory/kv-memory-learning-note.md#附录-b输入位置与逻辑时间的换算)。对第 $\ell$ 层节点取 $o_v^{\mathrm{pos}}=\ell,s_v^{\mathrm{pos}}=D$，即
 
 $$
 \operatorname{Pos}_{v_{\ell,\omega,s}}(\theta)=\frac{\theta-\ell}{D},
@@ -62,7 +62,7 @@ $$
 
 ### 1.4 输入、读出与任务
 
-给定只依赖输入前缀的 $h_t\in\mathbb R^d$，在所有入口注入 $x_{i_s}(t)=(1,h_t)$。记完整输出记录为 $Z$，采用共同架构的 ReadOut。取 $W_{\mathrm{out}}\in\mathbb R^{d\times d}$、$\alpha_{\mathrm{out}}\ge0$，定义输出槽与读出
+给定只依赖输入前缀的 $h_t\in\mathbb R^d$，在所有入口注入 $x_{i_s}(t)=(1,h_t)$。记完整输出记录为 $Z$，采用带权构造的 ReadOut。取 $W_{\mathrm{out}}\in\mathbb R^{d\times d}$、$\alpha_{\mathrm{out}}\ge0$，定义输出槽与读出
 
 $$
 \begin{aligned}
@@ -161,7 +161,7 @@ $$
 | 某区域使用固定总强度 Attention | 由 §3.1，该区域有正接收，故发送总强度为 $1$ |
 | 直接 Attention 或其他混合组合 | §3.1 保证每区有正发送；总强度按各区域所选函数计算 |
 
-区域内的候选可只占一小部分，具体节点随上游选择与邻域变化。正温度运行中，单节点接收强度和写入权重可以小于 $1$；KV 节点的缓存长度也可不同。全图采用三种约束分配时，单节点弱接收与区域发送总量至少为 $1$ 可以同时成立，区域内可调整的分配范围由[区域分配的可行集与求解](../local-semantics/weighted-message/region-allocation-learning-note.md#41-约束分配) 判断。
+区域内的候选可只占一小部分，具体节点随上游选择与邻域变化。正温度运行中，单节点接收强度和写入权重可以小于 $1$；KV 节点的缓存长度也可不同。全图采用三种约束分配时，单节点弱接收与区域发送总量至少为 $1$ 可以同时成立，区域内可调整的分配范围由[区域分配的可行集与求解](../components/selection/region-allocation-learning-note.md#41-约束分配) 判断。
 
 ### 3.3 全部节点激活的条件
 
@@ -244,9 +244,9 @@ $$
 
 | 记忆 | 状态形状与参数 |
 |---|---|
-| [affine／delta](../local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md) | $d_k=d_m=64$，两种时间尺度，短期率 $\bar\lambda_{\mathrm{short}}/D$，$\bar\lambda_{\mathrm{short}}>0$，长期率零 |
-| [gated_delta](../local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md) | $4$ 头，$d_k=64,d_m=128$，矩阵被动率零，qk_eps=$10^{-6}$ |
-| [ssd](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md) | $4$ 头、$1$ 组，$d_k=64,d_m=128$，矩阵被动率零 |
+| [affine／delta](../components/memory/affine-delta-learning-note.md) | $d_k=d_m=64$，两种时间尺度，短期率 $\bar\lambda_{\mathrm{short}}/D$，$\bar\lambda_{\mathrm{short}}>0$，长期率零 |
+| [gated_delta](../components/memory/gated-delta-learning-note.md) | $4$ 头，$d_k=64,d_m=128$，矩阵被动率零，qk_eps=$10^{-6}$ |
+| [ssd](../components/memory/ssd-learning-note.md) | $4$ 头、$1$ 组，$d_k=64,d_m=128$，矩阵被动率零 |
 
 Gated DeltaNet 与 SSD 共同取 output_norm_eps=$10^{-5}$，摘要短期率 $\log2/D$、长期率零，conv_size=4、conv_stride=$D$。全部有限矩阵、偏置、门参数、卷积系数及残差尺度按所选模块定义给出。新的 Mem 与当前特征接入原评分构造；消息宽度仍为 $512$，描述宽度仍为 $32$。循环区域使用自身的时钟与状态参数，KV 的窗口和 RoPE 字段只用于其余 KV 区域。
 
@@ -254,20 +254,20 @@ HB 的节点可能在一些位置没有接收。短卷积仍按 $t,t-1,t-2,t-3$ 
 
 候选传播和消息计数公式只依赖图与实际发送，§3 和第 6 节的相应结论继续成立。更换记忆可以改变评分、激活者和实际路径，计数按新运行确定。缓存长度只描述 KV 区域；循环矩阵与短卷积具有固定大小，并在全部正接收候选上更新。区域 query 只要求描述类型相容，不要求不同区域有相同状态空间。
 
-按层取得完整驱动后，调用各区域自己的状态与 Full 契约。带短卷积的模块先求卷积，随后求矩阵递归。消息宽度、描述类型和拓扑时间均匹配，组合是合法 SettleGraph，并保留正典切面继续。数值性质应用共同架构 §6，各记忆分别提供局部引理。
+按层取得完整驱动后，调用各区域自己的状态与 Full 契约。带短卷积的模块先求卷积，随后求矩阵递归。消息宽度、描述类型和拓扑时间均匹配，组合是合法 SettleGraph，并保留正典切面继续。数值性质应用带权构造 §6，各记忆分别提供局部引理。
 
 ### 4.4 指定总量与区域阈值
 
-本例的七层图与共同尺寸取 §4.2 的表。记忆布局选择七层 KV，或仅在层 $4$ 使用循环记忆；KV 的读取、窗口和位置使用 §4.2 的表，循环的 state 与参数使用 §4.3。全部区域取 cat，层 $4$ 使用 ind，其余层使用 att 评分及记忆与统计 key。发送参数取 gamma_max=$2$、region_control_width=$32$、$d_r=32$、quad、$k_j=2$、$K_j=64$，各区域给定正温度。Describe 使用[区域分配 §2.3](../local-semantics/weighted-message/region-allocation-learning-note.md#23-节点评分与节点描述)、[评分篇 §6.3](../local-semantics/weighted-message/region-scoring-learning-note.md#63-扩展节点描述)的相应 $D^{\mathrm{reg,ind}}$／$D^{\mathrm{reg,att}}$，att 固定 query_weight=received，逐节点 send_gain 不参与。
+本例的七层图与共同尺寸取 §4.2 的表。记忆布局选择七层 KV，或仅在层 $4$ 使用循环记忆；KV 的读取、窗口和位置使用 §4.2 的表，循环的 state 与参数使用 §4.3。全部区域取 cat，层 $4$ 使用 ind，其余层使用 att 评分及记忆与统计 key。发送参数取 gamma_max=$2$、region_control_width=$32$、$d_r=32$、quad、$k_j=2$、$K_j=64$，各区域给定正温度。Describe 使用[区域分配 §2.3](../components/selection/region-allocation-learning-note.md#23-节点评分与节点描述)、[评分篇 §6.3](../components/selection/region-scoring-learning-note.md#63-扩展节点描述)的相应 $D^{\mathrm{reg,ind}}$／$D^{\mathrm{reg,att}}$，att 固定 query_weight=received，逐节点 send_gain 不参与。
 
 | 发送函数 | region_control_mode=fixed | region_control_mode=context |
 |---|---|---|
 | regional_total | total_fraction=$1/2$，零证据 | 给定节点证据构造与总量头 |
 | regional_threshold | eta=$0$，零证据 | 给定节点证据构造与阈值头 |
 
-context 分支逐区域选择 `region_evidence=cat`／grouped，未另声明时取 cat；grouped 沿用 $d_{\mathrm{sel}}=32$，给定评分篇 §2 的证据编码与评分篇 §4.1 的输出参数，局部评分与区域评分按本节的层别给定。fixed 不使用 `region_evidence`。每个区域选择一行及一种控制形式，并给定对应全部有限参数，即得到完整绑定。指定总量按区域教材 §2.2 产生 $B_j$ 并调用 §4.1.1；区域阈值按该教材 §4.1.2 产生 $\eta_j$ 并完成分配；其余函数按共同架构计算。
+context 分支逐区域选择 `region_evidence=cat`／grouped，未另声明时取 cat；grouped 沿用 $d_{\mathrm{sel}}=32$，给定评分篇 §2 的证据编码与评分篇 §4.1 的输出参数，局部评分与区域评分按本节的层别给定。fixed 不使用 `region_evidence`。每个区域选择一行及一种控制形式，并给定对应全部有限参数，即得到完整绑定。指定总量按区域教材 §2.2 产生 $B_j$ 并调用 §4.1.1；区域阈值按该教材 §4.1.2 产生 $\eta_j$ 并完成分配；其余函数按带权构造计算。
 
-由 §3.2，各区域 $b_j^{\mathrm{recv}}=1$，而节点接收与 $\mu_v^{\max}$ 可不相同。指定总量的固定比例给出 $B_j=(1+\min(2,\sum_v\mu_v^{\max}))/2$；区域头能否调节取决于区间是否有余量。阈值候选允许总和在同一区间内由评分与阈值共同确定。局部弱接收的数值例子见[区域分配 §5.3](../local-semantics/weighted-message/region-allocation-learning-note.md#53-弱接收的发送范围)。
+由 §3.2，各区域 $b_j^{\mathrm{recv}}=1$，而节点接收与 $\mu_v^{\max}$ 可不相同。指定总量的固定比例给出 $B_j=(1+\min(2,\sum_v\mu_v^{\max}))/2$；区域头能否调节取决于区间是否有余量。阈值候选允许总和在同一区间内由评分与阈值共同确定。局部弱接收的数值例子见[区域分配 §5.3](../components/selection/region-allocation-learning-note.md#53-弱接收的发送范围)。
 
 两个候选均保持接收趋零时本节点发送趋零。正温度支持取决于正则；零温比较保留各自的区域头及描述，按 §5.3 区分目标。控制证据不会增加节点记忆或区域持久状态。
 
@@ -277,7 +277,7 @@ context 分支逐区域选择 `region_evidence=cat`／grouped，未另声明时�
 
 本例的七层图与共同尺寸取 §4.2 的表，记忆布局选择七层 KV，或仅在层 $4$ 使用循环记忆。KV 的读取、窗口与位置取 §4.2，循环的 state 与参数取 §4.3。所有区域使用 cat 局部评分，隐藏宽度 $d_r=32$。
 
-在选定区域取 `region_score=att`、`region_key=content`、`alpha_loc=alpha_sel`=$1$、`query_weight=received`，$d_r=d_{\mathrm{sel}}=32$；描述使用 $D^{\mathrm{reg,att}}$，给定[评分篇 §6](../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)的当前内容投影、独立内容 key 编码，以及评分篇 §6.4 的区域 query 参数。其余区域中，层 $4$ 使用 ind 与 $D^{\mathrm{reg,ind}}$，其他层使用 att、记忆与统计 key 及 $D^{\mathrm{reg,att}}$；所有 att 的 query 权重取 received。
+在选定区域取 `region_score=att`、`region_key=content`、`alpha_loc=alpha_sel`=$1$、`query_weight=received`，$d_r=d_{\mathrm{sel}}=32$；描述使用 $D^{\mathrm{reg,att}}$，给定[评分篇 §6](../components/selection/region-scoring-learning-note.md#6-区域-attention-评分)的当前内容投影、独立内容 key 编码，以及评分篇 §6.4 的区域 query 参数。其余区域中，层 $4$ 使用 ind 与 $D^{\mathrm{reg,ind}}$，其他层使用 att、记忆与统计 key 及 $D^{\mathrm{reg,att}}$；所有 att 的 query 权重取 received。
 
 每个区域的发送独立选择指定总量或区域阈值，控制参数使用 §4.4 的控制表：`gamma_max`=$2$、$d_{\mathrm{reg}}=32$、$k_j=2$，fixed 使用表中的固定值；context 逐区域选择 cat／grouped 证据，并给定证据及头参数，未另声明时取 cat。正温度分配取 quad、$K_j=64$；显式使用配对函数时，指定总量零温分配仍取 $K_j=64$，区域阈值硬选择取 $K_j=2$。各函数的温度参数按其定义给定。
 
@@ -299,13 +299,13 @@ context 分支逐区域选择 `region_evidence=cat`／grouped，未另声明时�
 
 ### 5.3 数值性质的附加条件
 
-固定 $\mathcal H_\ell,\mathcal D_\ell$、区域、时间和局部配置后，数值性质应用[共同架构 §6](../local-semantics/weighted-message/architecture-learning-note.md#6-数值性质的组合)。KV 与循环模块分别验证状态条件，区域控制按分析篇 §3 核对。有限时间的组合结论覆盖本实例的稀疏邻域。
+固定 $\mathcal H_\ell,\mathcal D_\ell$、区域、时间和局部配置后，数值性质应用[带权构造 §6](../constructions/weighted-propagation-learning-note.md#6-数值性质的组合)。KV 与循环模块分别验证状态条件，区域控制按分析篇 §3 核对。有限时间的组合结论覆盖本实例的稀疏邻域。
 
-全图采用指定总量时，使用[分析篇 §2.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#22-指定总量的零温分配)：在各次线性最优解唯一的条件下收敛到自身零温运行；quad 与固定 $\alpha>1$ 的 ent 同样可在充分小正温度精确达到它。该运行可能发送小数强度，不能据外部单位输入推出后续节点上限二元。
+全图采用指定总量时，使用[分析篇 §2.2](../components/selection/allocation-analysis-learning-note.md#22-指定总量的零温分配)：在各次线性最优解唯一的条件下收敛到自身零温运行；quad 与固定 $\alpha>1$ 的 ent 同样可在充分小正温度精确达到它。该运行可能发送小数强度，不能据外部单位输入推出后续节点上限二元。
 
-全图采用区域阈值时，单位输入软硬关系使用[分析篇 §2.4](../local-semantics/weighted-message/allocation-analysis-learning-note.md#24-区域阈值与单位强度硬选择)；全图采用节点增益与固定阈值分配时使用[分析篇 §2.5](../local-semantics/weighted-message/allocation-analysis-learning-note.md#25-节点增益与固定阈值的硬化)。若全部区域采用 quad 或固定 $\alpha>1$ 的 ent，且对应硬运行满足评分条件，则在本实例的单位外部输入、固定参数和有限时间范围内，充分小正温度使完整记录及切面继续状态精确等于硬运行。所需温度界按该次硬运行确定。
+全图采用区域阈值时，单位输入软硬关系使用[分析篇 §2.4](../components/selection/allocation-analysis-learning-note.md#24-区域阈值与单位强度硬选择)；全图采用节点增益与固定阈值分配时使用[分析篇 §2.5](../components/selection/allocation-analysis-learning-note.md#25-节点增益与固定阈值的硬化)。若全部区域采用 quad 或固定 $\alpha>1$ 的 ent，且对应硬运行满足评分条件，则在本实例的单位外部输入、固定参数和有限时间范围内，充分小正温度使完整记录及切面继续状态精确等于硬运行。所需温度界按该次硬运行确定。
 
-混合不同发送函数时，逐区域验证共同架构的局部极限条件。
+混合不同发送函数时，逐区域验证带权构造的局部极限条件。
 
 硬选择每个区域每位置激活 $1$ 至 $k_j$ 个候选，激活者随输入和历史改变。既有空间边可在其他位置继续使用。连接较丰富的 HB 和较稀疏的 HB 各自在自己的固定图上使用同一结论。永久删边改变空间图；在同一图上，局部选择决定各次实际使用的边。
 
@@ -328,9 +328,9 @@ $$
 \tag{4}
 $$
 
-其中 $\Delta_\ell$ 为该层最大出度。显式保留零 Full 及零广播会产生额外候选。满足[共同架构命题 1](../local-semantics/weighted-message/architecture-learning-note.md#62-零消息与正温度输入)的组合保持消息投影、有效状态和 ReadOut，候选与消息计数须按实际计算规则重算。
+其中 $\Delta_\ell$ 为该层最大出度。显式保留零 Full 及零广播会产生额外候选。满足[带权构造命题 1](../constructions/weighted-propagation-learning-note.md#62-零消息与正温度输入)的组合保持消息投影、有效状态和 ReadOut，候选与消息计数须按实际计算规则重算。
 
-含固定总强度 uniform Attention 的混合组合须保留消息存在掩码：缺席槽只作张量填充，不产生真实候选。把缺席改为存在的零强度消息，可能改变下游份额与前向结果；各发送函数的适用范围见[性质对照](../local-semantics/weighted-message/allocation-analysis-learning-note.md#31-零接收与正温度连续性)。
+含固定总强度 uniform Attention 的混合组合须保留消息存在掩码：缺席槽只作张量填充，不产生真实候选。把缺席改为存在的零强度消息，可能改变下游份额与前向结果；各发送函数的适用范围见[性质对照](../components/selection/allocation-analysis-learning-note.md#31-零接收与正温度连续性)。
 
 ### 6.2 硬选择与稠密运行的计数
 
@@ -364,7 +364,7 @@ $$
 
 因此父邻域重叠和其他注入会削弱这项节约。式 (6) 是保持其他发送者不变的覆盖比较；实际选择须保留本区域的至少一个激活者，撤去唯一激活者时必须另选节点，其邻域也须计入。后续内容、评分和选择也可能改变，整图总工作量不能由单个发送强度的变化直接判定为单调下降。
 
-当前已收到消息的节点，即使未激活，仍完成本次准备并保留写入。Read、选择与下游工作按共同架构附录 S.2 分类，具体状态和算术成本由所选记忆模块确定。
+当前已收到消息的节点，即使未激活，仍完成本次准备并保留写入。Read、选择与下游工作按带权构造附录 S.2 分类，具体状态和算术成本由所选记忆模块确定。
 
 本实例的训练对照见 [可选研究问题与对照](../memos/training/weighted-message-research-questions.md)，图、局部函数与继续记录的程序对应见 [实现核对](../reference/weighted-message-implementation-checks.md)。
 
@@ -374,6 +374,6 @@ $$
 
 固定尺度的稠密区域 Attention 使用 region_score=att、alpha_loc=0、alpha_sel=1 及固定正 allocation_temperature。发送可取 unit_attention、direct_attention、pooled_attention 或约束 Shannon；它们在弱接收处按第 4.1 节产生不同结果。unit_attention 的 allocation_base 为 uniform／mu，direct_attention 为 mu／received，pooled_attention 固定 mu。
 
-第 4.4 节使用 regional_total／regional_threshold，配套区域描述与 region_control_mode=fixed／context；固定控制分别读取 total_fraction 或 eta，上下文控制读取区域头并按 region_evidence 选择 cat／grouped 证据。region_control_width=$32$，gamma_max=$2$；att 使用 received，send_gain、allocation_base 不参与。其余取值和参数生效范围统一见[分析篇附录 S.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)。
+第 4.4 节使用 regional_total／regional_threshold，配套区域描述与 region_control_mode=fixed／context；固定控制分别读取 total_fraction 或 eta，上下文控制读取区域头并按 region_evidence 选择 cat／grouped 证据。region_control_width=$32$，gamma_max=$2$；att 使用 received，send_gain、allocation_base 不参与。其余取值和参数生效范围统一见[分析篇附录 S.1](../components/selection/allocation-analysis-learning-note.md#s1-配置名称)。
 
 第 4.5 节在继承的区域控制配置上采用 content key 与非零局部评分，完整替换字段由该节给出；记忆与区域证据继续独立绑定。

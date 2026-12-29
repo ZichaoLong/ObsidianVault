@@ -35,6 +35,6 @@ $$
 
 LH-PDG 保留上述全部节点和边，再对每个 hub 加 $H^O_{a,p}\to H^I_{a,p}$，时延为 1。根的两条桥已形成正时延环；因此空间图不再是 DAG。可选的其他双向几何边不在本版本中暗含。
 
-给定有限切面 $[a,b)$，使用[PDG 正典](../positive-delay-graph-finite-cut-learning-note.md)求有限事件记录；所有时延至少 1，空间图与输入有限，区间求值有限。继续必须保留在途消息和节点状态。固定通过的根可在输入停止后继续活动，所以不以“等全网静止”定义切面结束，也不承诺稳定批大小。
+给定有限切面 $[a,b)$，使用[PDG 正典](../theory/graphs/positive-delay-graph-finite-cut-learning-note.md)求有限事件记录；所有时延至少 1，空间图与输入有限，区间求值有限。继续必须保留在途消息和节点状态。固定通过的根可在输入停止后继续活动，所以不以“等全网静止”定义切面结束，也不承诺稳定批大小。
 
 节点和大部分连接由 DAG／PDG 共用，新增反馈边是明确的比较差异；区域和局部函数可保持一致。可参考[完整局部绑定](../instances/lh-exploration-weighted-message.md)及[构图核对](../examples/hb_lh_checks.py)。

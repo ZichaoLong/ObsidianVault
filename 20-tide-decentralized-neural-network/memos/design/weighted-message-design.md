@@ -10,17 +10,17 @@ tags:
 
 # 带权消息架构的设计空间与取舍
 
-希望获得哪些能力、为什么探索这些方向，见[研究意图与探索路径](design-requirements-and-architecture.md)；本页展开带权支线内的机制选择与取舍。局部教材定义函数，本页分析它们能提供什么支持，实际在何处采用则由[拓扑与实例](../../instances/README.md)绑定。
+希望获得哪些能力、为什么探索这些方向，见[研究意图与探索路径](design-requirements-and-architecture.md)；本页展开带权传播构造内的机制选择与取舍。局部教材定义函数，本页分析它们能提供什么支持，实际在何处采用则由[拓扑与实例](../../instances/README.md)绑定。
 
 当前主干实例的实现入口是[三组主绑定](../../instances/hb-multiscale-weighted-message.md#2-两类记忆与三个主候选)：K 全用 KV／sum，S 全用 SSD／state，X 在普通节点用 KV、hub 用 SSD。评分使用共同编码与区域 self_attention；分配主对照收敛为 received 下界的角色 quad、同边界 Shannon 与 pool，完整采用见[主干比较](../../instances/backbone-comparison.md)。参数使用[独立、区域共享、层级共享三档](../../instances/parameter-profiles.md)。下文保留更广的可选设计空间，供具体问题需要时展开；主候选也无需穷举所有组合。
 
-本文从整体阅读局部架构：哪些信息被保存，哪些量参与评分与发送，哪些计算能省去，以及改变依赖可能得到什么、失去什么。共同定义见[局部架构](../../local-semantics/weighted-message/architecture-learning-note.md)，分配见[区域教材](../../local-semantics/weighted-message/region-allocation-learning-note.md)，记忆分别见 [KV](../../local-semantics/weighted-message/kv-memory-learning-note.md)、[基础循环](../../local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md)、[Gated DeltaNet](../../local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md)与 [SSD](../../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md)。
+本文从整体阅读局部架构：哪些信息被保存，哪些量参与评分与发送，哪些计算能省去，以及改变依赖可能得到什么、失去什么。共同定义见[带权传播构造](../../constructions/weighted-propagation-learning-note.md)，分配见[区域教材](../../components/selection/region-allocation-learning-note.md)，记忆分别见 [KV](../../components/memory/kv-memory-learning-note.md)、[基础循环](../../components/memory/affine-delta-learning-note.md)、[Gated DeltaNet](../../components/memory/gated-delta-learning-note.md)与 [SSD](../../components/memory/ssd-learning-note.md)。
 
 局部选择与拓扑共同支持研究意图。例如，传播摘要既依赖聚合和记忆，也依赖收集与发送到哪些位置；让 hub 在正接收时持续参与，可以通过单节点区域的既有约束分配，也可以通过共同区域中的角色边界实现。同一意图因此有多种构造，某项局部机制的作用需放回完整绑定判断。HB／LH 的具体安排及替代方案见[主干候选的形成与取舍](../../instances/backbone-design.md)。
 
 数学性质提供设计边界，机制分析提供选择理由，任务表现仍依赖完整模型与训练。一个值得保持的研究判断是：保留任务需要的内容与历史依赖，同时减少一个量兼任多个控制作用的情况。它可以随实验结果逐步加强、减弱或修改。复杂耦合、计算成本和失败配置可能使某些判断长期无法被独立检验；未检验不等于已证伪，也不等于已验证。
 
-表中的能力对应已定义函数；优势与困难是由信息和导数结构作出的机制分析。整网性质的充分条件见[共同组合定理](../../local-semantics/weighted-message/architecture-learning-note.md#6-数值性质的组合)，各发送函数的适用范围见分析篇 §2—3。外部实验依据集中在第 8 节，具体比较与观测由研究问题文档负责。
+表中的能力对应已定义函数；优势与困难是由信息和导数结构作出的机制分析。整网性质的充分条件见[共同组合定理](../../constructions/weighted-propagation-learning-note.md#6-数值性质的组合)，各发送函数的适用范围见分析篇 §2—3。外部实验依据集中在第 8 节，具体比较与观测由研究问题文档负责。
 
 ## 1. 从整体看各个选择
 
@@ -45,13 +45,13 @@ tags:
 | 发送分配 | 所需评分及接收相关量 $\to(c_v)_v$ | 约束分配、直接 Attention、固定总强度 Attention、总量缩放 Attention、按比例分配或硬选择 |
 | 完整计算 Full | 新状态、当前内容、正发送强度 $c_v$ $\to$ 逐边与逐端口值族 | 所选模块计算内容 $G_v$，广播载荷 $(c_v,G_v)$，决定下游的接收 |
 
-例如“KV＋时间摘要＋拼接评分＋独立评分＋拼接区域证据＋上下文指定总量＋二次正则”选择了一套函数，再给定参数、初态和图即可形成完整模型。把时间摘要换为内容检索，改变 Mem 的取得方式；把独立评分换为区域 Attention 评分，要同时扩充 Describe 的输出与 SelStep 的输入；把拼接证据换为分组证据，保留证据向量的类型，改用独立的分组编码；把指定总量换为直接 Attention，保留局部评分，改用相应的节点增益描述和份额到 $c_v$ 的函数。各替换的类型与数值性质分别按共同架构检查。
+例如“KV＋时间摘要＋拼接评分＋独立评分＋拼接区域证据＋上下文指定总量＋二次正则”选择了一套函数，再给定参数、初态和图即可形成完整模型。把时间摘要换为内容检索，改变 Mem 的取得方式；把独立评分换为区域 Attention 评分，要同时扩充 Describe 的输出与 SelStep 的输入；把拼接证据换为分组证据，保留证据向量的类型，改用独立的分组编码；把指定总量换为直接 Attention，保留局部评分，改用相应的节点增益描述和份额到 $c_v$ 的函数。各替换的类型与数值性质分别按带权构造检查。
 
 节点增益描述的区域 Attention 可按 $\mu_v$ 或 $w_v$ 汇集 query；两个区域控制候选按 $w_v$ 汇集。配置名 mu 对应前者，received 对应后者；在直接 Attention 的份额中使用这两个配置值时，也分别表示这两个量。它们对增益学习通路的影响见 §3。完整运行可对照[全连接的两次输入](../../instances/fully-connected-layered-weighted-message.md#2-两层图上的两次输入)与 [HB 的分叉汇合](../../instances/hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆)。
 
 ### 1.1 同刻消息在压缩前的合作
 
-接收阶段新增的[局部自注意力](../../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)回应“在最终压缩前，让一条消息的加工取决于其他同刻消息”的需求。原来源残差随后也可通过记忆与 Full 的非线性形成共同作用；两种构造比较的是有限表示和计算预算下的交互方式，不是是否完全具有非线性。
+接收阶段新增的[局部自注意力](../../components/reception-learning-note.md#23-同刻消息的局部自注意力)回应“在最终压缩前，让一条消息的加工取决于其他同刻消息”的需求。原来源残差随后也可通过记忆与 Full 的非线性形成共同作用；两种构造比较的是有限表示和计算预算下的交互方式，不是是否完全具有非线性。
 
 新候选先以强度为先验逐消息读取，再作残差和来源非线性，最终仍压成一个 $u$。它可以让 Hub 背景影响细节加工，也适用于普通消息之间的一致、互补或冲突关系。信息是否抵达取决于拓扑；只有单条消息时没有消息间交互。它不预先保证学到有效摘要，也不无损保留来源。
 
@@ -111,7 +111,7 @@ GDN 与 SSD 的短卷积按固定逻辑时间取槽，并以 $w$ 写入历史；
 
 ### 3.1 指定总量与区域阈值
 
-两者都表达区域共同调节发送、评分决定相对分工。定义分别见区域教材的[指定总量](../../local-semantics/weighted-message/region-allocation-learning-note.md#2-指定总量的一次分配)与[区域阈值](../../local-semantics/weighted-message/region-allocation-learning-note.md#412-区域阈值分配)。相同的节点上限保护弱输入边界，相同的接收加权摘要提供区域内容与记忆证据；两者都只求一个总量乘子。
+两者都表达区域共同调节发送、评分决定相对分工。定义分别见区域教材的[指定总量](../../components/selection/region-allocation-learning-note.md#2-指定总量的一次分配)与[区域阈值](../../components/selection/region-allocation-learning-note.md#412-区域阈值分配)。相同的节点上限保护弱输入边界，相同的接收加权摘要提供区域内容与记忆证据；两者都只求一个总量乘子。
 
 | 方面 | 指定总量 | 区域阈值 |
 |---|---|---|
@@ -168,7 +168,7 @@ GDN 与 SSD 的短卷积按固定逻辑时间取槽，并以 $w$ 写入历史；
 
 ### 4.2 区域证据
 
-上下文区域控制需要节点提供向量，再按接收汇集，用于判断发送总量或共同阈值。[评分篇 §4](../../local-semantics/weighted-message/region-scoring-learning-note.md#4-区域证据)给出两种同型构造：
+上下文区域控制需要节点提供向量，再按接收汇集，用于判断发送总量或共同阈值。[评分篇 §4](../../components/selection/region-scoring-learning-note.md#4-区域证据)给出两种同型构造：
 
 | 区域证据 | 有利特性 | 限制与代价 |
 |---|---|---|
@@ -196,7 +196,7 @@ GDN 与 SSD 的短卷积按固定逻辑时间取槽，并以 $w$ 写入历史；
 
 ### 4.4 记忆 key 与统计信息
 
-[评分篇 §6](../../local-semantics/weighted-message/region-scoring-learning-note.md#6-区域-attention-评分)给出两种 key，均用于与同一个区域 query 匹配，并可配合 cat 或 match 局部评分：
+[评分篇 §6](../../components/selection/region-scoring-learning-note.md#6-区域-attention-评分)给出两种 key，均用于与同一个区域 query 匹配，并可配合 cat 或 match 局部评分：
 
 | 记忆 key | 所保留的作用 | 取舍 |
 |---|---|---|
@@ -222,7 +222,7 @@ Mem 已有自己的读取过程：KV qry 和循环 state 先由当前内容读�
 
 ### 4.5 共同编码与候选之间的关系
 
-[encoded／self_attention](../../local-semantics/weighted-message/region-scoring-learning-note.md#7-共同编码与候选自注意力)回应两个问题：减少评分、key 和可选证据各自重复处理同一信息；让区域在决定份额前看到各候选之间的关系。节点先由 $f_v$ 得到有界 $z_v^E$，局部头保留自己的判断；区域每个候选产生 query，读取其他候选的编码，逐候选非线性后增加关系分数。可选的总量证据也能从该编码产生，但主绑定没有启用总量头。
+[encoded／self_attention](../../components/selection/region-scoring-learning-note.md#7-共同编码与候选自注意力)回应两个问题：减少评分、key 和可选证据各自重复处理同一信息；让区域在决定份额前看到各候选之间的关系。节点先由 $f_v$ 得到有界 $z_v^E$，局部头保留自己的判断；区域每个候选产生 query，读取其他候选的编码，逐候选非线性后增加关系分数。可选的总量证据也能从该编码产生，但主绑定没有启用总量头。
 
 旧流程为“局部网络给分、当前内容汇成一个 query、逐节点记忆 key 匹配”；新流程为“共同编码给本地分数、每个候选读取整区描述、关系修正后再分配”。原 att 的一次汇集较便宜，且可独立保留评分与 key 表示；新流程减少独立编码和配置，同时让一个候选的记忆直接改变另一个候选的评分。代价是共同表示可能成为压缩瓶颈，不同用途的梯度会共同改变它；成对读取还增加区域工作。没有依据认为共享表示或更强关系网络普遍更优，当前采用是结构与实现范围上的选择。
 
@@ -232,7 +232,7 @@ Mem 已有自己的读取过程：KV qry 和循环 state 先由当前内容读�
 
 ## 5. 发送规则的取舍
 
-发送函数使用接收相关量及所需评分，产生控制 $c_v$；正分量对应本次激活节点。约束优化先选指定总量、区域阈值或节点增益与固定阈值分配，再选择正则；下表的约束行比较正则本身，区域控制的区别见 §3.1。Attention 规则共用归一化份额，分别定义如何变为发送强度。按比例分配不使用评分，硬选择单独给出激活集合。完整函数与性质见[区域分配教材](../../local-semantics/weighted-message/region-allocation-learning-note.md#51-从所选函数得到完整返回)。
+发送函数使用接收相关量及所需评分，产生控制 $c_v$；正分量对应本次激活节点。约束优化先选指定总量、区域阈值或节点增益与固定阈值分配，再选择正则；下表的约束行比较正则本身，区域控制的区别见 §3.1。Attention 规则共用归一化份额，分别定义如何变为发送强度。按比例分配不使用评分，硬选择单独给出激活集合。完整函数与性质见[区域分配教材](../../components/selection/region-allocation-learning-note.md#51-从所选函数得到完整返回)。
 
 | 方法组 | 候选 | 有利特性 | 风险与成本 |
 |---|---|---|---|

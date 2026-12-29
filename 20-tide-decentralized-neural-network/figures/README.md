@@ -9,11 +9,26 @@ tags: [tide, figures]
 
 本页 PNG、SVG 按下方“生成与修改”命令在本地重建，默认不随 Git 保存；首次克隆需先生成，再打开图片链接。维护源与历史来源快照继续跟踪，规则见[仓库生成物约定](../../ARTIFACTS.md)。
 
-先用结构图认识节点、区域与消息流，再用 P/S/U/F 简图解释一次区域作用。接着用带权消息图和两个算例讲清局部计算，按需要展开具体记忆与发送规则。
+## 逐步展开的四节点图
 
-[展示脚本](../presentations/design-introduction/script.md)从 Transformer 的残差展开到显式 MoE，再讨论局部网络与历史。[展示材料](../presentations/design-introduction/README.md)提供离线 HTML、PDF 和备注。
+[从一条边开始播放](../presentations/design-introduction/index.html#1.1) · [简短讲稿](../presentations/design-introduction/script.md) · [逐幅备注](../presentations/design-introduction/speaker-notes.md)
 
-[分步 SVG](design-introduction/)由 [design_introduction.py](src/design_introduction.py)绘制：Transformer 显示 Norm、Attention、FFN 和两次 Add；MoE 沿用[新增教学绑定](../instances/explicit-residual-moe.md)及[核对程序](../examples/explicit_residual_moe_checks.py)的轨迹；HB 仅作后续拓扑说明和独立附例，保留原来的固定布局与参数。下方各局部图也各有自己的数值条件。
+沿蓝色箭头看这次送了什么，箭头旁的“拍”给出时延。橙色虚框圈出共同选择的范围，填色节点是这次的入选者。灰实线表示可用的路径，灰虚线表示这次没有发送。绿色方框标出各节点自己的记忆。
+
+| 节 | 按讲述顺序取用 SVG | 图上的变化 |
+|---|---|---|
+| 1 | [直达](design-introduction/four-line.svg) · [加倍](design-introduction/four-detour.svg) · [两种加工](design-introduction/four-paths.svg) · [选上路](design-introduction/four-winner.svg) · [选下路](design-introduction/four-zero.svg) | 先从 $s$ 送到 $m$，再添 $u,v$。两份报告只选出一个加工者 |
+| 2 | [异时到达](design-introduction/four-timing.svg) · [两项相遇](design-introduction/four-overlap.svg) · [按位置结算](design-introduction/four-settle.svg) | 直达缩短一拍，相加的两份值就可以来自相邻输入。按秩差安排时延可恢复对齐 |
+| 3 | [接长](design-introduction/four-layers.svg) · [绕回](design-introduction/four-feedback.svg) | 把 $m$ 送出的结果交给新的入口，或送回原入口 |
+| 4 | [累加](design-introduction/four-inlet.svg) · [时间窗](design-introduction/four-window.svg) | 入口可保留一个和，也可保留若干条记录 |
+| 5 | [独立评分](design-introduction/four-scores.svg) · [赢家份额](design-introduction/four-share.svg) · [发送数对](design-introduction/four-carry.svg) | 从分数 $\ell_i$ 到控制 $c_i$，再到边上携带的乘积或数对 |
+| 6 | [留下份额](design-introduction/four-write.svg) · [用旧值](design-introduction/four-remember.svg) · [落选时写入](design-introduction/four-private.svg) · [再次获选](design-introduction/four-adopt.svg) | $m$ 的记忆 $q$ 与 $v$ 的记忆 $p$ 分属两个节点 |
+| 7 | [增加报告字段](design-introduction/four-compare.svg) · [共同查询](design-introduction/four-joint.svg) · [二次分配](design-introduction/four-allocation.svg) · [只发直达](design-introduction/four-address.svg) | 改变打分、分配或更早的分发，分别影响排名、份额和候选 |
+| 8 | [提早到达](design-introduction/four-solution.svg) · [空拍后读记忆](design-introduction/four-later.svg) · [两路交换](design-introduction/four-lanes.svg) | 在同一段组合时延与记忆，再把段与段接起来 |
+
+[共同教材](../tide-learning-note.md)和[构造课](../constructions/building-a-network-learning-note.md)给出函数与日程。[绘图源](src/design_introduction.py)中的 `four_node` 和[画面内容](../presentations/design-introduction/content.py)由 `presentation-build` 组一同构建。
+
+另有三组对照图可独立查阅。[Transformer](design-introduction/transformer.svg)画出残差旁路，[三专家 MoE](design-introduction/moe-result.svg)的第一次合并见[显式残差实例](../instances/explicit-residual-moe.md)，[HB 汇合](design-introduction/hb-output0.svg)见[三层图实例](../instances/hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆)。各组使用自己的图例与参数。
 
 ## 整体结构与一次区域作用
 
@@ -23,7 +38,7 @@ tags: [tide, figures]
 | P/S/U/F 简图：[PNG](PSUF-simple.png)／[SVG](PSUF-simple.svg) | 共同选择、候选状态保留与激活后的发送 | [共同语义 §5](../tide-learning-note.md#5-区域候选集合选择函数选择历史与状态采用) |
 | P/S/U/F 详图：[PNG](PSUF-complete.png)／[SVG](PSUF-complete.svg) | 计算快照、下一状态、控制与完整输出 | [共同接口索引](../reference/semantic-interface-index.md#局部函数) |
 
-图中的节点名称只用于对应示例。结构图与 P/S/U/F 图表达正典的一般语义；某个局部架构的附加约束由相应教材定义。
+图中的节点名称只用于对应示例。结构图画出 TimedDAG，P/S/U/F 图表达各图共用的作用顺序。
 
 ## 固定汇合与局部协作
 
@@ -32,21 +47,21 @@ tags: [tide, figures]
 | [按地址分发](design-introduction/candidate-address.svg) | 词项 5 选中 01，四个候选的指数份额决定本次系数 |
 | [入口历史](design-introduction/entrance-memory.svg) | 输入 2 与 −1，入口只向支路提供基础值 |
 | [邻路交换](design-introduction/lane-exchange.svg) | 逐步对照交换前后两处输入与输出 |
-| [门值的三种用法](conditional-paths.svg) · [PNG](conditional-paths.png) | 区分乘积、仍带强度的消息和带辅助项的基础通路 |
+| [门值的三种用法](conditional-paths.svg) · [PNG](conditional-paths.png) | 固定基础值和支路函数，比较先乘、保留系数与整体归一化 |
 
-前三张由展示构建组生成，最后一张由局部图集生成。手算见[六种构造](../instances/conditional-compositions.md)及[条件内容教材](../local-semantics/conditional-residual/conditional-residual-learning-note.md)。
+前三张由展示构建组生成，最后一张由局部图集生成。手算见[六种构造](../instances/conditional-compositions.md)及[条件内容教材](../constructions/conditional-contributions-learning-note.md)。
 
 ## 带权消息与两个算例
 
-这组图采用[带权消息局部架构](../local-semantics/weighted-message/architecture-learning-note.md)。蓝色表示当前内容与传播，绿色表示记忆，金色表示区域描述与控制。
+这组图采用[带权传播构造](../constructions/weighted-propagation-learning-note.md)。蓝色表示当前内容与传播，绿色表示记忆，金色表示区域描述与控制。
 
 ### 一次接收到发送
 
 先由 Agg 形成接收，再执行 Upd。图中采用 Read$^+$，描述读取新状态；全部候选保留接收更新。区域给出正控制后，Full 计算完整内容，并在每条出边复制同一带权载荷。
 
-Agg 可选来源残差或[同刻局部自注意力](../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)，图中均表示为 $(r^{\mathrm{in}},u)$ 接口。自注意力先在到达消息间联合读取，再逐条加工与汇聚；下方原有数值算例继续采用来源残差。
+Agg 可选来源残差或[同刻局部自注意力](../components/reception-learning-note.md#23-同刻消息的局部自注意力)，图中均表示为 $(r^{\mathrm{in}},u)$ 接口。自注意力先在到达消息间联合读取，再逐条加工与汇聚；下方原有数值算例继续采用来源残差。
 
-[PNG](weighted-message-flow.png) · [可编辑 SVG](weighted-message-flow.svg) · [定义：共同架构 §2—4](../local-semantics/weighted-message/architecture-learning-note.md#2-接收聚合)
+[PNG](weighted-message-flow.png) · [可编辑 SVG](weighted-message-flow.svg) · [定义：带权构造 §2—4](../constructions/weighted-propagation-learning-note.md#2-接收聚合)
 
 ![带权消息的一次处理](weighted-message-flow.png)
 
@@ -54,7 +69,7 @@ Agg 可选来源残差或[同刻局部自注意力](../local-semantics/weighted-
 
 沿用教材的三个候选：接收权重与发送上限均为 $(1,1,0)$，评分为 $(2,1,100)$。区域头给出总量 $B=1.4$，二次分配在温度 $2$ 得到 $(0.95,0.45,0)$。总强度为 $1.4$，激活节点数为 $2$。
 
-[PNG](region-allocation.png) · [可编辑 SVG](region-allocation.svg) · [定义与数值：区域分配 §2.5](../local-semantics/weighted-message/region-allocation-learning-note.md#25-三个候选的一次计算)
+[PNG](region-allocation.png) · [可编辑 SVG](region-allocation.svg) · [定义与数值：区域分配 §2.5](../components/selection/region-allocation-learning-note.md#25-三个候选的一次计算)
 
 ![区域怎样分配发送强度](region-allocation.png)
 
@@ -62,20 +77,20 @@ Agg 可选来源残差或[同刻局部自注意力](../local-semantics/weighted-
 
 沿用 KV 教材的两次接收例子。Read$^+$ 和 sum 描述给出长期摘要；硬选择每次激活最高正分节点。节点 $b$ 第一次未激活，仍保留 $+1$；第二次收到 $-1$ 后，两条记忆共同影响它的评分与完整内容。
 
-[PNG](remember-before-send.png) · [可编辑 SVG](remember-before-send.svg) · [定义、参数与数值：KV §5.2](../local-semantics/weighted-message/kv-memory-learning-note.md#52-未激活时保留的记忆)
+[PNG](remember-before-send.png) · [可编辑 SVG](remember-before-send.svg) · [定义、参数与数值：KV §5.2](../components/memory/kv-memory-learning-note.md#52-未激活时保留的记忆)
 
 ![收到时记住，激活时发送](remember-before-send.png)
 
 ## 记忆模块
 
-四张图按 Upd、Mem、G 的顺序展开。图中描述均采用 Read$^+$；其他快照模式由共同架构定义。循环记忆图展示 state 描述，sum 候选从独立摘要取得描述。图中的 $N_d$ 对应教材的归一化函数 $\mathcal N_d$。
+四张图按 Upd、Mem、G 的顺序展开。图中描述均采用 Read$^+$；其他快照模式由带权构造定义。循环记忆图展示 state 描述，sum 候选从独立摘要取得描述。图中的 $N_d$ 对应教材的归一化函数 $\mathcal N_d$。
 
 | 图 | 主要问题 | 定义出处 |
 |---|---|---|
-| KV：[PNG](kv-memory.png)／[SVG](kv-memory.svg) | 带时间的条目怎样保存，怎样用于描述与完整 Attention 读取 | [KV §1](../local-semantics/weighted-message/kv-memory-learning-note.md#1-状态与接收写入)、[§3—4](../local-semantics/weighted-message/kv-memory-learning-note.md#3-记忆描述) |
-| 仿射与 Delta：[PNG](affine-delta-memory.png)／[SVG](affine-delta-memory.svg) | 外积叠加与预测误差修正怎样填入同一更新接口 | [基础循环 §1—3](../local-semantics/weighted-message/recurrent-memory/affine-delta-learning-note.md#1-状态与逻辑时间) |
-| Gated DeltaNet：[PNG](gated-delta-memory.png)／[SVG](gated-delta-memory.svg) | 短卷积与门怎样形成误差写入；每头 RMS 后怎样调制输出 | [Gated DeltaNet §2](../local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md#2-投影与接收更新)、[§3](../local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md#3-矩阵读取记忆描述与完整内容) |
-| SSD：[PNG](ssd-memory.png)／[SVG](ssd-memory.svg) | 输入步长怎样控制保留与写入；直通项、输出门与全宽 RMS 怎样组合 | [SSD §2](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md#2-投影门与写入)、[§3](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md#3-矩阵读取记忆描述与完整内容) |
+| KV：[PNG](kv-memory.png)／[SVG](kv-memory.svg) | 带时间的条目怎样保存，怎样用于描述与完整 Attention 读取 | [KV §1](../components/memory/kv-memory-learning-note.md#1-状态与接收写入)、[§3—4](../components/memory/kv-memory-learning-note.md#3-记忆描述) |
+| 仿射与 Delta：[PNG](affine-delta-memory.png)／[SVG](affine-delta-memory.svg) | 外积叠加与预测误差修正怎样填入同一更新接口 | [基础循环 §1—3](../components/memory/affine-delta-learning-note.md#1-状态与逻辑时间) |
+| Gated DeltaNet：[PNG](gated-delta-memory.png)／[SVG](gated-delta-memory.svg) | 短卷积与门怎样形成误差写入；每头 RMS 后怎样调制输出 | [Gated DeltaNet §2](../components/memory/gated-delta-learning-note.md#2-投影与接收更新)、[§3](../components/memory/gated-delta-learning-note.md#3-矩阵读取记忆描述与完整内容) |
+| SSD：[PNG](ssd-memory.png)／[SVG](ssd-memory.svg) | 输入步长怎样控制保留与写入；直通项、输出门与全宽 RMS 怎样组合 | [SSD §2](../components/memory/ssd-learning-note.md#2-投影门与写入)、[§3](../components/memory/ssd-learning-note.md#3-矩阵读取记忆描述与完整内容) |
 
 基础循环保存 short、long 两种时间尺度的矩阵；Gated DeltaNet 与 SSD 保存多头矩阵，state 描述的 short 通道使用时间摘要，long 通道使用矩阵查询。各模块的接收门参与记忆更新，区域控制 $c_v$ 决定后续发送。
 
@@ -83,9 +98,9 @@ Agg 可选来源残差或[同刻局部自注意力](../local-semantics/weighted-
 
 | 图 | 主要问题 | 定义出处与图中条件 |
 |---|---|---|
-| 发送规则：[PNG](sending-rules.png)／[SVG](sending-rules.svg) | 区域总量、共同阈值、节点上限与 Attention 份额分别起什么作用 | [区域分配 §4.1—4.2](../local-semantics/weighted-message/region-allocation-learning-note.md#41-约束分配)；图中比较六种发送规则，其他候选见教材 |
-| 温度与激活数量：[PNG](temperature-support.png)／[SVG](temperature-support.svg) | 同样的总强度怎样对应不同数量的激活节点 | [区域分配 §5.5](../local-semantics/weighted-message/region-allocation-learning-note.md#55-分配与饱和)；节点增益与固定阈值分配，quad，单位上限，$t=(4,3,2,1)$，$k=2$ |
-| 固定逻辑时间槽：[PNG](logical-time-slots.png)／[SVG](logical-time-slots.svg) | 缺失接收与弱接收怎样进入短卷积，其他历史怎样保持原坐标 | [短卷积 §1](../local-semantics/weighted-message/recurrent-memory/causal-convolution-learning-note.md#1-缓存卷积与写入)、[§2.2—3](../local-semantics/weighted-message/recurrent-memory/causal-convolution-learning-note.md#22-与通常短卷积的对应)；标量、间距 $2$、三抽头系数 $(1,2,3)$、零偏置 |
+| 发送规则：[PNG](sending-rules.png)／[SVG](sending-rules.svg) | 区域总量、共同阈值、节点上限与 Attention 份额分别起什么作用 | [区域分配 §4.1—4.2](../components/selection/region-allocation-learning-note.md#41-约束分配)；图中比较六种发送规则，其他候选见教材 |
+| 温度与激活数量：[PNG](temperature-support.png)／[SVG](temperature-support.svg) | 同样的总强度怎样对应不同数量的激活节点 | [区域分配 §5.5](../components/selection/region-allocation-learning-note.md#55-分配与饱和)；节点增益与固定阈值分配，quad，单位上限，$t=(4,3,2,1)$，$k=2$ |
+| 固定逻辑时间槽：[PNG](logical-time-slots.png)／[SVG](logical-time-slots.svg) | 缺失接收与弱接收怎样进入短卷积，其他历史怎样保持原坐标 | [短卷积 §1](../components/memory/causal-convolution-learning-note.md#1-缓存卷积与写入)、[§2.2—3](../components/memory/causal-convolution-learning-note.md#22-与通常短卷积的对应)；标量、间距 $2$、三抽头系数 $(1,2,3)$、零偏置 |
 
 Attention 的最终控制按各自公式形成：直接 Attention 满足 $c_v\le\mu_v$；固定总强度和总量缩放 Attention 允许单个分量超过 $\mu_v$。温度图使用指定的 quad 算例，三次总和均为 $2$，激活数量依次为 $4,3,2$。
 

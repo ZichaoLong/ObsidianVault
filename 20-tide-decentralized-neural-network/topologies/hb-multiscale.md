@@ -144,7 +144,7 @@ $$
 | HB-Timed | $\delta=1$ | $\iota_{i_v}(t)=Tt+1$，主值 $T=4$ | 严格区域分层 TimedDAG，异时汇合 |
 | HB-Multiscale-Settle | $\delta=s$ | $Dt+1$，整数 $D>M$ | 当前正典 SettleGraph 时间编码 |
 
-Settle 的 $r_v=\ell+1$，故路径时延望远镜求和为 $r_v-r_{\mathrm{src}}$；输入周期取 $D>M=\max r_v$，满足[SettleGraph 时间绑定](../settlegraph-learning-note.md#24-输入位置与到达时间对齐)。时间戳的数值间隔不要求物理设备空转对应时长。
+Settle 的 $r_v=\ell+1$，故路径时延望远镜求和为 $r_v-r_{\mathrm{src}}$；输入周期取 $D>M=\max r_v$，满足[SettleGraph 时间绑定](../theory/graphs/settlegraph-learning-note.md#24-输入位置与到达时间对齐)。时间戳的数值间隔不要求物理设备空转对应时长。
 
 连接不专属于异时到达：跳层、邻域、展开收拢在 Settle 版仍提供内容通路；但所有同源路径到末层都在同一逻辑时刻汇合，不能再用多路径时延填充一个输入间隔内的多个相位。改变时延改变聚合、写入次数、评分和状态，Timed 与 Settle 不数值等价。
 
@@ -200,6 +200,6 @@ $$
 
 有限 hub 的较大度数是候选的显式代价。固定相邻宽度比、$n/h$ 和探针数时，增加总深度或平移式宽度不要求全局广播；直接增加 $n$ 而固定 $h$ 会增加 DH 收集负担。深度、区域宽度、每区节点数和载荷维度是不同容量维度。
 
-全部空间边增加区域秩，故配合精确局部块见证可应用[严格分层整块定理](../timed-dag-chunk-prefill-learning-note.md#6-严格分层区域的整块定理)：已知整个输入窗口时，按区域拓扑序求完整驱动，不必等到达对齐。局部状态递归、设备效率和逐输出的实际就绪仍由完整绑定确定。
+全部空间边增加区域秩，故配合精确局部块见证可应用[严格分层整块定理](../theory/evaluation/timed-dag-chunk-prefill-learning-note.md#6-严格分层区域的整块定理)：已知整个输入窗口时，按区域拓扑序求完整驱动，不必等到达对齐。局部状态递归、设备效率和逐输出的实际就绪仍由完整绑定确定。
 
 定义的可执行构造与[交互公式面板](../explorers/backbone-atlas/README.md)共用一份维护源；潜在覆盖与局部运行的验证分开记录。

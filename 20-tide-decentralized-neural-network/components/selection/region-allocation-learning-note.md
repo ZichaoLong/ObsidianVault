@@ -6,22 +6,24 @@ cssclasses:
 tags:
   - tide
   - mathematics
-  - local-semantics
+  - components
   - semantic-anchor
   - learning-note
 ---
 
-# 区域发送分配
+# 从候选评分到区域分配
 
-每个候选节点掌握自己的当前接收与记忆。节点先向区域提供描述；区域收齐描述后，为每个候选确定发送强度。本章构造[局部架构](architecture-learning-note.md)中的 Describe 与 SelStep，使这两步组成一次区域计算。
+给定候选分数、各自允许的上限和总量，就能单独取用 §2.4 的二次分配。若控制量只用来缩放一次增量，见[构造篇 §3.3](../../constructions/building-a-network-learning-note.md#33-想分配一单位强度)。下文还要从实际接收和记忆中算出这些限制，并将分配结果作为继续发送的强度。
+
+每个候选节点掌握自己的当前接收与记忆。节点先向区域提供描述；区域收齐描述后，为每个候选确定发送强度。本章构造[带权构造](../../constructions/weighted-propagation-learning-note.md)中的 Describe 与 SelStep，使这两步组成一次区域计算。
 
 先把候选分数作为给定的数，完成一次发送分配。改变评分的来源和发送规则，同样的接收能得到哪些不同结果？[评分篇](region-scoring-learning-note.md)给出取得分数的具体函数，[分析篇](allocation-analysis-learning-note.md)研究求解、导数与极限。
 
 ## 1. 输入与返回
 
-固定区域 $j$ 在逻辑时间 $\theta$ 的一次计算，候选集合为 $C\subseteq\mathcal R_j$。节点 $v$ 的聚合输入为 $h_v=(r_v^{\mathrm{in}},u_v)$，两项分别是接收强度和 $d$ 维内容。消息、候选与基本函数沿用[局部架构](architecture-learning-note.md)，其中 $\mathcal N$ 为归一化函数，$\sigma$ 为 sigmoid。
+固定区域 $j$ 在逻辑时间 $\theta$ 的一次计算，候选集合为 $C\subseteq\mathcal R_j$。节点 $v$ 的聚合输入为 $h_v=(r_v^{\mathrm{in}},u_v)$，两项分别是接收强度和 $d$ 维内容。消息、候选与基本函数沿用[带权构造](../../constructions/weighted-propagation-learning-note.md)，其中 $\mathcal N$ 为归一化函数，$\sigma$ 为 sigmoid。
 
-节点还可以使用自己的记忆。[架构 §3.2](architecture-learning-note.md#32-从状态取得记忆描述)规定当前特征 $p_v(u_v)\in\mathbb R^{d_s}$ 和记忆描述函数；$d_s$ 为正整数。描述模式确定本次读取的状态 $q_v^{\mathrm{read}}$，从该状态取得
+节点还可以使用自己的记忆。[架构 §3.2](../../constructions/weighted-propagation-learning-note.md#32-从状态取得记忆描述)规定当前特征 $p_v(u_v)\in\mathbb R^{d_s}$ 和记忆描述函数；$d_s$ 为正整数。描述模式确定本次读取的状态 $q_v^{\mathrm{read}}$，从该状态取得
 
 $$
 \operatorname{Mem}_v(q_v^{\mathrm{read}},\theta,u_v)
@@ -46,7 +48,7 @@ $$
 =(\mathcal A,(c_v)_{v\in C},*).
 $$
 
-空候选返回 $(\varnothing,(),*)$。按照共同架构，激活节点用 $c_v$ 发送完整内容，全部候选都保留本次接收更新。
+空候选返回 $(\varnothing,(),*)$。按照带权构造，激活节点用 $c_v$ 发送完整内容，全部候选都保留本次接收更新。
 
 ## 2. 指定总量的一次分配
 
@@ -169,7 +171,7 @@ $$
 
 ### 2.5 三个候选的一次计算
 
-沿用[架构 §4.5](architecture-learning-note.md#45-一组贯穿例子)的三个候选 $a,b,c$，聚合分别为 $(1,1),(1,-1),(0,0)$。取 $\gamma_{\max}=2$、$d_{\mathrm{reg}}=1$，使用独立评分与上下文控制。局部评分函数分别恒为 $2,1,100$；选定的证据函数在本次输入上给出 $(-1/2,-1/2,0)$，具体参数见[评分篇 §4.2](region-scoring-learning-note.md#42-所选证据)。因此
+沿用[架构 §4.5](../../constructions/weighted-propagation-learning-note.md#45-一组贯穿例子)的三个候选 $a,b,c$，聚合分别为 $(1,1),(1,-1),(0,0)$。取 $\gamma_{\max}=2$、$d_{\mathrm{reg}}=1$，使用独立评分与上下文控制。局部评分函数分别恒为 $2,1,100$；选定的证据函数在本次输入上给出 $(-1/2,-1/2,0)$，具体参数见[评分篇 §4.2](region-scoring-learning-note.md#42-所选证据)。因此
 
 $$
 (w_v)_v=(\mu_v^{\max})_v=(1,1,0),\qquad
@@ -203,7 +205,7 @@ $$
 \end{gathered}
 $$
 
-两个正控制进入共同 Full；三个候选均按 Next 保留接收更新。高分的零接收节点 $c$ 对发送无影响。[KV §5.1](kv-memory-learning-note.md#51-从接收到输出)用这组控制继续计算记忆、完整内容与端口读出。
+两个正控制进入共同 Full；三个候选均按 Next 保留接收更新。高分的零接收节点 $c$ 对发送无影响。[KV §5.1](../memory/kv-memory-learning-note.md#51-从接收到输出)用这组控制继续计算记忆、完整内容与端口读出。
 
 固定接收、评分、区域头及温度 $\tau=2$，改变节点证据，得到
 
@@ -381,7 +383,7 @@ $$
 
 ##### 角色、描述与总量
 
-沿用共同架构的消息、聚合、Mem、当前特征和 Read。固定区域的一次候选集 $C$、正温度 $\tau$、整数 $1\le k\le|\mathcal R_j|$ 与有限 $\gamma_{\max}\ge1$。按 §4.1.3 的固定增益取得
+沿用带权构造的消息、聚合、Mem、当前特征和 Read。固定区域的一次候选集 $C$、正温度 $\tau$、整数 $1\le k\le|\mathcal R_j|$ 与有限 $\gamma_{\max}\ge1$。按 §4.1.3 的固定增益取得
 
 $$
 w_v=\min(1,(r_v^{\mathrm{in}})_+),\qquad
@@ -641,7 +643,7 @@ c_b=\tfrac14,\qquad
 =(\{a,b\},(3/4,1/4,0),*).
 $$
 
-这组控制对应[架构 §4.5](architecture-learning-note.md#45-一组贯穿例子)的节点增益与固定阈值一行；[KV §5.1](kv-memory-learning-note.md#51-从接收到输出)在共同记忆与内容上分别完成本分支和 §2.5 的指定总量分支。保持这个 $k=1$ 的配置，只将温度降到 $0.5$，控制变为 $(1,0,0)$。它与指定 $B=1.4$ 的温度变化使用不同的总量条件。
+这组控制对应[架构 §4.5](../../constructions/weighted-propagation-learning-note.md#45-一组贯穿例子)的节点增益与固定阈值一行；[KV §5.1](../memory/kv-memory-learning-note.md#51-从接收到输出)在共同记忆与内容上分别完成本分支和 §2.5 的指定总量分支。保持这个 $k=1$ 的配置，只将温度降到 $0.5$，控制变为 $(1,0,0)$。它与指定 $B=1.4$ 的温度变化使用不同的总量条件。
 
 ### 5.3 弱接收的发送范围
 

@@ -43,7 +43,7 @@ def main():
             script='''async page => {
               const errors=[];
               const frames=await page.evaluate(()=>window.tideDeck.data);
-              const targetChapter=frames.find(d=>d.id==='history-first').slide;
+              const targetChapter=frames.find(d=>d.id==='write').slide;
               page.on('pageerror',err=>errors.push(err.message));
               await page.keyboard.press('Home');
               await page.keyboard.press('ArrowRight');
@@ -54,17 +54,33 @@ def main():
               const notes=await page.locator('#notes-dialog').evaluate(el=>el.open);
               await page.keyboard.press('Escape');
               await page.keyboard.press('g');
-              await page.locator('#toc-list button[data-stop-id="history-first"]').click();
+              await page.locator('#toc-list button[data-stop-id="write"]').click();
               const chapter=await page.evaluate(()=>window.tideDeck.data[window.tideDeck.index].slide);
               await page.keyboard.press('ArrowRight');
               await page.locator('#replay').click();
               const replay=await page.evaluate(()=>window.tideDeck.data[window.tideDeck.index].step);
+              await page.keyboard.press('l');
+              const before=await page.locator('.report').textContent();
+              await page.selectOption('[name="delay"]','1');
+              const readings=await page.locator('.report').textContent();
+              await page.locator('#item-1').click();
+              const later=await page.locator('#trial-output tbody td:nth-child(5)').textContent();
+              await page.locator('#choices button[type="reset"]').click();
+              await page.waitForFunction(()=>document.querySelector('.report').textContent.includes('3 拍得 5'));
+              await page.keyboard.press('Escape');
+              const sandbox=before.includes('3 拍得 5，7 拍得 3/4')&&later==='3/4'&&readings.includes('2 拍得 2，3 拍得 3，6 拍得 3/4');
               await page.keyboard.press('End');
               const last=await page.locator('#next').isDisabled();
               await page.setViewportSize({width:390,height:844});
-              const mobileFits=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
-              const interactions={forward,backward,notes,chapter,replay,last,mobileFits};
-              if(forward!==1||backward!==0||!notes||chapter!==targetChapter||replay!==0||!last||!mobileFits)throw new Error(JSON.stringify(interactions));
+              const mobileFits=await page.evaluate(()=>{
+                const viewport=document.getElementById('viewport');
+                return window.tideDeck.data.every((_,n)=>{
+                  window.tideDeck.show(n);
+                  return document.documentElement.scrollWidth<=innerWidth && viewport.scrollWidth<=viewport.clientWidth;
+                });
+              });
+              const interactions={forward,backward,notes,chapter,replay,last,mobileFits,sandbox};
+              if(forward!==1||backward!==0||!notes||chapter!==targetChapter||replay!==0||!last||!mobileFits||!sandbox)throw new Error(JSON.stringify(interactions));
               await page.setViewportSize({width:1600,height:900});
               await page.addStyleTag({content:'#viewport{height:900px!important}#stage{transform:none!important}.controls{display:none!important}'});
               await page.evaluate(()=>document.fonts.ready);
@@ -86,9 +102,12 @@ def main():
                     const r=el.getBoundingClientRect(), bounds=el.closest('svg').getBoundingClientRect();
                     if(r.left<bounds.left-1||r.right>bounds.right+1||r.top<bounds.top-1||r.bottom>bounds.bottom+1)issues.push({tag:'svg-text',text:el.textContent});
                   }
-                  const example=f.querySelector('g[data-example]');
-                  const graph=f.querySelector('g[data-candidates]');
-                  return {issues,example:example?{binding:example.dataset.example,expertFull:Number(example.dataset.expertFull),output:example.dataset.output}:null,graph:graph?{candidates:Number(graph.dataset.candidates),full:Number(graph.dataset.full),messages:Number(graph.dataset.messages)}:null};
+                  const intro=f.querySelector('.lede').getBoundingClientRect();
+                  const diagram=f.querySelector('.diagram').getBoundingClientRect();
+                  if(intro.bottom>diagram.top)issues.push({tag:'intro-overlap',bottom:intro.bottom});
+                  const thought=f.querySelector('.thought').getBoundingClientRect();
+                  if(thought.bottom>root.bottom||thought.top<footer.top)issues.push({tag:'footer-overflow'});
+                  return {issues, selected:[...f.querySelectorAll('[data-node] circle[fill="#ffdb91"]')].map(e=>e.parentNode.dataset.node)};
                 });
                 layout.push({id:frames[i].id,preview:frames[i].preview,stop:`${frames[i].slide+1}.${frames[i].step+1}`,title:frames[i].title,...result});
                 await page.screenshot({path:SCREEN_DIR+'/frame-'+String(i).padStart(2,'0')+'.png',animations:'disabled'});
@@ -131,7 +150,7 @@ def main():
             draw=ImageDraw.Draw(canvas)
             font_root=Path(os.environ.get('VAULT_FONT_ROOT','/usr/share/fonts'))
             font=ImageFont.truetype(font_root/'opentype/noto/NotoSansCJK-Medium.ttc',28,index=2)
-            draw.text((24,20),'Tide · Transformer、MoE 与局部网络',font=font,fill='#193d46')
+            draw.text((24,20),'Tide · 从一条边到一张网络',font=font,fill='#193d46')
             for k,n in enumerate(selected):
                 frame=Image.open(work/f'frame-{n:02d}.png').convert('RGB').resize((792,446),Image.Resampling.LANCZOS)
                 x=24+(k%2)*808;y=80+(k//2)*470

@@ -6,7 +6,7 @@ cssclasses:
 tags:
   - tide
   - mathematics
-  - local-semantics
+  - components
   - semantic-anchor
   - learning-note
 ---
@@ -15,7 +15,7 @@ tags:
 
 本模块用多头矩阵保存关联记忆。当前内容经投影、短卷积和归一化形成 query、key 与 value；保留门先衰减旧矩阵，写入门再沿当前 key 修正预测误差。当前 query 读取更新后的矩阵，经输出归一化与门控得到内容。
 
-本文完整绑定[共同架构](../architecture-learning-note.md)的状态、Upd、Mem、当前特征与内容函数 $G_v$。Agg、三种 Read、区域评分与发送、Next 和广播 Full 沿用共同定义。短卷积使用[固定逻辑时间规则](causal-convolution-learning-note.md)。[基础循环教材](affine-delta-learning-note.md)的 delta 保留其简洁定义；本文另外给出包含多头、短卷积和输出门的候选。
+本文完整绑定[带权构造](../../constructions/weighted-propagation-learning-note.md)的状态、Upd、Mem、当前特征与内容函数 $G_v$。Agg、三种 Read、区域评分与发送、Next 和广播 Full 沿用共同定义。短卷积使用[固定逻辑时间规则](causal-convolution-learning-note.md)。[基础循环教材](affine-delta-learning-note.md)的 delta 保留其简洁定义；本文另外给出包含多头、短卷积和输出门的候选。
 
 本文各节依次填入架构的一次节点作用：
 
@@ -25,7 +25,7 @@ tags:
 | §1 的当前特征 $p_v(u)$，§3.2 的 Mem | 从当前内容取得特征，从描述模式指定的状态取得记忆描述，供 Describe 使用 |
 | §3.3 的 $G_v$ | 区域返回 $c_v$ 后，激活节点在 $\widetilde q_v$ 上计算完整内容 |
 
-Describe 如何使用这些记忆量，以及 SelStep 如何形成评分和控制，见[区域教材 §2](../region-allocation-learning-note.md#2-指定总量的一次分配)。
+Describe 如何使用这些记忆量，以及 SelStep 如何形成评分和控制，见[区域教材 §2](../selection/region-allocation-learning-note.md#2-指定总量的一次分配)。
 
 ## 1. 输入、参数与状态
 
@@ -37,7 +37,7 @@ p_v(u)=P_vx,\quad P_v\in\mathbb R^{d_s\times d}.
 \tag{1}
 $$
 
-式 (1) 的 $p_v$ 实现架构的当前内容特征，也用于后面的摘要写入。$\mathcal N,\sigma,\operatorname{SiLU}$ 使用共同架构 §1.2 的定义。另取 $\epsilon_{\mathrm{qk}},\epsilon_{\mathrm{out}}>0$，定义稳定的 L2 归一化和带缩放的 RMS 归一化：
+式 (1) 的 $p_v$ 实现架构的当前内容特征，也用于后面的摘要写入。$\mathcal N,\sigma,\operatorname{SiLU}$ 使用带权构造 §1.2 的定义。另取 $\epsilon_{\mathrm{qk}},\epsilon_{\mathrm{out}}>0$，定义稳定的 L2 归一化和带缩放的 RMS 归一化：
 
 $$
 \operatorname{L2}_{\epsilon}(z)=\frac{z}{\sqrt{\epsilon+\|z\|_2^2}},\qquad
@@ -177,7 +177,7 @@ $$
 
 两种方式共用短期描述和写入量统计；选择 state 时，long 描述由当前内容查询多头矩阵取得。基础循环的 state 分别查询两种时间尺度的矩阵，本文使用一组多头矩阵，其历史保留与修正由 $\lambda_h,g_h,\beta_h$ 共同决定。$W_a$ 始终表示相应衰减规则下的接收写入量，不能由它推出矩阵还保存多少信息。
 
-Read$^+$／$^-$／$^0$ 分别选择新状态、旧状态和零初态，在该状态上求式 (9)。[区域教材定义的 Describe](../region-allocation-learning-note.md#51-从所选函数得到完整返回)使用这个 Mem 返回值、式 (1) 的 $p_v(u)$ 及当前接收 $(r^{\mathrm{in}},u)$ 计算 $d_v$；SelStep 再从区域描述族形成评分及控制 $c_v$。默认使用 state 描述与 Read$^+$。
+Read$^+$／$^-$／$^0$ 分别选择新状态、旧状态和零初态，在该状态上求式 (9)。[区域教材定义的 Describe](../selection/region-allocation-learning-note.md#51-从所选函数得到完整返回)使用这个 Mem 返回值、式 (1) 的 $p_v(u)$ 及当前接收 $(r^{\mathrm{in}},u)$ 计算 $d_v$；SelStep 再从区域描述族形成评分及控制 $c_v$。默认使用 state 描述与 Read$^+$。
 
 ### 3.3 完整内容
 
@@ -228,7 +228,7 @@ B_{h,i}=\beta_{h,i}\nu_{h,i}k_{h,i}^\top.
 \tag{12}
 $$
 
-$s_{i-1}$ 为此前保存时间。每头的系数代入[基础教材 §4.1 的仿射复合](affine-delta-learning-note.md#41-仿射复合)，即可按其结合律求得全部中间矩阵；摘要同样为仿射更新。再按描述模式形成描述、区域选择和 Full，构成共同架构 §7 的联合契约。实际的高效分块算法还需利用 $I-\beta kk^\top$ 的结构；显式形成并乘稠密转移矩阵可能更昂贵。
+$s_{i-1}$ 为此前保存时间。每头的系数代入[基础教材 §4.1 的仿射复合](affine-delta-learning-note.md#41-仿射复合)，即可按其结合律求得全部中间矩阵；摘要同样为仿射更新。再按描述模式形成描述、区域选择和 Full，构成带权构造 §7 的联合契约。实际的高效分块算法还需利用 $I-\beta kk^\top$ 的结构；显式形成并乘稠密转移矩阵可能更昂贵。
 
 继续保存式 (3) 的完整状态，以及正典切面中的区域历史和在途消息。卷积保持原始时间，矩阵与摘要保持上次写入时间。位置空档、切分长度或延后求 Full 都不重置这些量。每个 Full 使用自己的计算快照。
 
@@ -243,9 +243,9 @@ $$
 \tag{13}
 $$
 
-**引理。** 从零初态开始，在固定有限时间、有限参数和有界接收内容、强度下，本文模块满足[共同架构 §6.1](../architecture-learning-note.md#61-比较对象与局部条件)的四项局部条件。证明见附录 A。
+**引理。** 从零初态开始，在固定有限时间、有限参数和有界接收内容、强度下，本文模块满足[带权构造 §6.1](../../constructions/weighted-propagation-learning-note.md#61-比较对象与局部条件)的四项局部条件。证明见附录 A。
 
-该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[分析篇 §3 的性质对照](../allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由分析篇 §2.2、§2.4—2.5 分别给出。
+该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[分析篇 §3 的性质对照](../selection/allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由分析篇 §2.2、§2.4—2.5 分别给出。
 
 ## 附录 A：局部性质的证明
 
@@ -271,4 +271,4 @@ memory_family=gated_delta 选择本文完整函数；memory_read=sum／state 选
 
 矩阵状态大小为 $O(n_{\mathrm{head}}d_md_k)$，另加卷积槽与 $O(d_s)$ 摘要；都不随接收次数增长。每次正接收的 Delta 更新需 $O(n_{\mathrm{head}}d_md_k)$，投影与卷积另计。state 描述又包含矩阵查询，Full 可复用同快照的中间量。降低本次激活数可省输出变换、前馈和广播，当前候选的状态更新仍属于 Upd。
 
-本文有限时间连续性与转移系数范数界不提供长程任务梯度的下界；门、压缩与覆盖的训练取舍见[设计总览](../../../memos/design/weighted-message-design.md#2-保存历史与分配信用)，程序对应见[实现核对](../../../reference/weighted-message-implementation-checks.md#4-记忆模块)。
+本文有限时间连续性与转移系数范数界不提供长程任务梯度的下界；门、压缩与覆盖的训练取舍见[设计总览](../../memos/design/weighted-message-design.md#2-保存历史与分配信用)，程序对应见[实现核对](../../reference/weighted-message-implementation-checks.md#4-记忆模块)。

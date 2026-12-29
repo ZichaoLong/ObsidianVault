@@ -1,7 +1,7 @@
 ---
 type: document-history
 status: reference
-as-of: 2026-12-28
+as-of: 2026-12-29
 cssclasses: [textbook-math]
 tags:
   - tide
@@ -11,6 +11,26 @@ tags:
 # 文档修订记录
 
 本页保存编辑过程和历史章节线索。当前语义差异、配置迁移及采用信息见[版本记录](../semantic-versions-and-adoption.md)，旧文件的现行落点见[迁移索引](migration-map.md)。
+
+## 2026-12-29 从一条边讲到一张网络
+
+[共同教材](../../tide-learning-note.md)开头依次画出直达、加倍、再加变号支路三幅图。到两种加工都可用时引入选择区域。核对开篇差异后更新共同篇校验值，局部函数、时间、结论和采用版本不变。[构造课](../../constructions/building-a-network-learning-note.md)先说明为什么把记忆放在汇合处，再展开各步定义。
+
+[讲述稿](../../presentations/design-introduction/script.md)与[离线展示](../../presentations/design-introduction/README.md)改用同一条顺序，共八节、26 幅。每一步说明新增用途和这次结果。由异时到达引出按位置结算，再接长、绕回、保留历史。独立评分、共同查询、份额分配与提前限制分发各在原图上展开。最后将时延和记忆组合，接到两条通路。原 Transformer、MoE 和 HB 图保留在[图集](../../figures/README.md#逐步展开的四节点图)独立查阅。旧展示编号随重写停用。
+
+[变体](../../presentations/design-introduction/workbench.py)只覆盖构造课四节点图的一组有限配置。192 种组合逐一比较整段与切分求值，两者使用同一参考递归。另有 750 组三步输入用独立的按位置递归核对。六组产物共 116 项。导出逐幅检查版面、SVG 和导航，另核对桌面与窄屏的两次接收记录。在独立副本中重查共同篇、构造课、教材总览、图集、讲稿和展示说明的 Obsidian 阅读窗与 A4 导出。18 篇教材现有 6,727 处公式和 241 个编号。
+
+## 2026-12-29 共同例子、构造与部件
+
+相对 1f52b0f，[共同教材](../../tide-learning-note.md)用同一张四节点图先作选择，再求份额、保留状态、改变时延和接回反馈。沿用先前的两项累加及五条在途消息。图论专篇从相同节点进入各自的问题。SettleGraph 引用共用记号，TimedDAG 的关闭引理和正时延图的固定阶段最优证明改引一般论证。分块教材补入快照与作用支持的区别。核对五篇差异后更新校验值，核心版本保留 tide-core-5。
+
+[构造课](../../constructions/building-a-network-learning-note.md)先订输出和下一步需要的历史。接收、逐边发送、记忆、评分与分配分别给出输入和适用条件。条件增量与持续带权传播是可在局部采用的两种组合。旧文件、旧式号和逐项证明见[迁移索引](migration-map.md#2026-12-29-从构造进入部件)和[数学结论对照](../mathematical-results.md#2026-12-29-从旧编号查现行证明)。检查器增加跨目录教材识别、陈述与索引的章节对应和不受支持的公式命令检查。结果条目数由正文与索引比较得出。
+
+本轮初稿曾保留既有停点，新增第 19—21 组的十一幅连续图。后续整套重写见上条。另把三种载荷图的直接项、系数与内容固定为同一组数。图形由源函数生成，历史来源快照仍按原版解释。
+
+**核对范围。** 在独立副本中启用仓库样式，用 Obsidian 1.15.1 检查 18 篇教材和 15 份配套文档。阅读视图取 1,000 与 390 像素，逐篇导出 A4 纵向、100% 缩放。18 篇教材的 6,710 处公式和 241 个编号与源文计数一致。抽看共同篇首图、构造课、附录、分页表头和结论索引。改用客户端支持的数组记号，调整正时延图的窄窗长句。长公式在阅读窗内独立滚动。
+
+[四节点核对](../../examples/four_node_checks.py)按位置独立计算 750 组三步输出与指定状态。逐拍切分和整段求值比较全部记录，共用一个图求值器。另查入口 KV 的四拍、五拍窗口和[混合通路](../../examples/conditional_composition_checks.py)的四个边界。14 个教学程序和 51 个工具测试通过。初稿阶段六组产物共 101 项，离线展示检查 35 个停点，面板独立校对 676,200 行展开数据并用 Firefox 检查交互。未执行下游设备、训练或站点操作。
 
 ## 2026-12-28 Obsidian 客户端实排与算例复核
 
@@ -62,7 +82,7 @@ KV 分开比较原始条目和加权投影。短卷积用间距二的抽头说�
 
 ## 2026-12-28 分块边界与轮数
 
-[分块篇](../../timed-dag-chunk-prefill-learning-note.md)用累加、共同选择和两条路径区分联合范围。§3.3 将单左状态的连续实际作用条件写入具体契约。单步后备须登记，完备性另行定义。定理 2 分别证明每步精确与未决槽减少。定理 3 只比较能重现可取性的同一证明图。§6.4 用最长路径层号构造日程，式 (40) 补回前提。原定理 4a 改为定理 5。以上限定求值见证与证明，不改变逐时刻递归。
+[分块篇](../../theory/evaluation/timed-dag-chunk-prefill-learning-note.md)用累加、共同选择和两条路径区分联合范围。§3.3 将单左状态的连续实际作用条件写入具体契约。单步后备须登记，完备性另行定义。定理 2 分别证明每步精确与未决槽减少。定理 3 只比较能重现可取性的同一证明图。§6.4 用最长路径层号构造日程，式 (40) 补回前提。原定理 4a 改为定理 5。以上限定求值见证与证明，不改变逐时刻递归。
 
 ## 2026-12-28 TimedDAG 的完整记录和求值证据
 
@@ -76,9 +96,9 @@ KV 分开比较原始条目和加权投影。短卷积用间距二的抽头说�
 
 [共同教材 §6.7](../../tide-learning-note.md#67-不同切面彼此相容)补齐同一日程的前提与反例。切面限制保留空纤维和空选择，恢复定理明确比较区间。TimedDAG 区分候选齐备与整段求值所需的左状态。SettleGraph 先准备、再选择和采用，补算只保留获选者更新的结果，并区分实际末事件与统一时间上界。
 
-[分块教材](../../timed-dag-chunk-prefill-learning-note.md)用三项前缀和说明状态块、输出批和联合回答。补足块边界的旧选择历史来源以及准备、选择各自的关闭条件。分块与正时延图给出一致的可取块全序。极大不交族只保证无法再加块。块数和覆盖量仍可能小于其他不交族。最少阶段数只针对同一宏作用图及证明依赖。正时延图区分作用完成与消息齐备。以上勘误不改变核心局部函数、时间递归或继续接口，沿用 tide-core-5。
+[分块教材](../../theory/evaluation/timed-dag-chunk-prefill-learning-note.md)用三项前缀和说明状态块、输出批和联合回答。补足块边界的旧选择历史来源以及准备、选择各自的关闭条件。分块与正时延图给出一致的可取块全序。极大不交族只保证无法再加块。块数和覆盖量仍可能小于其他不交族。最少阶段数只针对同一宏作用图及证明依赖。正时延图区分作用完成与消息齐备。以上勘误不改变核心局部函数、时间递归或继续接口，沿用 tide-core-5。
 
-[条件内容教材](../../local-semantics/conditional-residual/conditional-residual-learning-note.md)补算单候选拒绝、两种支路更新和门值不可恢复。第六项[组合实例](../../instances/conditional-compositions.md#6-让控制沿边继续作用)分清两层手算与八层指定总量的参数。带权三篇补齐跨篇引用，比较同解不同导数。显式残差图分开专家变换值、加权贡献和未选者参与的准备。
+[条件内容教材](../../constructions/conditional-contributions-learning-note.md)补算单候选拒绝、两种支路更新和门值不可恢复。第六项[组合实例](../../instances/conditional-compositions.md#6-让控制沿边继续作用)分清两层手算与八层指定总量的参数。带权三篇补齐跨篇引用，比较同解不同导数。显式残差图分开专家变换值、加权贡献和未选者参与的准备。
 
 文档检查覆盖 46 份源文件的属性、标题层级、表格列数与公式分隔符。12 个数学与教学核对程序和 41 项工具测试通过。六组产物共 90 项完成构建，展示的 24 页通过浏览器排版检查。
 
@@ -90,7 +110,7 @@ KV 分开比较原始条目和加权投影。短卷积用间距二的抽头说�
 
 正典逐式渲染复核修复输入位置域前的 TeX 分词。带权区域教材按[分篇表](migration-map.md)迁移。接收、控制、强度、可删除性与连续性的作用边界分别补入局部架构。旧实例、求解和导数的函数保持。
 
-[条件内容](../../local-semantics/conditional-residual/conditional-residual-learning-note.md)与[多通路](../../topologies/local-lanes.md)从小图给出六种构造。[核对程序](../../examples/conditional_composition_checks.py)复算共同教材的五条在途消息，另比较标量递归、图上求值与逐刻继续。[设计记录](../../memos/design/architecture-design-space.md)和[阶段样本](../reviews/2026-12-28-language-model-signals.md)分别保存取舍与证据。核心接口和下游冻结快照保持。
+[条件内容](../../constructions/conditional-contributions-learning-note.md)与[多通路](../../topologies/local-lanes.md)从小图给出六种构造。[核对程序](../../examples/conditional_composition_checks.py)复算共同教材的五条在途消息，另比较标量递归、图上求值与逐刻继续。[设计记录](../../memos/design/architecture-design-space.md)和[阶段样本](../reviews/2026-12-28-language-model-signals.md)分别保存取舍与证据。核心接口和下游冻结快照保持。
 
 [展示](../../presentations/design-introduction/README.md)扩为 18 组、24 个停点，新增地址、入口历史与邻路交换图。图集补入门值的三种用法。拓扑面板同步汇入 Hub 的置换记号，统计范围保持。纸面检查在 Chromium 中用 MathJax 排成 A4，覆盖五篇正典、十篇局部教材与九份相关实例、拓扑及说明。检查公式、页面边界与空页，并抽看画面。未在 Obsidian 客户端逐页验收。
 
@@ -108,7 +128,7 @@ KV 分开比较原始条目和加权投影。短卷积用间距二的抽头说�
 
 ## 2026-11-17：同刻消息的局部自注意力接收
 
-[共同局部架构 §2.3—2.4](../../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)新增带强度先验的多头接收候选，保留逐条残差、来源非线性及最终强度汇聚；补入单头手算和零／弱消息、缩放、顺序性质的证明。原来源残差候选与公式编号保持；KV 和旧教学实例明确其原 Agg 选择，四份正典保持。
+[共同局部接收篇 §2.3—2.4](../../components/reception-learning-note.md#23-同刻消息的局部自注意力)新增带强度先验的多头接收候选，保留逐条残差、来源非线性及最终强度汇聚；补入单头手算和零／弱消息、缩放、顺序性质的证明。原来源残差候选与公式编号保持；KV 和旧教学实例明确其原 Agg 选择，四份正典保持。
 
 新候选通过 [HB 完整替换](../../instances/hb-multiscale-weighted-message.md#11-接收自注意力的完整替换)接到 FC、三类 HB 与 LH，参数范围进入[三档绑定](../../instances/parameter-profiles.md)。共同计数源增加独立／共享参数增量；现有 CSV、面板和范围表明确采用 source_residual，没有自动展开新轴。准备阶段按实际到达数及成对读取计量。
 
@@ -116,13 +136,13 @@ KV 分开比较原始条目和加权投影。短卷积用间距二的抽头说�
 
 ## 2026-11-15：通读后的符号与文档整理
 
-[区域分配教材](../../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)将角色发送上下界统一记为 $\underline c_v,\overline c_v$，并同步求解、导数、性质与实例引用；[主干绑定](../../instances/hb-multiscale-weighted-message.md#2-两类记忆与三个主候选)将输入周期记为 $P_{\mathrm{in}}$，与载荷空间 $P$ 区分，面板公式同步。相关长公式按数学结构换行，控制规则、可行条件和四份正典保持。
+[区域分配教材](../../components/selection/region-allocation-learning-note.md#415-带角色上下界的二次分配)将角色发送上下界统一记为 $\underline c_v,\overline c_v$，并同步求解、导数、性质与实例引用；[主干绑定](../../instances/hb-multiscale-weighted-message.md#2-两类记忆与三个主候选)将输入周期记为 $P_{\mathrm{in}}$，与载荷空间 $P$ 区分，面板公式同步。相关长公式按数学结构换行，控制规则、可行条件和四份正典保持。
 
 实现核对中追加的角色、参数和图条目归回对应正文，消除重复节号；两份研究备忘录补入当前 K／S／X 与三档参数绑定的导航；学习资源明确个人书籍副本不随仓库分发。新增[九层 HB 连线算例](../../topologies/hb-multiscale.md#31-从位置对应算到节点端点)，逐步计算 DD1、DD2 与 HD2 端点，并给出面板复查位置，使用既有图和固定置换。
 
 ## 2026-11-15：角色分配教材整合与区域共享
 
-将角色上下界分配整合入[区域教材](../../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)，保留描述定义域、全输入可行性、零接收与连续性、求解及边界导数；既有公式编号和候选保持。[参数绑定](../../instances/parameter-profiles.md)归入实例目录，采用 independent、region_shared、layer_shared 三档，补全全部部件的归属与运行含义。HB 优先区域共享；FC 的两个共享档注明等价。计数按实际区域及来源类汇总，参数表、面板、引用和核对同步。四份正典、旧教学实例与 MoE 展示保持。
+将角色上下界分配整合入[区域教材](../../components/selection/region-allocation-learning-note.md#415-带角色上下界的二次分配)，保留描述定义域、全输入可行性、零接收与连续性、求解及边界导数；既有公式编号和候选保持。[参数绑定](../../instances/parameter-profiles.md)归入实例目录，采用 independent、region_shared、layer_shared 三档，补全全部部件的归属与运行含义。HB 优先区域共享；FC 的两个共享档注明等价。计数按实际区域及来源类汇总，参数表、面板、引用和核对同步。四份正典、旧教学实例与 MoE 展示保持。
 
 ## 2026-11-04：展示改从 Transformer 残差与显式 MoE 展开
 

@@ -12,7 +12,7 @@ tags:
 
 # HB-Lattice 拓扑与时间
 
-区域递归展开，到中间层达到最大数量，再逐层收拢；相邻层节点按固定横向邻域连接。每层可有多个互不相交的区域。本构造给出 [SettleGraph](../settlegraph-learning-note.md) 的图与时间数据，记忆、选择和发送函数由实例绑定。
+区域递归展开，到中间层达到最大数量，再逐层收拢；相邻层节点按固定横向邻域连接。每层可有多个互不相交的区域。本构造给出 [SettleGraph](../theory/graphs/settlegraph-learning-note.md) 的图与时间数据，记忆、选择和发送函数由实例绑定。
 
 这一路径作为原 HB 基线继续保留；它与位交换、多跨度候选的形成理由及比较用途见[主干记录 §5](../instances/backbone-design.md#5-settle-的交换与三档参数绑定)。
 

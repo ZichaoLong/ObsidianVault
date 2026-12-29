@@ -8,9 +8,9 @@ tags:
 
 # Tide 研究备忘
 
-备忘保存研究意图、机制分析、训练问题、补充数学与外部背景。这里按文档用途组织，内容可以涉及语义，也可以涉及语义的应用。正典与局部教材的阅读路线见[语义入口](../README.md#语义)；拓扑、局部组合和完整绑定见[应用目录](../instances/README.md)。
+备忘保存研究意图、机制分析、训练问题、补充数学与外部背景。这里按文档用途组织，内容可以涉及语义，也可以涉及语义的应用。正典、构造与部件的阅读路线见[语义入口](../README.md#语义)；拓扑、局部组合和完整绑定见[应用目录](../instances/README.md)。
 
-design/ 讨论意图、机制与启发，training/ 讨论学习与观测，mathematics/ 给出声明条件下的推导，background/ 汇集外部文献。HB／LH 的具体构造缘由、取舍和扩展移到实例目录，与使用它们的候选相邻维护。
+design/ 讨论意图、机制与启发，training/ 讨论学习与观测，数学推导见 theory/ 中的性质与求值专题，background/ 汇集外部文献。HB／LH 的具体构造缘由、取舍和扩展移到实例目录，与使用它们的候选相邻维护。
 
 ## 设计与研究
 
@@ -26,18 +26,18 @@ design/ 讨论意图、机制与启发，training/ 讨论学习与观测，mathe
 | [学习风险与诊断](training/sparse-routing-risks-and-diagnostics.md) | 跨架构的路径漂移、信用距离、状态负担、饥饿与干预机制 |
 | [可选研究问题与对照](training/weighted-message-research-questions.md) | 按问题取用的训练目标、对照、观测和结果解释 |
 
-研究意图贯穿语义与应用，一项意图可以由多种机制共同支持，后续也可以替换其中的机制。局部设计总览展开带权支线的选择，主干记录说明具体组合的来由；[展示脚本](../presentations/design-introduction/script.md)安排首次听众的理解顺序。诊断和研究问题供实验按需使用，推进优先级由研究者安排。[实现核对](../reference/weighted-message-implementation-checks.md)单独检查所实现的函数与数学定义是否一致。
+研究意图贯穿语义与应用，一项意图可以由多种机制共同支持，后续也可以替换其中的机制。局部设计总览展开带权传播构造的选择，主干记录说明具体组合的来由；[展示脚本](../presentations/design-introduction/script.md)安排首次听众的理解顺序。诊断和研究问题供实验按需使用，推进优先级由研究者安排。[实现核对](../reference/weighted-message-implementation-checks.md)单独检查所实现的函数与数学定义是否一致。
 
 ## 数学补充
 
 | 文档 | 对象与结论 |
 |---|---|
-| [容量与有限通信](mathematics/capacity-and-locality.md) | 准备、共享、实际参数并集与有限端口的计数 |
-| [函数保持生长](mathematics/function-preserving-growth.md) | 状态投影与输出保持、中性残差、有限 DAG 细化及固定汇合的分段等价 |
-| [来源、聚合与读出](mathematics/provenance-and-readout.md) | 保持指定观察的聚合与状态压缩、保守来源集合及读出时间 |
-| [自适应路由下界](mathematics/adaptive-routing-prefill-lower-bound.md) | 确定性精确黑盒查询模型的轮数下界、完整证明及向具体模型转用的条件 |
+| [容量与有限通信](../theory/properties/capacity-and-locality.md) | 准备、共享、实际参数并集与有限端口的计数 |
+| [函数保持生长](../theory/properties/function-preserving-growth.md) | 状态投影与输出保持、中性残差、有限 DAG 细化及固定汇合的分段等价 |
+| [来源、聚合与读出](../theory/properties/provenance-and-readout.md) | 保持指定观察的聚合与状态压缩、保守来源集合及读出时间 |
+| [自适应路由下界](../theory/evaluation/adaptive-routing-prefill-lower-bound.md) | 确定性精确黑盒查询模型的轮数下界、完整证明及向具体模型转用的条件 |
 
-这些材料在各自声明的模型内给出结论。局部架构的函数与组合定理仍由[局部教材](../local-semantics/weighted-message/architecture-learning-note.md)承担。
+这些材料在各自声明的模型内给出结论。[构造和部件](../README.md#构造和部件)说明如何选用局部函数及组合定理。
 
 ## 外部背景
 

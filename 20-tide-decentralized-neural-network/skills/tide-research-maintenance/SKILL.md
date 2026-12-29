@@ -12,14 +12,14 @@ description: 维护 20-tide 的研究意图、机制、语义与实例之间的�
 | 内容 | 维护位置 |
 |---|---|
 | 希望获得的能力、问题来由及意图之间的取舍 | [研究意图与探索路径](../../memos/design/design-requirements-and-architecture.md) |
-| 记忆、内容变换、活动控制的分工与传播选择 | [架构取舍](../../memos/design/architecture-design-space.md)与[可达范围及代价](../../memos/mathematics/capacity-and-locality.md) |
-| 局部机制的支持关系、信息和梯度依赖、替代方案与代价 | [条件内容](../../local-semantics/conditional-residual/conditional-residual-learning-note.md)、[带权消息设计空间](../../memos/design/weighted-message-design.md) |
+| 记忆、内容变换、活动控制的分工与传播选择 | [架构取舍](../../memos/design/architecture-design-space.md)与[可达范围及代价](../../theory/properties/capacity-and-locality.md) |
+| 局部机制的支持关系、信息和梯度依赖、替代方案与代价 | [条件内容](../../constructions/conditional-contributions-learning-note.md)、[带权消息设计空间](../../memos/design/weighted-message-design.md) |
 | 为什么在具体图中采用某种局部组合、分区或参数归属 | [主干候选的形成与取舍](../../instances/backbone-design.md) |
 | 对象、函数、条件、算例与证明 | [正典和局部教材](../../README.md#语义) |
 | 连接、时间、参数形状、初态与完整采用配置 | [拓扑与实例](../../instances/README.md) |
 | 固定定义的核对、采用差异及历史依据 | [实现核对](../../reference/weighted-message-implementation-checks.md)、[版本与采用](../../records/semantic-versions-and-adoption.md) |
 
-[共同语义](../../tide-learning-note.md)定义局部函数的类型、因果顺序、有限记录与继续。特定图的附加条件和结论留给各专篇。带权消息的区域定义分为评分、分配与分析，条件内容另有自己的控制、合并与状态规则。新增分工时先检查原有节点、边和选择关系能否表达。数学构造、参考求值与下游采用分别记录。
+[共同语义](../../tide-learning-note.md)定义局部函数的类型、因果顺序、有限记录与继续。特定图的附加条件和结论留给各专篇。从[构造课](../../constructions/building-a-network-learning-note.md)定位接收、写入、描述、评分、分配与发送。可单独替换的函数和局部性质放在部件教材。跨步骤假设、反例和整网证明跟随具体构造。用[实例核对表](../../reference/model-specification.md)检查组合后各端的类型、状态所有者、实际返回与继续。新增分工时先检查原有节点、边和选择关系能否表达。数学构造、参考求值与下游采用分别记录。
 
 数学定义保持明确归属，实例引用定义完成绑定，设计记录引用两者解释选择。从实例应能查到定义与理由，从意图和机制应能找到已有支撑和采用位置。按当前问题补充关系，无需穷尽意图或候选组合。
 

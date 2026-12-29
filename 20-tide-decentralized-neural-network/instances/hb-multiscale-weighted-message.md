@@ -7,7 +7,7 @@ tags: [tide, hb, weighted-message]
 
 # HB 多跨度图的三组主绑定
 
-本文将[共同连接图](../topologies/hb-multiscale.md)与已有记忆、[角色分配](../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)组成可实现的模型族。主记忆绑定为 K／S／X 三组；接收候选、拓扑尺寸、hub 放置、分区及时间是单独的对照轴。任一行给定所列形状的全部有限参数后，就是完整模型，不再等待选择未定义的函数。
+本文将[共同连接图](../topologies/hb-multiscale.md)与已有记忆、[角色分配](../components/selection/region-allocation-learning-note.md#415-带角色上下界的二次分配)组成可实现的模型族。主记忆绑定为 K／S／X 三组；接收候选、拓扑尺寸、hub 放置、分区及时间是单独的对照轴。任一行给定所列形状的全部有限参数后，就是完整模型，不再等待选择未定义的函数。
 
 三组记忆、Hub 分区和参数归属的选择理由见[主干候选的形成与取舍](backbone-design.md)；本页负责把这些选择组成可求值的模型。
 
@@ -15,11 +15,11 @@ tags: [tide, hb, weighted-message]
 
 主配置取 9 层宽度 $4,4,4,8,8,8,4,4,4$，$n=32,h=4$，三个探针数都为 1，非末层每位置有 hub，末层只有 D，group 分区；共 48 个位置、92 区、1712 节点。首先绑定 HB-Timed，输入间隔 $T=4$、入口 $4t+1$。
 
-所有节点采用共同架构的 $P=X_v=\mathbb R^{1+d}$，取 $d=128$、记忆描述宽度 $d_s=32$、共同编码宽度 $d_z=64$、聚合隐藏宽度 $p_a=16$、Full 隐藏宽度 $d_f=512$，归一化 $\epsilon=10^{-5}$。普通节点用有限窗口 KV，hub 用 SSD。函数的归属如下。
+所有节点采用带权构造的 $P=X_v=\mathbb R^{1+d}$，取 $d=128$、记忆描述宽度 $d_s=32$、共同编码宽度 $d_z=64$、聚合隐藏宽度 $p_a=16$、Full 隐藏宽度 $d_f=512$，归一化 $\epsilon=10^{-5}$。普通节点用有限窗口 KV，hub 用 SSD。函数的归属如下。
 
 | 接口 | 完整选择 |
 |---|---|
-| Agg | `agg_mode=source_residual`，[来源分类聚合](../local-semantics/weighted-message/architecture-learning-note.md#21-来源分类与聚合)，类别与共享见下文，$\alpha_{\mathrm{agg}}=1$；自注意力替换见 §1.1 |
+| Agg | `agg_mode=source_residual`，[来源分类聚合](../components/reception-learning-note.md#21-来源分类与聚合)，类别与共享见下文，$\alpha_{\mathrm{agg}}=1$；自注意力替换见 §1.1 |
 | $S_v,q_v^{\mathrm{init}}$, Upd, Mem, $p_v,G_v$ | D 取 KV 的相应函数，H 取 SSD；参数见 §2 |
 | Describe, Read | Read$^+$，local_score=encoded、region_score=self_attention，使用 §1.2 的共同编码与区域块；角色分配向描述增加上下界 |
 | SelStep | 默认 `role_bounded_quad`、区间模式、`lower_base=received`、固定增益 $\gamma=\gamma_{\max}=2$、固定阈值 $\eta=0$、$\tau_{\mathrm{sel}}=1$；三种分配对照和预算见 §3 |
@@ -34,7 +34,7 @@ tags: [tide, hb, weighted-message]
 
 ### 1.1 接收自注意力的完整替换
 
-取 agg_mode=incoming_self_attention，按[共同架构 §2.3](../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)替换所有节点的 Agg。接收尺寸由 agg_profile 选定；它将函数选择与尺寸规则一起命名，区别于仅标识函数的 agg_mode。已有来源残差也列入同一表，便于比较。
+取 agg_mode=incoming_self_attention，按[接收篇 §2.3](../components/reception-learning-note.md#23-同刻消息的局部自注意力)替换所有节点的 Agg。接收尺寸由 agg_profile 选定；它将函数选择与尺寸规则一起命名，区别于仅标识函数的 agg_mode。已有来源残差也列入同一表，便于比较。
 
 | agg_profile | agg_mode | 注意力总宽度 $d_A$ | 头数 $H_A$ | 来源 MLP 隐藏宽度 $p_a$ |
 |---|---|---:|---:|---:|
@@ -43,7 +43,7 @@ tags: [tide, hb, weighted-message]
 | incoming_light_128 | incoming_self_attention | 128 | 4 | $d/8$ |
 | incoming_wide | incoming_self_attention | $d$ | $d/32$ | $d$ |
 
-三个自注意力配置均使用一个 attention 块、每头 $d_h=32$、$\lambda_{\mathrm{SA}}=\alpha_{\mathrm{agg}}=1$、$\epsilon=10^{-5}$；共同架构式 (4) 的来源函数在 attention 残差之后逐条使用。参考 $d=128$ 时，两种轻量配置分别为 $(d_A,p_a)=(64,16),(128,16)$，加宽配置为 $(128,128)$。其他已登记内容维度使用表中的规则；轻量配置的注意力宽度固定，加宽配置随 $d$ 增长。
+三个自注意力配置均使用一个 attention 块、每头 $d_h=32$、$\lambda_{\mathrm{SA}}=\alpha_{\mathrm{agg}}=1$、$\epsilon=10^{-5}$；接收篇式 (4) 的来源函数在 attention 残差之后逐条使用。参考 $d=128$ 时，两种轻量配置分别为 $(d_A,p_a)=(64,16),(128,16)$，加宽配置为 $(128,128)$。其他已登记内容维度使用表中的规则；轻量配置的注意力宽度固定，加宽配置随 $d$ 增长。
 
 轻量配置保留较小的接收投影和逐条加工宽度；加宽配置同时增加消息间读取与汇聚前非线性加工的容量。$d_A$ 与 $p_a$ 分别控制这两部分，增加头数或宽度不保证取得更多有效信息，也不保证训练效果提高。特别地，$d=64$ 时加宽档的注意力比 incoming_light_128 窄，因此名称不表示所有维度下的参数量或能力排序。三档共享规则保持；加宽时按新形状重算矩阵、来源嵌入与适配器，计数见[比较绑定 §5.1](backbone-comparison.md#51-接收自注意力的参数与准备成本)。
 
@@ -53,7 +53,7 @@ tags: [tide, hb, weighted-message]
 
 ### 1.2 共同编码与区域候选关系
 
-采用[评分篇 §7](../local-semantics/weighted-message/region-scoring-learning-note.md#7-共同编码与候选自注意力)的完整编码与 self_attention。节点以当前接收、所选 Read 快照的记忆、统计和逐分量乘积组成 $f_v$，使用 $W_v^E,b_v^E$ 得到 $z_v^E$，再由 $a_v^E,b_v^{E,s}$ 读出局部分数。区域四个无偏置投影、两层 SiLU 网络与关系读出按该节公式修正评分。
+采用[评分篇 §7](../components/selection/region-scoring-learning-note.md#7-共同编码与候选自注意力)的完整编码与 self_attention。节点以当前接收、所选 Read 快照的记忆、统计和逐分量乘积组成 $f_v$，使用 $W_v^E,b_v^E$ 得到 $z_v^E$，再由 $a_v^E,b_v^{E,s}$ 读出局部分数。区域四个无偏置投影、两层 SiLU 网络与关系读出按该节公式修正评分。
 
 全图主尺寸为
 
@@ -70,9 +70,9 @@ $$
 
 以 $P_{\mathrm{in}}$ 表示当前输入周期：Timed 取 $P_{\mathrm{in}}=T$，Settle 取 $P_{\mathrm{in}}=D=M+1$。以下时钟规定在一次运行及所有 chunk 中保持。
 
-**KV。** 采用 [KV 教材](../local-semantics/weighted-message/kv-memory-learning-note.md)的空缓存初态、Upd、sum 描述和完整 Attention／前馈内容函数。$H_{\mathrm{att}}=4,d_h=32$；共享配置默认 $r_a=8$（尺寸对照取 $\min(r_{\mathrm{ad}},d)$），独立配置按 §4 取 $r_a=d$ 的完整投影表示；窗口为 $T_v=128P_{\mathrm{in}}$ 个逻辑时间，短期率 $\beta_{\mathrm{short}}=\log2/(8P_{\mathrm{in}})$、长期率零。Full 每头旋转全部 32 维，频率 $10^{-4\cdot2(a-1)/32}$；距离偏置取零，$\alpha_{\mathrm{att}}=\alpha_{\mathrm{ff}}=1$。sum 描述不额外使用查询旋转。其余投影、摘要与前馈矩阵按教材给定形状，是有限可训练参数。
+**KV。** 采用 [KV 教材](../components/memory/kv-memory-learning-note.md)的空缓存初态、Upd、sum 描述和完整 Attention／前馈内容函数。$H_{\mathrm{att}}=4,d_h=32$；共享配置默认 $r_a=8$（尺寸对照取 $\min(r_{\mathrm{ad}},d)$），独立配置按 §4 取 $r_a=d$ 的完整投影表示；窗口为 $T_v=128P_{\mathrm{in}}$ 个逻辑时间，短期率 $\beta_{\mathrm{short}}=\log2/(8P_{\mathrm{in}})$、长期率零。Full 每头旋转全部 32 维，频率 $10^{-4\cdot2(a-1)/32}$；距离偏置取零，$\alpha_{\mathrm{att}}=\alpha_{\mathrm{ff}}=1$。sum 描述不额外使用查询旋转。其余投影、摘要与前馈矩阵按教材给定形状，是有限可训练参数。
 
-**SSD。** 采用 [SSD 教材](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md)的零矩阵、零摘要与空缓存初态，全部 Upd、state 描述及内容公式。4 头、1 组、$d_m=32,d_k=32$，短卷积 `conv_size=4`；矩阵被动衰减零，摘要短期率 $\log2/(8P_{\mathrm{in}})$、长期率零，`output_norm_eps`=$10^{-5}$，$\alpha_{\mathrm{mem}}=\alpha_{\mathrm{ff}}=1$。有限的投影、卷积系数、$A^{\log},b^\Delta,D_h$、归一化尺度、读取与前馈矩阵均按教材形状给定。
+**SSD。** 采用 [SSD 教材](../components/memory/ssd-learning-note.md)的零矩阵、零摘要与空缓存初态，全部 Upd、state 描述及内容公式。4 头、1 组、$d_m=32,d_k=32$，短卷积 `conv_size=4`；矩阵被动衰减零，摘要短期率 $\log2/(8P_{\mathrm{in}})$、长期率零，`output_norm_eps`=$10^{-5}$，$\alpha_{\mathrm{mem}}=\alpha_{\mathrm{ff}}=1$。有限的投影、卷积系数、$A^{\log},b^\Delta,D_h$、归一化尺度、读取与前馈矩阵均按教材形状给定。
 
 位置和卷积有两种明确的对照口径。主候选采用输入周期换算：Timed 的 $\operatorname{Pos}_v(\theta)=(\theta-1)/P_{\mathrm{in}}$；Settle 用 $(\theta-r_v)/P_{\mathrm{in}}$，故对齐作用处为输入位置 $t$。相对旋转中逐节点常数偏移抵消。Timed 的 conv_stride=1，覆盖相邻逻辑槽；Settle 的 conv_stride=$D$，覆盖相邻输入位置。如此比较的是各时间结构下的实用局部配置。若要**只改边时延**，在共同 $D>M$ 下比较 Timed 与 Settle，须给两侧固定相同日程以及相同 Pos、逻辑窗口、衰减、conv_stride。两种口径分别标注，不把多项变化归因于一项。
 

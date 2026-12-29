@@ -10,10 +10,11 @@ tags: [tide, examples]
 
 | 程序 | 核对范围 |
 |---|---|
-| [conditional_composition_checks.py](conditional_composition_checks.py) | [共同教材 §8.6](../tide-learning-note.md#86-手算一次中断)的在途消息与切面、前缀和、支路更新、归一化导数、[带权架构 §1.2](../local-semantics/weighted-message/architecture-learning-note.md#12-三个节点连续接收两次)的连续读数。[条件内容](../instances/conditional-compositions.md)的标量递归与正时延图按位置比较，覆盖四入口历史的 125 组三步输入、平局、缺席、私有写入和通路交换 |
+| [four_node_checks.py](four_node_checks.py) | [共同教材 §5.6](../tide-learning-note.md#56-将开篇的计算写成局部函数)与[构造课](../constructions/building-a-network-learning-note.md)的四节点图。核对分数、份额、直达时延、反馈、私有写入、分配与入口 KV。另用独立按位置递归核对两种载荷与三种记忆选择的 750 组三步输入 |
+| [conditional_composition_checks.py](conditional_composition_checks.py) | [共同教材 §8.6](../tide-learning-note.md#86-手算一次中断)的在途消息与切面、前缀和、支路更新、归一化导数、[带权架构 §1.2](../constructions/weighted-propagation-learning-note.md#12-三个节点连续接收两次)的连续读数。[条件内容](../instances/conditional-compositions.md)的标量递归与正时延图按位置比较，覆盖四入口历史的 125 组三步输入、平局、缺席、私有写入和通路交换 |
 | [chunk_contract_checks.py](chunk_contract_checks.py) | 反馈、选择与分段继续，极大不交族的边界，1,100 张有序 DAG 上联合与分开调用的最少阶段数 |
 | [positive_delay_graph_reference.py](positive_delay_graph_reference.py) | 正时延图的有限切面、规范记录与分段继续 |
-| [explicit_residual_moe_checks.py](explicit_residual_moe_checks.py) | 专家贡献、显式残差合并、两轮局部状态与工作量；展示也读取其轨迹 |
+| [explicit_residual_moe_checks.py](explicit_residual_moe_checks.py) | 专家贡献、显式残差合并、两轮局部状态与工作量。独立的专家对照图读取其轨迹 |
 | [region_allocation_checks.py](region_allocation_checks.py) | 区域发送公式、独立活动集求解、导数与零温边界 |
 | [role_bounded_allocation_checks.py](role_bounded_allocation_checks.py) | 角色 quad／Shannon、received 下界、独立活动面、全输入可行性、缺席及光滑分支导数 |
 | [recurrent_memory_checks.py](recurrent_memory_checks.py) | 短卷积快照左端点、Delta／SSD 公式、弱事件与分段继续 |

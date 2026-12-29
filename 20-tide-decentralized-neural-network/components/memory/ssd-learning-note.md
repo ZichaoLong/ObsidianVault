@@ -6,7 +6,7 @@ cssclasses:
 tags:
   - tide
   - mathematics
-  - local-semantics
+  - components
   - semantic-anchor
   - learning-note
 ---
@@ -15,7 +15,7 @@ tags:
 
 本模块给出一套具体的输入相关状态空间更新。每个头用一个标量控制整个矩阵的保留比例，当前输入决定写入向量与读取向量；完整内容还包含当前输入的直通项和输出门。相同递归可以展开为带衰减的历史加权和，这一联系称为状态空间对偶（State Space Duality，SSD）。
 
-本文采用 Mamba-2 的 Mamba2Simple 计算形状，完整绑定[共同架构](../architecture-learning-note.md)的状态、Upd、Mem、当前特征与 $G_v$。短卷积使用[固定逻辑时间规则](causal-convolution-learning-note.md)，Agg、Read、区域分配、Next 和广播 Full 沿用共同定义。SSM 是一类状态空间模型的统称；这里每个矩阵的尺寸、门、离散递归和读出均由下文确定。
+本文采用 Mamba-2 的 Mamba2Simple 计算形状，完整绑定[带权构造](../../constructions/weighted-propagation-learning-note.md)的状态、Upd、Mem、当前特征与 $G_v$。短卷积使用[固定逻辑时间规则](causal-convolution-learning-note.md)，Agg、Read、区域分配、Next 和广播 Full 沿用共同定义。SSM 是一类状态空间模型的统称；这里每个矩阵的尺寸、门、离散递归和读出均由下文确定。
 
 本文各节依次填入架构的一次节点作用：
 
@@ -25,7 +25,7 @@ tags:
 | §2 的当前特征 $p_v(u)$，§3.2 的 Mem | 从当前内容取得特征，从描述模式指定的状态取得记忆描述，供 Describe 使用 |
 | §3.3 的 $G_v$ | 区域返回 $c_v$ 后，激活节点在 $\widetilde q_v$ 上计算完整内容 |
 
-Describe 如何使用这些记忆量，以及 SelStep 如何形成评分和控制，见[区域教材 §2](../region-allocation-learning-note.md#2-指定总量的一次分配)。
+Describe 如何使用这些记忆量，以及 SelStep 如何形成评分和控制，见[区域教材 §2](../selection/region-allocation-learning-note.md#2-指定总量的一次分配)。
 
 ## 1. 尺寸、状态与时钟
 
@@ -168,7 +168,7 @@ $$
 
 两种方式共用短期描述和写入量统计；选择 state 时，long 描述由当前内容查询多头矩阵取得。这与 Gated DeltaNet 的通道安排相同；基础循环的 state 则分别查询两种时间尺度的矩阵。本文矩阵按保留比例 $g_h$、有效步长 $d_h$ 和被动衰减更新；$W_a$ 统计接收写入量，矩阵的遗忘、相消和压缩并不由它精确计量。
 
-Read$^+$／$^-$／$^0$ 分别在新、旧和初始状态上求式 (9)。[区域教材定义的 Describe](../region-allocation-learning-note.md#51-从所选函数得到完整返回)使用这个 Mem 返回值、§2 的 $p_v(u)$ 及当前接收 $(r^{\mathrm{in}},u)$ 计算 $d_v$；SelStep 再从区域描述族形成评分及控制 $c_v$。默认使用 state 描述与 Read$^+$。本次卷积可以从旧缓存或新缓存得到相同值，矩阵读取仍按指定状态进行。
+Read$^+$／$^-$／$^0$ 分别在新、旧和初始状态上求式 (9)。[区域教材定义的 Describe](../selection/region-allocation-learning-note.md#51-从所选函数得到完整返回)使用这个 Mem 返回值、§2 的 $p_v(u)$ 及当前接收 $(r^{\mathrm{in}},u)$ 计算 $d_v$；SelStep 再从区域描述族形成评分及控制 $c_v$。默认使用 state 描述与 Read$^+$。本次卷积可以从旧缓存或新缓存得到相同值，矩阵读取仍按指定状态进行。
 
 ### 3.3 直通项、输出门与前馈
 
@@ -246,9 +246,9 @@ $$
 \tag{14}
 $$
 
-**引理。** 固定有限参数，从零初态开始，本文模块在固定有限时间和有界接收内容、强度下满足[共同架构 §6.1](../architecture-learning-note.md#61-比较对象与局部条件)的有界性、零接收中性、更新连续性和读取连续性。证明见附录 A。
+**引理。** 固定有限参数，从零初态开始，本文模块在固定有限时间和有界接收内容、强度下满足[带权构造 §6.1](../../constructions/weighted-propagation-learning-note.md#61-比较对象与局部条件)的有界性、零接收中性、更新连续性和读取连续性。证明见附录 A。
 
-该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[分析篇 §3 的性质对照](../allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由分析篇 §2.2、§2.4—2.5 分别给出。
+该引理验证本模块的记忆与内容条件。与其他记忆混合时，各节点分别使用相应引理；发送侧条件按[分析篇 §3 的性质对照](../selection/allocation-analysis-learning-note.md#3-发送规则如何满足架构条件)核对，再应用架构的组合命题。各候选的极限比较及其条件由分析篇 §2.2、§2.4—2.5 分别给出。
 
 ## 附录 A：局部性质的证明
 
@@ -274,4 +274,4 @@ $$
 
 Tide 增加接收权重对步长和卷积历史的调制、逻辑时钟、描述摘要与外部内容残差；式 (11) 选择了供节点使用的前馈组合。原模型的整网结构与训练结果由其独立架构决定。
 
-每节点矩阵大小为 $O(n_{\mathrm{head}}d_md_k)$，另加固定范围卷积和摘要。一次接收的更新、一次矩阵读取各需 $O(n_{\mathrm{head}}d_md_k)$，分组减少 B/C 投影宽度而不删除各头状态；投影、卷积和前馈另计。所有正接收候选都更新状态，Full 稀疏只省相应内容计算与广播。有限时间连续性不保证无限时间或完整参数梯度稳定；比较见[设计总览](../../../memos/design/weighted-message-design.md#2-保存历史与分配信用)，验证范围见[实现核对](../../../reference/weighted-message-implementation-checks.md#4-记忆模块)。
+每节点矩阵大小为 $O(n_{\mathrm{head}}d_md_k)$，另加固定范围卷积和摘要。一次接收的更新、一次矩阵读取各需 $O(n_{\mathrm{head}}d_md_k)$，分组减少 B/C 投影宽度而不删除各头状态；投影、卷积和前馈另计。所有正接收候选都更新状态，Full 稀疏只省相应内容计算与广播。有限时间连续性不保证无限时间或完整参数梯度稳定；比较见[设计总览](../../memos/design/weighted-message-design.md#2-保存历史与分配信用)，验证范围见[实现核对](../../reference/weighted-message-implementation-checks.md#4-记忆模块)。

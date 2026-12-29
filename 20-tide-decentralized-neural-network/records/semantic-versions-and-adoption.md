@@ -2,7 +2,7 @@
 type: semantic-version-record
 status: active
 semantic-version: tide-core-5
-as-of: 2026-12-28
+as-of: 2026-12-29
 cssclasses: [textbook-math]
 tags:
   - tide
@@ -15,6 +15,8 @@ tags:
 
 ## 核心语义
 
+2026-12-29 相对 1f52b0f 的[重组](history/migration-map.md#2026-12-29-从构造进入部件)保持 tide-core-5。图、端口日程、候选、计算快照、Next、选择历史、逐坐标发送、区间记录与切面接口均沿用原定义。构造课的载荷编码、严格阈值、状态与记忆窗口是具体取值。计数前提和证明复用见[结论对照](mathematical-results.md#2026-12-29-从旧编号查现行证明)。[下游只读核对](../reference/conditional-interface.md)记录基座 c301db46 的采用声明和实验 d8501841 的选例。没有更新冻结快照、检查点格式、默认参数或实验配置。
+
 2026-12-28 的[共同教材](../tide-learning-note.md)统一此前分散的定义，扩展显式构造范围。节点的职责由图、区域与局部函数共同确定。基础传播也经过已激活节点和正时延边。没有新增共享可变状态、未选发送或同一步输出回写，现有输入类型、函数签名、作用值和切面保持，故沿用 tide-core-5。具体绑定独立标识。基座冻结版本保持原提交，不能从核心版本号推断已实现新增绑定。
 
 | 版本 | 变化 | 采用时核对 |
@@ -25,15 +27,15 @@ tags:
 
 tide-core-5 保持 TimedDAG 与 PositiveDelayGraph 的局部函数、参数顺序和作用结果。局部特化可独立演进；核心版本与采用的不可变提交共同定位定义。
 
-比较输入前缀须固定注入日程，参见[共同教材 §6.7](../tide-learning-note.md#67-不同切面彼此相容)。只比较端口、位置和载荷不能推出事件时间相同。[分块篇 §4.3](../timed-dag-chunk-prefill-learning-note.md#43-可取块的极大不交族)补全了扫描次序。回放分块与阶段数时须同时给定成本标记、契约与优先序。这两项勘误保持参考递归与切面接口。
+比较输入前缀须固定注入日程，参见[共同教材 §6.7](../tide-learning-note.md#67-不同切面彼此相容)。只比较端口、位置和载荷不能推出事件时间相同。[分块篇 §4.3](../theory/evaluation/timed-dag-chunk-prefill-learning-note.md#43-可取块的极大不交族)补全了扫描次序。回放分块与阶段数时须同时给定成本标记、契约与优先序。这两项勘误保持参考递归与切面接口。
 
 本次从 2566ccc 到 c85126a 的[教材审订](mathematical-results.md#从复审稿到本次教材)保持逐时刻模型和切面格式。若把一串状态更新改成单个左状态驱动的块，须覆盖其中所有实际更新，或另给缺口处的正确边界。联合调用必须有足够的支持与关闭证据。证明最少阶段数时固定分解和证明依赖，使用整窗上界时另核对可等待的整窗见证。正时延图定理 11 允许直接证明完备性。上述变化影响求值保证的适用范围，不要求迁移模型参数或检查点。
 
-2026-10-21 的教材勘误补全[分块教材 §8.3](../timed-dag-chunk-prefill-learning-note.md#83-自回归输出的结构检查)的自回归检查：采用固定输出坐标、各端口允许前缀，以及包含消息存在性依赖的保守来源集合。只追溯实际已发送消息不能独立作为自回归证据。核心递归、局部函数与继续状态保持，核心版本仍为 tide-core-5。
+2026-10-21 的教材勘误补全[分块教材 §8.3](../theory/evaluation/timed-dag-chunk-prefill-learning-note.md#83-自回归输出的结构检查)的自回归检查：采用固定输出坐标、各端口允许前缀，以及包含消息存在性依赖的保守来源集合。只追溯实际已发送消息不能独立作为自回归证据。核心递归、局部函数与继续状态保持，核心版本仍为 tide-core-5。
 
 ## 2026-12-28 条件内容与多通路
 
-[条件内容局部架构](../local-semantics/conditional-residual/conditional-residual-learning-note.md)和[有限分发图](../topologies/local-lanes.md)第一次给出组合定义。比较时须绑定地址、分母、阈值、历史、时间和投影，不以“残差”或“局部”一词代替。原带权支线保持独立。数学核对与基座对接的区别见[对接范围](../reference/conditional-interface.md)。
+[条件内容局部架构](../constructions/conditional-contributions-learning-note.md)和[有限分发图](../topologies/local-lanes.md)第一次给出组合定义。比较时须绑定地址、分母、阈值、历史、时间和投影，不以“残差”或“局部”一词代替。原带权支线保持独立。数学核对与基座对接的区别见[对接范围](../reference/conditional-interface.md)。
 
 ## 局部支线的采用要点
 
@@ -41,24 +43,24 @@ tide-core-5 保持 TimedDAG 与 PositiveDelayGraph 的局部函数、参数顺�
 
 | 修订 | 变化与兼容性 | 采用时核对 |
 |---|---|---|
-| 2026-10-14 非空约束分配 | 数值语义改变：constrained 的总发送下限为 $\min(1,\sum_v\mu_v)$；配对硬函数全低分时保留最高分候选 | 全低分、单候选及低接收分支；定义见[区域分配 §4.1.3](../local-semantics/weighted-message/region-allocation-learning-note.md#413-节点增益与固定阈值分配) |
-| 2026-10-17 稠密 Attention | 新增无求根发送规则，既有约束函数保持 | 按各自发送上限、总量与零边界实现；见[Attention 份额分配](../local-semantics/weighted-message/region-allocation-learning-note.md#42-通过-attention-份额分配) |
+| 2026-10-14 非空约束分配 | 数值语义改变：constrained 的总发送下限为 $\min(1,\sum_v\mu_v)$；配对硬函数全低分时保留最高分候选 | 全低分、单候选及低接收分支；定义见[区域分配 §4.1.3](../components/selection/region-allocation-learning-note.md#413-节点增益与固定阈值分配) |
+| 2026-10-17 稠密 Attention | 新增无求根发送规则，既有约束函数保持 | 按各自发送上限、总量与零边界实现；见[Attention 份额分配](../components/selection/region-allocation-learning-note.md#42-通过-attention-份额分配) |
 | 2026-10-19 模块组合 | 分开记忆族、记忆描述读取、区域评分与发送；增加基础循环、received 权重、总量缩放及 Read 模式组合 | 既有默认数值保持；新增描述字段及旧键的对应见下方迁移表 |
-| 2026-10-20 有限温度条件勘误 | 函数保持；旧 $t_{(4)}$ 条件不足，改用第二名评分 $t_{(2)}$ | 更新采用的充分条件，见[分析篇 §2.3.2](../local-semantics/weighted-message/allocation-analysis-learning-note.md#232-正温度的精确性)与附录 A.2 |
+| 2026-10-20 有限温度条件勘误 | 函数保持；旧 $t_{(4)}$ 条件不足，改用第二名评分 $t_{(2)}$ | 更新采用的充分条件，见[分析篇 §2.3.2](../components/selection/allocation-analysis-learning-note.md#232-正温度的精确性)与附录 A.2 |
 | 2026-10-20 反向与零消息勘误 | 函数保持；区分 quad 的固定／松弛总和导数，以及固定总强度 Attention 的两种基权重 | 核对零消息删除、softmax 等值范围与边界反向，见[实现核对 §3](../reference/weighted-message-implementation-checks.md#3-区域分配) |
-| 2026-10-20 名称与精确性补充 | 配置名称按下表迁移；补入满足条件的有限正温度精确运行结论 | 旧函数与默认值保持；结论按[架构 §6.3](../local-semantics/weighted-message/architecture-learning-note.md#63-局部分配极限与整网极限)的条件使用 |
-| 2026-10-20 完整循环候选 | 新增 gated_delta、ssd 与固定逻辑时间短卷积；原 affine／delta／kv 保持 | 新状态与参数按 [Gated DeltaNet](../local-semantics/weighted-message/recurrent-memory/gated-delta-learning-note.md#附录-s配置原模型对应与工作量)、[SSD](../local-semantics/weighted-message/recurrent-memory/ssd-learning-note.md#附录-s配置原模型对应与工作量)附录绑定；state 描述为短期摘要加多头矩阵查询 |
+| 2026-10-20 名称与精确性补充 | 配置名称按下表迁移；补入满足条件的有限正温度精确运行结论 | 旧函数与默认值保持；结论按[架构 §6.3](../constructions/weighted-propagation-learning-note.md#63-局部分配极限与整网极限)的条件使用 |
+| 2026-10-20 完整循环候选 | 新增 gated_delta、ssd 与固定逻辑时间短卷积；原 affine／delta／kv 保持 | 新状态与参数按 [Gated DeltaNet](../components/memory/gated-delta-learning-note.md#附录-s配置原模型对应与工作量)、[SSD](../components/memory/ssd-learning-note.md#附录-s配置原模型对应与工作量)附录绑定；state 描述为短期摘要加多头矩阵查询 |
 | 2026-10-20 求值对应澄清 | 函数保持；区分求根区间点与实际响应点，明确卷积抽头的逻辑时间单位 | 反向在实际响应点求值；原序列混合器对应须满足抽头与接收间距条件，见[实现核对](../reference/weighted-message-implementation-checks.md) |
-| 2026-10-22 区域控制，基线 [6d3b6e3](https://github.com/ZichaoLong/ObsidianVault/commit/6d3b6e3) | 新增 regional_total／regional_threshold、区域控制描述及头；旧 constrained 与默认数值保持 | 两者采用接收下界和最大倍率上限，分别控制实际总量与阈值；完整参数及配对函数见[分析篇附录 S.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称) |
-| 2026-10-22 配对函数配置，基线 [0ad390e](https://github.com/ZichaoLong/ObsidianVault/commit/0ad390e) | 为已定义函数增加 regional_total_zero、regional_threshold_hard 名称 | 保留各自描述与区域头；容量和不适用参数按[配置表](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)核对 |
-| 2026-10-22 分组证据，基线 [3bdee09](https://github.com/ZichaoLong/ObsidianVault/commit/3bdee09) | 新增 region_evidence=grouped；默认 cat 保留原函数，描述类型保持 | 证据与评分分别绑定；原 match 编码参数的名称对应见下段；定义见[评分篇 §4](../local-semantics/weighted-message/region-scoring-learning-note.md#4-区域证据) |
-| 2026-10-22 内容 key，基线 [fefbf7b](https://github.com/ZichaoLong/ObsidianVault/commit/fefbf7b) | 新增 region_key=content；默认 content_stats 保留原 key，描述类型保持 | content 另给独立编码参数；定义见[评分篇 §6.2](../local-semantics/weighted-message/region-scoring-learning-note.md#62-记忆-key)，统计通路与反向见[实现核对 §3.6](../reference/weighted-message-implementation-checks.md#36-区域-attention-的记忆-key) |
+| 2026-10-22 区域控制，基线 [6d3b6e3](https://github.com/ZichaoLong/ObsidianVault/commit/6d3b6e3) | 新增 regional_total／regional_threshold、区域控制描述及头；旧 constrained 与默认数值保持 | 两者采用接收下界和最大倍率上限，分别控制实际总量与阈值；完整参数及配对函数见[分析篇附录 S.1](../components/selection/allocation-analysis-learning-note.md#s1-配置名称) |
+| 2026-10-22 配对函数配置，基线 [0ad390e](https://github.com/ZichaoLong/ObsidianVault/commit/0ad390e) | 为已定义函数增加 regional_total_zero、regional_threshold_hard 名称 | 保留各自描述与区域头；容量和不适用参数按[配置表](../components/selection/allocation-analysis-learning-note.md#s1-配置名称)核对 |
+| 2026-10-22 分组证据，基线 [3bdee09](https://github.com/ZichaoLong/ObsidianVault/commit/3bdee09) | 新增 region_evidence=grouped；默认 cat 保留原函数，描述类型保持 | 证据与评分分别绑定；原 match 编码参数的名称对应见下段；定义见[评分篇 §4](../components/selection/region-scoring-learning-note.md#4-区域证据) |
+| 2026-10-22 内容 key，基线 [fefbf7b](https://github.com/ZichaoLong/ObsidianVault/commit/fefbf7b) | 新增 region_key=content；默认 content_stats 保留原 key，描述类型保持 | content 另给独立编码参数；定义见[评分篇 §6.2](../components/selection/region-scoring-learning-note.md#62-记忆-key)，统计通路与反向见[实现核对 §3.6](../reference/weighted-message-implementation-checks.md#36-区域-attention-的记忆-key) |
 
-2026-11-15 的基线 [1f1c542](https://github.com/ZichaoLong/ObsidianVault/commit/1f1c542) 新增 [HB 多跨度拓扑](../topologies/hb-multiscale.md)、[LH-DAG／PDG](../topologies/lh-exploration.md)及 [role_bounded_quad](../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)；[5da2bb4](https://github.com/ZichaoLong/ObsidianVault/commit/5da2bb4) 增加 [Settle 位交换图](../topologies/hb-exchange.md)、三图共同绑定及两种完整参数配置。原 HB、旧发送函数与默认值保持，核心版本仍为 tide-core-5。新主实例收敛为 KV／SSD／混合三组，新增角色边界、参数共享和时间绑定须显式采用。当前多跨度图的时间候选收敛为 Timed 与 Settle，Settle 保持 $D>M$ 条件。这些提交不声明下游已经实现或采用。
+2026-11-15 的基线 [1f1c542](https://github.com/ZichaoLong/ObsidianVault/commit/1f1c542) 新增 [HB 多跨度拓扑](../topologies/hb-multiscale.md)、[LH-DAG／PDG](../topologies/lh-exploration.md)及 [role_bounded_quad](../components/selection/region-allocation-learning-note.md#415-带角色上下界的二次分配)；[5da2bb4](https://github.com/ZichaoLong/ObsidianVault/commit/5da2bb4) 增加 [Settle 位交换图](../topologies/hb-exchange.md)、三图共同绑定及两种完整参数配置。原 HB、旧发送函数与默认值保持，核心版本仍为 tide-core-5。新主实例收敛为 KV／SSD／混合三组，新增角色边界、参数共享和时间绑定须显式采用。当前多跨度图的时间候选收敛为 Timed 与 Settle，Settle 保持 $D>M$ 条件。这些提交不声明下游已经实现或采用。
 
 本轮复核收紧 `role_bounded_quad` 的描述空间：上下界必须由固定角色函数生成，保证 SelStep 在整个声明定义域上可行；原合法描述的数值函数保持。多跨度相位定理显式限定单位边时延，LH 层次深度改记 $d_{\mathrm{tree}}$，与载荷宽度 $d_{\mathrm{model}}$ 分开。HB 多跨度与位交换的带 hub 主图默认省去末层 H，`terminal_hubs=True` 可恢复上述基线的图；group／singleton 中保留节点与端口输出保持，mixed 中可能改变共同分配，采用时须记录此开关。四份正典和 Settle 的 $D>M$ 条件保持。
 
-分组编码统一名称时，原 match 的 $B^{\mathrm{enc},g},C^{\mathrm{enc},g},b^{\mathrm{enc},g},d^{\mathrm{enc},g}$ 分别对应 $B^{\mathrm{score},g},C^{\mathrm{score},g},b^{\mathrm{score},g},a^{\mathrm{score},g}$；数值保持。区域证据和内容 key 使用各自参数。更换函数会改变后续状态；保留旧缓存继续与新模型从初态运行是两种比较，按[架构附录 S.1](../local-semantics/weighted-message/architecture-learning-note.md#s1-配置对应)声明。
+分组编码统一名称时，原 match 的 $B^{\mathrm{enc},g},C^{\mathrm{enc},g},b^{\mathrm{enc},g},d^{\mathrm{enc},g}$ 分别对应 $B^{\mathrm{score},g},C^{\mathrm{score},g},b^{\mathrm{score},g},a^{\mathrm{score},g}$；数值保持。区域证据和内容 key 使用各自参数。更换函数会改变后续状态；保留旧缓存继续与新模型从初态运行是两种比较，按[架构附录 S.1](../constructions/weighted-propagation-learning-note.md#s1-配置对应)声明。
 
 完整循环模块的普通序列对应固定到各自附录中的源码提交与开关。局部候选的上述增补均未据此声明下游已经支持，也未据此声明训练或设备性能结果；采用证据见本页下方。
 
@@ -80,7 +82,7 @@ tide-core-5 保持 TimedDAG 与 PositiveDelayGraph 的局部函数、参数顺�
 | 局部激活集合 $A$ | $\mathcal A$ | 与图的边集 $A$ 分开 |
 | 分配温度 $\tau_{\mathrm{soft}}$ | $\tau_{\mathrm{sel}}$ | 与正典读取模式 $\tau_j$ 分开 |
 
-下游旧配置按表映射；新旧键同时出现时检查数值一致或拒绝冲突。函数完整定义及参数适用范围见[分析篇附录 S.1](../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)。有限正温度推论只覆盖满足条件的 quad 与固定 $\alpha>1$ 的 ent；它补充已定义函数的性质，未改变任何分配规则。
+下游旧配置按表映射；新旧键同时出现时检查数值一致或拒绝冲突。函数完整定义及参数适用范围见[分析篇附录 S.1](../components/selection/allocation-analysis-learning-note.md#s1-配置名称)。有限正温度推论只覆盖满足条件的 quad 与固定 $\alpha>1$ 的 ent；它补充已定义函数的性质，未改变任何分配规则。
 
 ## 局部配置迁移（2026-10-19）
 
@@ -99,11 +101,11 @@ tide-core-5 保持 TimedDAG 与 PositiveDelayGraph 的局部函数、参数顺�
 
 ## 2026-11-15：角色分配归入教材与三档参数绑定
 
-角色二次分配的定义、可行性、导数及配置已整合到[区域教材](../local-semantics/weighted-message/region-allocation-learning-note.md#415-带角色上下界的二次分配)，候选函数保持。实例共用的[参数绑定](../instances/parameter-profiles.md)迁到 instances/：旧 shared 改名 layer_shared，新增 region_shared，independent 保持。两个共享档的模块范围、适配规则及私有状态相同，区域档把共享组按实际区域拆分；HB 优先区域档，LH 默认沿用层级档。FC 两个共享档等价。计数、CSV、面板和检查同步；四份正典、旧教学绑定及 MoE 展示保持。本次不声明下游已实现或取得实验效果。
+角色二次分配的定义、可行性、导数及配置已整合到[区域教材](../components/selection/region-allocation-learning-note.md#415-带角色上下界的二次分配)，候选函数保持。实例共用的[参数绑定](../instances/parameter-profiles.md)迁到 instances/：旧 shared 改名 layer_shared，新增 region_shared，independent 保持。两个共享档的模块范围、适配规则及私有状态相同，区域档把共享组按实际区域拆分；HB 优先区域档，LH 默认沿用层级档。FC 两个共享档等价。计数、CSV、面板和检查同步；四份正典、旧教学绑定及 MoE 展示保持。本次不声明下游已实现或取得实验效果。
 
 ## 2026-11-17：同刻消息的局部自注意力接收
 
-2026-11-17 新增[同刻局部自注意力接收](../local-semantics/weighted-message/architecture-learning-note.md#23-同刻消息的局部自注意力)，配置为 agg_mode=incoming_self_attention。原接收明确命名 source_residual，未另指定的旧绑定继续使用原函数。新候选按接收强度形成 Key／Value 先验和最终 Query 汇聚，逐条残差与来源非线性后返回 $(r^{\mathrm{in}},u)$；四个合并投影与新来源嵌入按三档参数绑定。四份正典及 tide-core-5 保持，接收候选由采用提交定位。
+2026-11-17 新增[同刻局部自注意力接收](../components/reception-learning-note.md#23-同刻消息的局部自注意力)，配置为 agg_mode=incoming_self_attention。原接收明确命名 source_residual，未另指定的旧绑定继续使用原函数。新候选按接收强度形成 Key／Value 先验和最终 Query 汇聚，逐条残差与来源非线性后返回 $(r^{\mathrm{in}},u)$；四个合并投影与新来源嵌入按三档参数绑定。四份正典及 tide-core-5 保持，接收候选由采用提交定位。
 
 新增候选可组合 K／S／X，完整参考尺寸及接口在 [HB §1.1](../instances/hb-multiscale-weighted-message.md#11-接收自注意力的完整替换)，数值性质在共同架构附录 A.1。采用时核对零质量屏蔽、外层强度权重、全部正强度读取集、合并投影的适配粒度和准备阶段成本；改变 Agg 后须重新说明状态采用。现有 CSV 明确标记 source_residual，自注意力参数增量可另复算；此修订不声明下游实现或训练效果。
 
@@ -115,7 +117,7 @@ FC／HB 规模表与面板分别列出四档，参数已包含 MLP、新旧来�
 
 ## 2026-11-17：共同编码、区域关系与主分配迁移
 
-相对基线 [a7490fa](https://github.com/ZichaoLong/ObsidianVault/commit/a7490fa)，区域教材新增 local_score=encoded、region_score=self_attention、可选 region_evidence=encoded，以及 role_bounded_shannon。完整描述空间、参数形状、零／弱边界、Shannon 求解与分支导数均在[区域教材](../local-semantics/weighted-message/region-allocation-learning-note.md)；共同架构补充接口引用与选择工作。四份正典和 tide-core-5 保持，原函数名及默认含义保留。
+相对基线 [a7490fa](https://github.com/ZichaoLong/ObsidianVault/commit/a7490fa)，区域教材新增 local_score=encoded、region_score=self_attention、可选 region_evidence=encoded，以及 role_bounded_shannon。完整描述空间、参数形状、零／弱边界、Shannon 求解与分支导数均在[区域教材](../components/selection/region-allocation-learning-note.md)；共同架构补充接口引用与选择工作。四份正典和 tide-core-5 保持，原函数名及默认含义保留。
 
 新 FC 比较、HB 多跨度／Settle 和 LH 主绑定从 cat＋att/content_stats 改为共同编码＋候选 self_attention，并显式从 lower_base=mu 改为 received，保留 interval、固定增益 2、阈值 0、温度 1。节点编码宽度为 d/2；区域块每头 32 维、FFN 宽度 d、一层。三个主分配为 quad、Shannon、pool；group 分区只替换 D 区，H 区保持角色 quad。LH 的 mixed Shannon 与拆区 pool 分别按实例绑定，固定通过区域省去评分网络。
 

@@ -4,6 +4,7 @@ from pathlib import Path
 from html import escape
 import importlib.util
 import json
+import re
 import sys
 
 sys.dont_write_bytecode=True
@@ -24,6 +25,10 @@ fig=module('intro_figures',BASE/'figures/src/design_introduction.py')
 
 
 model=module('intro_example',BASE/'examples/explicit_residual_moe_checks.py')
+sys.path.insert(0, str(BASE/'examples'))
+import four_node_checks
+import workbench
+
 FIRST=model.run_one()
 HISTORY_FIRST=model.run_one(counts=dict.fromkeys(model.EXPERTS,0))
 HISTORY_SECOND=model.run_one(counts=HISTORY_FIRST['new'],start=4)
@@ -40,59 +45,125 @@ for name in ('roles','mapping','select','contributions','result','history1','his
     FIGURES['moe-'+name]=fig.moe(name,trace)
 
 
-def body(s):
-    if s['view']=='html':
-        return s['body']
-    if s['view']=='transformer':
-        return '<div class="transformer-figure">'+FIGURES['transformer']+'</div><div class="granularities"><div><b>整个 block → 一个节点</b><span>两个 Add 可随计算一起留在内部。</span></div><div><b>Attention → 一个节点</b><span>明确 Norm 与对应 Add 的归属。</span></div><div><b>一个 expert → 一个节点</b><span>下一步展开选择、合并与残差旁路。</span></div></div>'
-    if s['view']=='illustration':
-        legend = '<span class="blue">蓝线：数值载荷</span><span class="gold">金色虚线：控制</span><span>深色旁路：基线</span>' if s['figure'].startswith('moe-') else '<span>区域与邻接取自 HB 拓扑</span>'
-        if s['figure']=='candidate-address':
-            legend='<span class="blue">蓝线传输入</span><span class="gold">金色行执行内容变换</span>'
-        if s['figure']=='entrance-memory':
-            legend='<span class="green">绿色框保存入口历史</span><span>深色旁路传基础值</span>'
-        if s['figure']=='lane-exchange':
-            legend='<span class="blue">交叉线传邻路值</span><span>每个入口按来源求和</span>'
-        if s['figure']=='hb-output0':
-            legend='<span>蓝圈：候选</span><span class="gold">金色：Full</span><span class="green">绿块：记忆</span><span class="blue">蓝线：消息</span>'
-        return '<div class="graph-layout"><div class="graph-area">'+FIGURES[s['figure']]+'<div class="legend">'+legend+'</div></div><div class="side">'+s['body']+'</div></div>'
-    if s['view']=='expansion':
-        return '<div class="spread-layout"><div>'+FIGURES['bounded-propagation']+'<div class="callout">增长的是可达容量；每次参与范围可随输入变化。</div></div><div><div class="eyebrow">固定一套模型配置</div><div class="condition"><b>1</b> 输入、输出端口数固定</div><div class="condition"><b>2</b> 单节点通信对象数有界</div><div class="condition"><b>3</b> 扩大输入到输出的可达容量</div><p class="small" style="margin-top:28px">不同规模可选不同有限端口数；<br>分别考察固定配置下的扩展。</p></div></div>'
-    raise ValueError(s['view'])
+# Keep the separate comparison illustrations available in the figure library.
+FIGURES.update({'four-'+step['id']: fig.four_node(step['id'])
+                for scene in content.SLIDES for step in scene['steps']})
+
+
+def math_text(text):
+    """A small offline subset: paired dollar spans, single-letter indices and powers."""
+    spans = text.split('$')
+    if len(spans) % 2 == 0:
+        raise ValueError(f'Unpaired formula delimiter in {text}')
+    rendered = []
+    for i, span in enumerate(spans):
+        span = escape(span)
+        if i % 2:
+            span = re.sub(r'_(\w)', r'<sub>\1</sub>', span)
+            span = re.sub(r'\^(\w)', r'<sup>\1</sup>', span)
+            span = span.replace('log', '<span class="roman">log</span>').replace('max', '<span class="roman">max</span>')
+            span = f'<span class="math">{span}</span>'
+        rendered.append(span)
+    return ''.join(rendered)
+
+
+def script_data(data):
+    return json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
+
+def board(i, j, scene, stop):
+    key = stop['id']
+    artwork = FIGURES['four-'+key]
+    steps = len(scene['steps'])
+    dots = ''.join(f'<b class="{"past" if k<=j else ""}"></b>' for k in range(steps))
+    lines = ''.join(f'<p>{math_text(line)}</p>' for line in stop['work'])
+    return f'''<section class="frame {"active" if i==j==0 else ""}"
+      data-slide="{i}" data-step="{j}" data-stop-id="{key}" aria-label="{escape(stop["title"])}">
+      <header><span class="wordmark"><svg width="51" height="32" viewBox="0 0 51 32" aria-hidden="true">
+        <path d="M1 22Q10 1 19 16T37 14L43 7 M13 27Q18 19 24 24T40 23L49 11"
+        stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Tide</span>
+      <span class="chapter"><b>{i+1:02d}</b>{escape(scene['name'])}</span>
+      <span class="progress">{dots}</span><span class="number">{i+1}.{j+1}</span></header>
+      <h1>{math_text(stop['title'])}</h1>
+      <p class="lede">{math_text(stop['lead'])}</p>
+      <div class="content">
+        <div class="diagram">{artwork}</div>
+        <aside><div class="label">{math_text(stop['label'])}</div>
+          <div class="work">{lines}</div></aside>
+      </div>
+      <footer class="footer"><div class="take"><span class="mark">→</span>
+        <span class="thought">{math_text(stop['takeaway'])}</span></div></footer>
+    </section>'''
+
+
+def laboratory():
+    fields = []
+    for key, name, choices in workbench.FIELDS:
+        options = ''.join(f'<option value="{value}">{escape(text)}</option>' for value,text in choices)
+        fields.append(f'<label>{name}<select name="{key}">{options}</select></label>')
+    return f'''<dialog id="lab-dialog" aria-labelledby="lab-title">
+      <button class="close" data-close>关闭</button><h2 id="lab-title">构造课 · 四节点图的计算变体</h2>
+      <p>时间 1、5 各送一项。支路每条边走一拍。切换第一项和第二项，查看各自的发送与接收。</p>
+      <div class="trial"><form id="choices">{''.join(fields)}
+        <div class="buttons">
+        <button type="reset">重置</button></div></form>
+        <div class="trial-right"><div class="trial-tabs"><button id="item-0">第一项</button>
+          <button id="item-1">第二项</button><span id="item-time"></span></div>
+          <div class="trial-view"><div id="lab-graph">{fig.four_node("play")}</div>
+            <div class="summary" id="summary"></div></div>
+          <div id="trial-output" aria-live="polite"></div></div></div>
+      <details><summary>核对规则与符号</summary>
+      <p>入口把同一份 x 直接送给 m，也发给两支路，除非指定停发。两支路报告的正数 d 分别为 1 + max(x, 0) 和 1 + max(−x, 0)。独立分数是 log d。共同查询再加 Qk，两个 k 为 0 和 2，Q 是它们的平均数。</p>
+      <p>选一人时只选严格正分里的最高者，同分优先 u。份额 c 按全部候选的指数分数归一化。二次分配用独立分数。在非负、总和为 1 的份额中，最大化各项“分数 × 份额 − log 3 × 份额平方”之和。允许两人入选，拿到正份额就发。</p>
+      <p>u 的内容为 2x。v 有记忆时提出 p + x，按指定规则采用，内容为 −x 加采用后的 p，初始 p 为零。关闭记忆时内容为 −x。</p>
+      <p>出口同拍的合计 a 是直达值加各数对的乘积，r 是支路数对的第一字段之和。开记忆时，q 初始为零，输出 a + q，留下 q/2 + r。没有收到任何消息时，q 原样保留。关记忆时只输出 a。缺席用横线表示。近似值保留三位小数。</p></details>
+    </dialog>'''
 
 
 def main():
-    generated=BASE/'figures/design-introduction'
+    generated = BASE/'figures/design-introduction'
     generated.mkdir(exist_ok=True)
     print(model.check())
-    for name,svg in FIGURES.items():
+    print(four_node_checks.check())
+    trials = workbench.cases()
+    print(f'Checked {len(trials)} combinations against the event evaluator and partitioned replay')
+    for name, svg in FIGURES.items():
         (generated/f'{name}.svg').write_text(svg)
-    frames=[];metadata=[];notes=['# Tide 展示讲者备注\n','由 [content.py](content.py) 生成；讲述主线见[脚本](script.md)。\n']
-    for i,slide in enumerate(content.SLIDES):
-        notes.append(f'## {i+1}. {slide["steps"][0]["title"]}\n')
-        refs=[dict(label=content.SOURCES[k][0],href=content.SOURCES[k][1]) for k in slide['sources']]
-        for j,s in enumerate(slide['steps']):
-            idx=len(frames); html=body(s)
-            html=html.replace('arrow-blue',f'arrow-blue-{idx}').replace('arrow-ink',f'arrow-ink-{idx}')
-            source_label=' · '.join(r['label'] for r in refs)
-            footer=f'<footer class="footer"><span class="ref">依据：{escape(source_label)}</span><span class="folio">{i+1:02d} / {len(content.SLIDES):02d} &nbsp; · &nbsp; {j+1}/{len(slide["steps"])}</span></footer>'
-            frames.append(f'<section class="frame {"active" if idx==0 else ""}" data-slide="{i}" data-step="{j}" data-stop-id="{s["id"]}" aria-label="{escape(s["title"],quote=True)}"><div class="kicker"><span><strong>TIDE</strong> {escape(slide["chapter"])}</span><span class="status">{escape(slide["status"])}</span></div><h1>{s["title"]}</h1><p class="lede">{s["lede"]}</p><div class="content">{html}</div>{footer}</section>')
-            metadata.append(dict(slide=i,step=j,title=s['title'],notes=s['notes'],refs=refs,figure=s['figure'],view=s['view'],id=s['id'],preview=s.get('preview',False)))
-            notes += [f'### 停点 {i+1}.{j+1}：{s["title"]}\n',s['notes']+'\n']
-        notes.append('出处：'+'；'.join(f'[{r["label"]}]({r["href"]})' for r in refs)+'。\n')
-    css=(HERE/'deck.css').read_text(); js=(HERE/'deck.js').read_text()
-    data=json.dumps(metadata,ensure_ascii=False).replace('</','<\\/')
-    output=f'''<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><link rel="icon" href="data:,"><title>Tide · 去中心化与稀疏化</title><style>{css}</style></head>
+    frames, metadata = [], []
+    notes = ['# Tide · 从一条边到一张网络\n', '与[讲述脚本](script.md)同一顺序。每节沿用前面已经出现的图和符号。\n']
+    for i, scene in enumerate(content.SLIDES):
+        notes.append(f'## {i+1}. {scene["name"]}\n')
+        refs = [dict(label=content.SOURCES[k][0], href=content.SOURCES[k][1]) for k in scene['sources']]
+        for j, stop in enumerate(scene['steps']):
+            frames.append(board(i, j, scene, stop))
+            metadata.append(dict(slide=i, step=j, title=stop['title'].replace('$',''), topic=scene['name'],
+                                 notes=stop['notes'], refs=refs, id=stop['id'],
+                                 preview=stop['preview']))
+            notes.append(f'### {i+1}.{j+1} {stop["title"]}\n')
+            notes.append(stop['notes']+'\n')
+        notes.append(' · '.join(f'[{r["label"]}]({r["href"]})' for r in refs)+'\n')
+    ids = {frame['id'] for frame in metadata}
+    if len(ids) != len(metadata):
+        raise ValueError('Each stop needs a unique id')
+    css, js = (HERE/'deck.css').read_text(), (HERE/'deck.js').read_text()
+    output = f'''<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><link rel="icon" href="data:,"><title>Tide · 从一条边到一张网络</title><style>{css}</style></head>
 <body><main id="viewport"><div id="stage">{''.join(frames)}</div></main>
-<div class="controls"><div class="control-buttons"><button id="prev" aria-label="上一步">← 上一步</button><button id="next" aria-label="下一步">下一步 →</button><span id="position"></span></div><span class="shortcut">← → 逐步推进 · N 备注 · G 目录</span><div class="control-buttons"><button id="replay">重看本页</button><button id="toc">目录</button><button id="notes">备注与出处</button><button id="fullscreen">全屏</button></div></div>
+<nav class="controls" aria-label="演示控制">
+<div class="buttons"><button id="prev" aria-label="上一步">←</button><span id="position"></span><button id="next" class="primary">下一步 →</button></div>
+<div class="buttons"><button id="replay">重看本节</button>
+<button id="toc">目录</button><button id="lab">看变体</button><button id="notes">备注</button><button id="fullscreen">全屏</button></div></nav>
 <dialog id="notes-dialog"><button class="close" data-close>关闭</button><h2 id="notes-title"></h2><p id="notes-body"></p><h3>定义出处</h3><ul id="notes-sources"></ul></dialog>
-<dialog id="toc-dialog"><button class="close" data-close>关闭</button><h2>展示目录</h2><div id="toc-list" class="toc-list"></div></dialog><div id="live" class="sr-only" aria-live="polite"></div>
-<script id="frame-data" type="application/json">{data}</script><script>{js}</script></body></html>'''
+<dialog id="toc-dialog"><button class="close" data-close>关闭</button><h2>从一条边到一张网络</h2>
+<p>方向键翻页，N 看备注，G 打开目录，L 查看计算变体。</p>
+<div id="toc-list"></div></dialog>{laboratory()}<div id="live" class="sr-only" aria-live="polite"></div>
+<script id="frame-data" type="application/json">{script_data(metadata)}</script>
+<script id="trial-data" type="application/json">{script_data(trials)}</script><script>{js}</script></body></html>'''
     (HERE/'index.html').write_text(output)
     (HERE/'speaker-notes.md').write_text('\n'.join(notes))
     print(f'Built {len(content.SLIDES)} scenes / {len(frames)} stops; HTML {len(output.encode()):,} bytes')
 
 
-if __name__=='__main__':
+if __name__ == '__main__':
     main()

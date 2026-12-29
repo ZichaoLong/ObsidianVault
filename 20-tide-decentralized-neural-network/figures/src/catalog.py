@@ -1,10 +1,10 @@
 """Figure registry and definition paths, relative to the figures directory."""
 
 REGISTRY = {}
-ARCH = '../local-semantics/weighted-message/architecture-learning-note.md'
-ALLOC = '../local-semantics/weighted-message/region-allocation-learning-note.md'
-KV = '../local-semantics/weighted-message/kv-memory-learning-note.md'
-REC = '../local-semantics/weighted-message/recurrent-memory/'
+ARCH = '../constructions/weighted-propagation-learning-note.md'
+ALLOC = '../components/selection/region-allocation-learning-note.md'
+KV = '../components/memory/kv-memory-learning-note.md'
+REC = '../components/memory/'
 
 
 def register(name, title, sources, purpose, assumptions=()):

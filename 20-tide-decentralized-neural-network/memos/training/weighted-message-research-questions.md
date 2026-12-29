@@ -10,7 +10,7 @@ tags:
 
 # 带权消息架构：可选研究问题与对照
 
-本文保存按需取用的问题、观测和训练目标。整体设计的阅读入口是[设计总览](../design/weighted-message-design.md)；函数以[局部架构](../../local-semantics/weighted-message/architecture-learning-note.md)、[区域分配](../../local-semantics/weighted-message/region-allocation-learning-note.md)及共同架构列出的记忆教材为准。实现与定义的对应见[实现核对](../../reference/weighted-message-implementation-checks.md)。
+本文保存按需取用的问题、观测和训练目标。整体设计的阅读入口是[设计总览](../design/weighted-message-design.md)；函数以[带权传播构造](../../constructions/weighted-propagation-learning-note.md)、[区域分配](../../components/selection/region-allocation-learning-note.md)及带权构造列出的记忆教材为准。实现与定义的对应见[实现核对](../../reference/weighted-message-implementation-checks.md)。
 
 当前主干对照从[K／S／X 三组记忆绑定](../../instances/hb-multiscale-weighted-message.md#2-两类记忆与三个主候选)出发，分别是全 KV／sum、全 SSD／state、普通节点 KV 与 hub SSD；共同编码与区域 self_attention 形成评分，分配主对照为 quad、约束 Shannon 与 pool。参数对照收在[independent／region_shared／layer_shared 三档](../../instances/parameter-profiles.md)，尺寸和预算见[主干比较绑定](../../instances/backbone-comparison.md)。本页的更广目录供研究问题需要时选取。
 
@@ -18,7 +18,7 @@ tags:
 
 ## 1. 问题与可选比较
 
-沿用教材中的接收强度 $r_v^{\mathrm{in}}$ 与截断接收量 $w_v=\min(1,(r_v^{\mathrm{in}})_+)$。指定总量与区域阈值使用固定最大倍率上限 $\mu_v^{\max}=\min(1,\gamma_{\max}w_v)$；节点增益规则使用 $\mu_v=\min(1,\gamma_v(r_v^{\mathrm{in}})_+)$，其中 $\gamma_v$ 为发送增益。区域评分产生 $s_v$，发送分配产生控制 $c_v$，即本次实际发送强度。下表按计算位置列出可替换部分；每项比较都保留其余函数的明确绑定。名称与配置键的对应见[设计总览 §1](../design/weighted-message-design.md#1-从整体看各个选择)及[分析篇附录](../../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)。
+沿用教材中的接收强度 $r_v^{\mathrm{in}}$ 与截断接收量 $w_v=\min(1,(r_v^{\mathrm{in}})_+)$。指定总量与区域阈值使用固定最大倍率上限 $\mu_v^{\max}=\min(1,\gamma_{\max}w_v)$；节点增益规则使用 $\mu_v=\min(1,\gamma_v(r_v^{\mathrm{in}})_+)$，其中 $\gamma_v$ 为发送增益。区域评分产生 $s_v$，发送分配产生控制 $c_v$，即本次实际发送强度。下表按计算位置列出可替换部分；每项比较都保留其余函数的明确绑定。名称与配置键的对应见[设计总览 §1](../design/weighted-message-design.md#1-从整体看各个选择)及[分析篇附录](../../components/selection/allocation-analysis-learning-note.md#s1-配置名称)。
 
 | 当前关心的问题 | 可选比较 | 有用观测与解释边界 |
 |---|---|---|
@@ -69,7 +69,7 @@ $$
 
 ### 2.2 稠密暴露与教师
 
-持续稠密的各发送函数可独立训练、推理，也可以作为教师。[按比例分配](../../local-semantics/weighted-message/region-allocation-learning-note.md#43-按比例分配)是另一个已定义参照；它没有分配到评分的直接梯度。是否使用教师取决于当前研究问题。
+持续稠密的各发送函数可独立训练、推理，也可以作为教师。[按比例分配](../../components/selection/region-allocation-learning-note.md#43-按比例分配)是另一个已定义参照；它没有分配到评分的直接梯度。是否使用教师取决于当前研究问题。
 
 稠密教师在同一外部序列上运行自己的轨迹与缓存，产生 $p_t^{\mathrm{teach}}$；学生运行自己的轨迹。可先训练并固定教师，蒸馏时停止教师目标的梯度。教师、间歇稠密校准或 shadow Full 的额外工作均计入训练预算，注明参数共享、状态写入和梯度归属。
 
@@ -126,7 +126,7 @@ $$
 |---|---|
 | 初始化 | 参数共享、私有差异、残差尺度；适配器两因子同时零初始化会阻断乘积路径的初始梯度 |
 | 温度 | 固定或变化的尺度，评分间隔与 Q/K 范数；“中等温度”要相对评分尺度解释 |
-| 推理函数 | 持续正温度，或使用指定总量的 regional_total_zero、区域阈值的 regional_threshold_hard、节点增益的 hard_selection；描述与控制头按[配置表](../../local-semantics/weighted-message/allocation-analysis-learning-note.md#s1-配置名称)配对 |
+| 推理函数 | 持续正温度，或使用指定总量的 regional_total_zero、区域阈值的 regional_threshold_hard、节点增益的 hard_selection；描述与控制头按[配置表](../../components/selection/allocation-analysis-learning-note.md#s1-配置名称)配对 |
 | 激活数量要求 | 两种硬选择保证至多 $k_j$ 个激活，严格最多 $n$ 个时取 $k_j=K_j=n$；regional_total_zero 保留 $K_j=\lvert\mathcal R_j\rvert$，其总量上限 $k_j$ 一般不限制激活数 |
 | 状态管理 | 每序列时钟、重置、打包、反向截断；矩阵与卷积一起继续；参数更新后的缓存保留或重算策略 |
 | 附加训练信号 | 教师、成本、辅助目标、探索或指定替代反向及额外计算 |

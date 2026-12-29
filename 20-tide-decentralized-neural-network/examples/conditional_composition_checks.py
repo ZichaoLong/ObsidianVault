@@ -13,7 +13,7 @@ from math import exp, isclose, log, sqrt
 from random import Random
 
 from positive_delay_graph_reference import (
-    Edge, External, Output, Spec, run_partitioned, run_window, message_time, sum_payloads,
+    Edge, External, Message, Output, Spec, run_partitioned, run_window, message_time, sum_payloads,
 )
 
 
@@ -484,7 +484,23 @@ def control_checks():
     assert 1*1 == Q(1, 2)*2 and 1 != Q(1, 2)
 
 
+def mixed_cuts():
+    """All crossing messages and the two memory owners in the worked example."""
+    spec, period = specification(Case("mixed"))
+    assert period == 9
+    ext = [External("input", i, 1+i*period, (0, Q(x))) for i, x in enumerate((1, 0))]
+    first = (Message(4, "m0.0>s1.0", 2), Message(4, "m0.0>s1.1", (Q(1, 2), 2)),
+             Message(4, "m0.1>s1.0", (Q(3, 4), 3)), Message(4, "m0.1>s1.1", 3))
+    second = (Message(13, "m0.0>s1.0", 0), Message(13, "m0.1>s1.1", 0))
+    for b, pending, states in ((5, first, (0, 0)), (9, (), (Q(9, 4), 1)),
+                               (14, second, (Q(9, 4), 1)), (18, (), (Q(9, 8), Q(1, 2)))):
+        _, cut = run_partitioned(spec, ext, (0, b))
+        assert cut.pending == pending
+        assert (cut.node_state["s1.0"], cut.node_state["s1.1"]) == states
+
+
 def main():
+    mixed_cuts()
     common_example_checks()
     gate_checks()
     weighted_history_checks()

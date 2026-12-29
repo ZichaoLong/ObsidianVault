@@ -9,7 +9,7 @@ tags:
 
 # 按问题选读的学习资源
 
-从 [数学教材](../README.md) 出发，按遇到的问题选择本页书目与练习。
+第一次接触 Tide 可先从[四节点计算](../tide-learning-note.md)走到[独立构造](../constructions/building-a-network-learning-note.md)。本页按遇到的问题列出可选书目与练习。
 
 ## 1. 选择材料
 
@@ -50,7 +50,7 @@ tags:
 - **图算法**：两种拓扑排序、小图可达性、SCC 及缩点；用暴力可达性作独立对照。
 - **教材 interpreter**：逐 $\theta$ 计算时间纤维、选择、状态与消息；比较两段继续与一次运行。
 - **Kernel lab**：cached attention 与 causal bulk；标量/对角仿射递推与 scan；比较输出与终态。
-- **控制与批次**：为一个区域给定窗口内完整输入纤维与左边界状态，按[局部联合契约](../local-semantics/weighted-message/architecture-learning-note.md#7-切面与联合求值)先求状态和选择，再收集逐节点 Full 的输入；观察控制依赖长度与 Full 批数。完整外部序列未必已经确定内部纤维，分层实例须取得上游 Full 结果后再处理下一层。
+- **控制与批次**：为一个区域给定窗口内完整输入纤维与左边界状态，按[局部联合契约](../constructions/weighted-propagation-learning-note.md#7-切面与联合求值)先求状态和选择，再收集逐节点 Full 的输入；观察控制依赖长度与 Full 批数。完整外部序列未必已经确定内部纤维，分层实例须取得上游 Full 结果后再处理下一层。
 - **成本测量**：固定输入、硬件与 dtype，分别测算术、packing、通信及总时间，不只比较 launch 次数。
 
 开始哪一个取决于当下问题。Python/NumPy 足以完成多数语义小例子；PyTorch、C++ 或设备 kernel 在确有需求时再加入。
