@@ -52,6 +52,16 @@ FIGURES.update({'four-'+step['id']: fig.four_node(step['id'])
                 for scene in content.SLIDES for step in scene['steps']})
 
 
+# Keep detailed examples available for independent reading and Q&A.
+SUPPLEMENTS = (
+    'recall', 'scores', 'share', 'envelope', 'timing', 'overlap', 'settle', 'test',
+    'layers', 'inlet', 'window', 'carry', 'fields', 'write', 'remember', 'private',
+    'adopt', 'packing', 'compare', 'joint', 'allocation', 'address', 'solution',
+    'later', 'lanes', 'bindings', 'evaluate', 'resume', 'defer', 'subset',
+)
+FIGURES.update({'four-'+name: fig.four_node(name) for name in SUPPLEMENTS})
+
+
 def math_text(text):
     """A small offline subset: paired dollar spans, single-letter indices and powers."""
     spans = text.split('$')
@@ -104,17 +114,38 @@ def listing():
     example = escape(inspect.getsource(one_tick.example))
     binding = escape(inspect.getsource(four_node_checks.network))
     early = escape(inspect.getsource(one_tick.early_output))
+    choice = escape(inspect.getsource(four_node_checks.local_choice))
+    intro = escape(inspect.getsource(four_node_checks.introductory))
+    packet = escape(inspect.getsource(four_node_checks.weighted_branch))
+    batch = escape(inspect.getsource(four_node_checks.by_arrival))
+    memory = escape(inspect.getsource(four_node_checks.active_memory))
+    grouped = escape(inspect.getsource(four_node_checks.u_batch))
     return f"""<dialog id="code-dialog" aria-labelledby="code-title">
       <button class="close" data-close>关闭</button>
       <h2 id="code-title">一份规格，逐拍执行</h2>
-      <p>本例在时间 1、5 输入 2、0。每次只把当拍的外部输入交给 tick，旧状态和在途消息由上次返回。换图、选择或记忆规则时，换传入的 spec。</p>
+      <p>每次只把当拍的外部输入交给 tick，旧状态和在途消息由上次返回。换图、选择或记忆规则时，换传入的 spec。</p>
       <div class="code-intro"><strong>tick(spec, left, external) → 新切面，端口输出</strong>
         <p>切面保存下一拍时刻、节点状态、区域历史和在途消息。输入与局部函数须满足规格。沿边的值要等正时延，端口的值本拍就能读。</p></div>
-      <p>在仓库根目录运行 <code>python3 20-tide-decentralized-neural-network/examples/one_tick.py</code>。将看到时间 3 前的两条在途消息，以及下面的输出。</p>
-      <p class="readings">时间 3　输出 5，留下 q = 3/4<br>时间 7　输出 3/4，留下 q = 3/8</p>
+      <details><summary>让两个上游汇入 u，或让落选的 v 记住输入</summary>
+      <p>第 2 节用 local_choice(extra_parent=True)。另试 local_choice(rotate=True, remember="all")，让两人轮流入选。把 all 改成 active，落选时就不会写入。两次输入同一个 x，第二次输出从 x 变成 0。</p>
+      <pre><code>{choice}</code></pre></details>
+      <details><summary>第 4 节的评分、控制与带权载荷</summary>
+      <p>节点提交收到的和，区域评分。支路发送数对，出口按载荷类型计算贡献。对照下方的 introductory(scaled=True)，它把乘法提前到了发送方。</p>
+      <pre><code>{packet}</code></pre></details>
+      <details><summary>第 4 节的连续输入与快慢两路</summary>
+      <p>这里直接按输入正负求赢家，与对数评分的选择等价。by_arrival 只对照赢家与端口输出，适用于无记忆、一拍直达、无缩放的这个例子。</p>
+      <pre><code>{batch}</code></pre></details>
+      <details><summary>第 5 节的上路记忆 · 入选才累加，最后一起加倍</summary>
+      <p>active_memory 给出逐拍规格。u_batch 只重排上路的计算，直接按符号还原选路，保留各拍更新后的状态和入选时的快照。传入 x、y、x，其中 x 为正，y 为负，时间 1 和 3 分别发送 2x 和 4x。</p>
+      <pre><code>{memory}\n{grouped}</code></pre></details>
+      <details><summary>普通数值消息和对数评分 · introductory</summary>
+      <p>这里节点直接报告分数。第 4 节让区域从报告计算相同的评分。取 scaled=True 时上路把乘积发给出口。</p>
+      <pre><code>{intro}</code></pre></details>
       <details open><summary>推进一拍 · tick</summary>
-      <p>P 节点准备，S 区域选择，U 确定本次和下次的状态，F 获选者加工。没有到达就保持原状。F 读 now，不能改读 next_q。这里用缺键表示某条边没发，零值仍保留。</p>
+      <p>教材的 Agg、Upd、Read 在代码中是 agg、update、read。SelStep 是 select。U 先确定快照 now，再调用 next_state 对应 Next。只有入选者调用 full，读的是 now。用缺键表示某条边没发，零值仍保留。</p>
       <pre><code>{loop}</code></pre></details>
+      <p>下面换到“看变体”的算例，时间 1、5 输入 2、0。在仓库根目录运行 <code>python3 20-tide-decentralized-neural-network/examples/one_tick.py</code>。将看到两条在途消息和两次输出。</p>
+      <p class="readings">时间 3　输出 5，留下 q = 3/4<br>时间 7　输出 3/4，留下 q = 3/8</p>
       <details><summary>从初始状态调用八次 · example</summary><pre><code>{example}</code></pre></details>
       <details><summary>改造出口 · 让加工结果留给下一项</summary>
       <p>把 example 里的 spec = network() 换成 spec = early_output()。时间 2 输出 2，时间 3 只保存支路贡献，时间 6 输出 3。没有到达时，tick 不调用这个节点。</p>
@@ -133,7 +164,7 @@ def laboratory():
         fields.append(f'<label>{name}<select name="{key}">{options}</select></label>')
     return f'''<dialog id="lab-dialog" aria-labelledby="lab-title">
       <button class="close" data-close>关闭</button><h2 id="lab-title">构造课 · 四节点图的计算变体</h2>
-      <p>时间 1、5 各送一项。支路每条边走一拍。切换第一项和第二项，查看各自的发送与接收。</p>
+      <p>这是另一个可调的算例。改在时间 1、5 送入两项，支路发送强度和内容，出口可以保留强度。切换两项查看各自的发送与接收。</p>
       <div class="trial"><form id="choices">{''.join(fields)}
         <div class="buttons">
         <button type="reset">重置</button></div></form>
@@ -156,24 +187,36 @@ def main():
     print(model.check())
     print(four_node_checks.check())
     one_tick.check_early_output()
+    for policy in ("all", "active"):
+        spec = four_node_checks.local_choice(rotate=True, remember=policy)
+        events = [four_node_checks.External("in", t, t, 2) for t in (0, 1)]
+        one_tick.check_steps(spec, events, 4)
     trials = workbench.cases()
     print(f'Checked {len(trials)} combinations against tick, run_window and partitioned replay')
     for name, svg in FIGURES.items():
         (generated/f'{name}.svg').write_text(svg)
     frames, metadata = [], []
-    notes = ['# Tide · 从一条边到一张网络\n', '与[讲述脚本](script.md)同一顺序。每节沿用前面已经出现的图和符号。\n']
+    notes = ['# Tide · 从一条边到一张网络\n', '与[讲述脚本](script.md)同一顺序。按页讲述见讲稿。这里补充推导、讲解提示与研究依据。\n']
     for i, scene in enumerate(content.SLIDES):
         notes.append(f'## {i+1}. {scene["name"]}\n')
         refs = [dict(label=content.SOURCES[k][0], href=content.SOURCES[k][1]) for k in scene['sources']]
         for j, stop in enumerate(scene['steps']):
             frames.append(board(i, j, scene, stop))
+            context, papers = content.CONTEXT.get(stop['id'], ('', ()))
+            reading = [dict(label=label, href='https://arxiv.org/abs/'+identifier)
+                       for label, identifier in papers]
             metadata.append(dict(slide=i, step=j, title=stop['title'].replace('$',''), topic=scene['name'],
-                                 notes=stop['notes'], refs=refs, id=stop['id'],
+                                 notes=stop['notes'], context=context, refs=reading+refs, id=stop['id'],
                                  preview=stop['preview']))
             notes.append(f'### {i+1}.{j+1} {stop["title"]}\n')
             notes.append(stop['notes']+'\n')
+            if context:
+                links = ' · '.join(f'[{r["label"]}]({r["href"]})' for r in reading)
+                notes.append(f'**相关工作。** {context} {links}\n')
         notes.append(' · '.join(f'[{r["label"]}]({r["href"]})' for r in refs)+'\n')
     ids = {frame['id'] for frame in metadata}
+    if set(content.CONTEXT) - ids or ids.intersection(SUPPLEMENTS):
+        raise ValueError('Check supplementary figures and reading against main stops')
     if len(ids) != len(metadata):
         raise ValueError('Each stop needs a unique id')
     css, js = (HERE/'deck.css').read_text(), (HERE/'deck.js').read_text()
@@ -185,7 +228,7 @@ def main():
 <div class="buttons"><button id="prev" aria-label="上一步">←</button><span id="position"></span><button id="next" class="primary">下一步 →</button></div>
 <div class="buttons"><button id="replay">重看本节</button>
 <button id="toc">目录</button><button id="lab">看变体</button><button id="code">看代码</button><button id="notes">备注</button><button id="fullscreen">全屏</button></div></nav>
-<dialog id="notes-dialog"><button class="close" data-close>关闭</button><h2 id="notes-title"></h2><p id="notes-body"></p><h3>定义出处</h3><ul id="notes-sources"></ul></dialog>
+<dialog id="notes-dialog"><button class="close" data-close>关闭</button><h2 id="notes-title"></h2><p id="notes-body"></p><div id="related"><h3>相关工作</h3><p id="notes-context"></p></div><h3>出处与延伸阅读</h3><ul id="notes-sources"></ul></dialog>
 <dialog id="toc-dialog"><button class="close" data-close>关闭</button><h2>从一条边到一张网络</h2>
 <p>方向键翻页，N 看备注，G 打开目录，L 查看计算变体，C 看逐拍代码。</p>
 <div id="toc-list"></div></dialog>{laboratory()}{listing()}<div id="live" class="sr-only" aria-live="polite"></div>

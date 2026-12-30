@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="336" viewBox="0 0 940 336"
+     role="img" aria-label="直达边两拍送 x。上路 s 到 u 一拍送 x，u 到 m 一拍送 2x。"
+     font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="middle" fill="#172d48">
+  <rect width="940" height="336" rx="18" fill="#fffdf8"/>
+  <g stroke="#006f98" stroke-width="4.5">
+    <path d="M12 256H85 M184 256H748 M848 256H920 M180 236L421 121 M512 118L753 233"/>
+  </g>
+  <path fill="#006f98" d="M92 256l-16 -8v16z M756 256l-16 -8v16z M928 256l-16 -8v16z
+                           M429 118l-18 0 7 14z M761 236l-11 -14 -7 14z"/>
+  <!-- The dividers lie on the centre lines. Time on the left, payload on the right. -->
+  <g fill="#e5f4fa" stroke="#006f98" stroke-width="2">
+    <rect x="223" y="149" width="162" height="56" rx="20"/>
+    <rect x="548" y="149" width="176" height="56" rx="20"/>
+    <rect x="389" y="228" width="162" height="56" rx="20"/>
+  </g>
+  <path d="M314 160V194 M637 160V194 M480 239V273" stroke="#94bdce" stroke-width="2"/>
+  <g font-size="26"><text x="269" y="187">1 拍</text><text x="592" y="187">1 拍</text><text x="433" y="266">2 拍</text></g>
+  <g font-family="Georgia, DejaVu Serif, serif" font-style="italic">
+    <g fill="#006f98" font-size="33">
+      <text x="48" y="233">x</text><text x="349" y="187">x</text><text x="680" y="187">2x</text>
+      <text x="514" y="266">x</text><text x="888" y="233">o</text>
+    </g>
+    <g stroke="#172d48" fill="white" stroke-width="3.5">
+      <circle cx="138" cy="256" r="42"/><circle cx="470" cy="98" r="42"/><circle cx="802" cy="256" r="42"/>
+    </g>
+    <g font-weight="bold" font-size="40">
+      <text x="138" y="269">s</text><text x="470" y="111">u</text><text x="802" y="269">m</text>
+    </g>
+  </g>
+</svg>

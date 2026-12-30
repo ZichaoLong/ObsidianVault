@@ -29,11 +29,24 @@ CANONICAL_HASHES = {
     "theory/graphs/settlegraph-learning-note.md":
         "051f48c4f47b88d2bde8d22d794505f43c9541a19077977f700831f325b68154",
     "tide-learning-note.md":
-        "6ab56a4326fcfde05c003121a4ce8d026eea737a660955ee2d93bb69deea3d1e",
+        "a8fb5cb7debcd38f8c120fbc65884287ce92e08521611f86b2b0d137c856f247",
     "theory/evaluation/timed-dag-chunk-prefill-learning-note.md":
         "2bbfda12d9eb7ccbc08f44e0fa99fdbfa750c16cad25530451c27d1293fd0767",
     "theory/graphs/timed-dag-region-selector-learning-note.md":
         "cf34194f8e555e9d2d98e51ecada67ce124938cf1c3116c1c079bc631584e4ac",
+}
+# Source drawings of the common volume. No generated or presentation file is canonical.
+COMMON_DRAWINGS = {
+    "figures/manual/choice.svg":
+        "c6a4dd16b5cbd0690eb84e67f8359abe6377a7f9cdb162363fa4873e79ea4ec1",
+    "figures/manual/detour.svg":
+        "f8d07167b487eeb6a2d78700200ef329e7492cfa95734f31d4874fabc784036d",
+    "figures/manual/psuf.svg":
+        "f8b412827b1ac4283cd707526677e596065923f107d7e510ddf775a56b55172b",
+    "figures/manual/second-parent.svg":
+        "bacc7cf2a8dc9a719aaf5bbd0db7f85d46b6fdb08542760185260272e01b9316",
+    "figures/manual/signal.svg":
+        "406799f41925e52ad2c7597d066f42be1f2540e95a4e8821f9a3b57f1bb38e32",
 }
 REMOVED_ENTRIES = {
     "semantics-anchor",
@@ -295,7 +308,11 @@ def main():
     for path in paths:
         by_name[path.stem].append(path)
     canonical = {BASE / name for name in CANONICAL_HASHES}
-    for name, expected in CANONICAL_HASHES.items():
+    drawings = {BASE / name for name in COMMON_DRAWINGS}
+    for path in drawings:
+        if path.relative_to(ROOT).as_posix() not in registry.asset_sources:
+            errors.append(f"{path.relative_to(ROOT)}: missing canonical asset source")
+    for name, expected in (CANONICAL_HASHES | COMMON_DRAWINGS).items():
         path = BASE / name
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             errors.append(f"{path.relative_to(ROOT)}: canonical edition changed; review the diff")
@@ -352,7 +369,8 @@ def main():
             elif (separator and destination.suffix == ".md" and destination.is_file()
                   and anchor not in anchors(destination)):
                 errors.append(f"{location}: missing anchor {raw}")
-            if source in canonical and destination not in canonical:
+            common_drawing = source == BASE / 'tide-learning-note.md' and destination in drawings
+            if source in canonical and destination not in canonical and not common_drawing:
                 errors.append(f"{location}: canonical textbook refers to downstream material: {raw}")
 
     check_result_index(locations, (BASE / "records/mathematical-results.md").read_text(), errors)
@@ -368,7 +386,7 @@ def main():
         print("\n".join(errors), file=sys.stderr)
         return 1
     documents = sum(path.is_relative_to(BASE) for path in paths)
-    print(f"PASS: {len(canonical)} canonical editions match and refer only to canonical textbooks")
+    print(f"PASS: {len(canonical)} canonical editions match; links confined to textbooks and {len(drawings)} reviewed source drawings")
     print(f"PASS: {len(locations)} stated results linked at their defining sections")
     print(f"PASS: {links} local Markdown/wiki links ({inbound} incoming) across {documents} Tide documents")
     print(f"PASS: frontmatter, headings, table columns and math delimiters in {layout_count} sources")

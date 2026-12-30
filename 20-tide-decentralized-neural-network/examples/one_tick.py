@@ -71,7 +71,7 @@ def check_steps(spec, external, stop):
 
 
 def early_output():
-    """§9.4 沿用一拍直达图，只换出口。"""
+    """拓展例子。沿用一拍直达图，只换出口。"""
     from dataclasses import replace
     from four_node_checks import network
 

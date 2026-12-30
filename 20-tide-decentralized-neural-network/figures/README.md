@@ -7,28 +7,34 @@ tags: [tide, figures]
 
 # Tide 教学图集
 
-本页 PNG、SVG 按下方“生成与修改”命令在本地重建，默认不随 Git 保存；首次克隆需先生成，再打开图片链接。维护源与历史来源快照继续跟踪，规则见[仓库生成物约定](../../ARTIFACTS.md)。
+[共同教材的五张图源](manual/)随 Git 保存。其余 PNG、SVG 按下方“生成与修改”命令在本地重建，默认不随 Git 保存；首次克隆需先生成，再打开图片链接。维护源与历史来源快照继续跟踪，规则见[仓库生成物约定](../../ARTIFACTS.md)。
 
 ## 逐步展开的四节点图
 
 [从一条边开始播放](../presentations/design-introduction/index.html#1.1) · [简短讲稿](../presentations/design-introduction/script.md) · [逐幅备注](../presentations/design-introduction/speaker-notes.md)
 
-沿蓝色箭头看这次送了什么，箭头旁的“拍”给出时延。橙色虚框圈出共同选择的范围，填色的支路节点已经入选。紫色文字标记圈内报告或评分，橙色标记决定与控制。蓝色的带权载荷分两行标出强度和内容。灰实线表示可用的路径，灰虚线表示这次没有发送。绿色方框标出各节点自己的记忆。
+沿蓝色箭头看本次发送。标在边上的“拍”给出时延，旁边的信号是载荷。橙色虚框圈出共同选择的范围，填色的支路节点已经入选。灰实线是可用边，灰虚线表示本次没有发送。报告与评分用紫色，决定与控制用橙色。绿色还用来标出记忆和留给下一次的状态。
 
 | 节 | 按讲述顺序取用 SVG | 图上的变化 |
 |---|---|---|
-| 1 | [直达](design-introduction/four-line.svg) · [加倍](design-introduction/four-detour.svg) · [两种加工](design-introduction/four-paths.svg) · [选上路](design-introduction/four-winner.svg) · [选下路](design-introduction/four-zero.svg) · [参与成本](design-introduction/four-cost.svg) · [一拍](design-introduction/four-tick.svg) | 先从 $s$ 送到 $m$，再添 $u,v$。两份报告只选出一个加工者 |
-| 2 | [异时到达](design-introduction/four-timing.svg) · [两项相遇](design-introduction/four-overlap.svg) · [按位置结算](design-introduction/four-settle.svg) | 直达缩短一拍，相加的两份值就可以来自相邻输入。按秩差安排时延可恢复对齐 |
-| 3 | [接长](design-introduction/four-layers.svg) · [绕回](design-introduction/four-feedback.svg) | 把 $m$ 送出的结果交给新的入口，或送回原入口 |
-| 4 | [累加](design-introduction/four-inlet.svg) · [时间窗](design-introduction/four-window.svg) | 入口可保留一个和，也可保留若干条记录 |
-| 5 | [独立评分](design-introduction/four-scores.svg) · [赢家份额](design-introduction/four-share.svg) · [发乘积](design-introduction/four-carry.svg) · [带权消息](design-introduction/four-envelope.svg) · [从报告到载荷](design-introduction/four-fields.svg) | 由评分决定谁入选。控制 $c$ 先返回节点，逐边选择发乘积或带权载荷 $(w,z)$ |
-| 6 | [留下份额](design-introduction/four-write.svg) · [用旧值](design-introduction/four-remember.svg) · [落选时写入](design-introduction/four-private.svg) · [再次获选](design-introduction/four-adopt.svg) · [两种发法](design-introduction/four-packing.svg) | $m$ 的记忆 $q$ 与 $v$ 的记忆 $p$ 分属两个节点 |
-| 7 | [增加报告字段](design-introduction/four-compare.svg) · [共同查询](design-introduction/four-joint.svg) · [二次分配](design-introduction/four-allocation.svg) · [只发直达](design-introduction/four-address.svg) | 改变打分、分配或更早的分发，分别影响排名、份额和候选 |
-| 8 | [提早到达](design-introduction/four-solution.svg) · [空拍后读记忆](design-introduction/four-later.svg) · [两路交换](design-introduction/four-lanes.svg) | 在同一段组合时延与记忆，再把段与段接起来 |
-| 9 | [规格](design-introduction/four-bindings.svg) · [程序](design-introduction/four-evaluate.svg) · [切面](design-introduction/four-resume.svg) · [迟到的贡献](design-introduction/four-defer.svg) | [每拍运行同一段程序](../examples/one_tick.py)，只改出口就能提前给值并保存晚到的贡献 |
-| 10 | [少一份报告](design-introduction/four-subset.svg) · [语言模型参照](design-introduction/four-evidence.svg) | 比较不同候选的分母，再看[R5 阶段观察](../records/reviews/2026-12-28-language-model-signals.md#2-两个具有不同用途的结果)中的损失与训练卡时 |
+| 1 | [直达](design-introduction/four-line.svg) · [加倍](design-introduction/four-detour.svg) · [两种加工](design-introduction/four-paths.svg) · [选上路](design-introduction/four-winner.svg) · [选下路](design-introduction/four-zero.svg) | 先从 $s$ 送到 $m$，再添 $u,v$。两份报告只选一个加工者 |
+| 2 | [参与成本](design-introduction/four-cost.svg) · [另一个上游](design-introduction/four-parents.svg) · [两种收拢](design-introduction/four-fold.svg) · [分处选择](design-introduction/four-local.svg) | 让入口看不到的信号改变赢家，再看局部选择怎样接起来 |
+| 3 | [准备与选择](design-introduction/four-prepare.svg) · [确定状态与加工](design-introduction/four-states.svg) · [一拍的函数](design-introduction/four-tick.svg) | 依次读出 P、S、U、F 中的主体、函数与结果 |
+| 4 | [系数与载荷](design-introduction/four-control.svg) · [连续输入](design-introduction/four-batch.svg) | 先看区域的控制如何进入消息，再看快慢两路如何让相邻输入相遇 |
+| 5 | [只在入选时累加](design-introduction/four-separate.svg) · [把节点缩成区域](design-introduction/four-theorem.svg) · [加一条回边](design-introduction/four-feedback.svg) | 记忆更新要等什么，何时能按区域分层整窗推进，反馈会带来什么依赖 |
 
-[共同教材](../tide-learning-note.md)和[构造课](../constructions/building-a-network-learning-note.md)给出函数与日程。[绘图源](src/design_introduction.py)中的 `four_node` 和[画面内容](../presentations/design-introduction/content.py)由 `presentation-build` 组一同构建。
+[共同教材](../tide-learning-note.md)直接使用五张手工维护的图。[直达](manual/signal.svg)、[加倍](manual/detour.svg)、[两种加工](manual/choice.svg)、[另一个上游](manual/second-parent.svg)、[四类作用](manual/psuf.svg)均由展示[绘图源](src/design_introduction.py)读入。教材不依赖导出的 SVG。修改图源时连同教材核对版本，保留四类作用图中用于分步显示的 `data-phase` 分组。
+
+### 答疑与另一个四节点算例
+
+下列图可单独打开。涉及输入 $2,0$ 或 $2,-2$ 的变体采用[构造课](../constructions/building-a-network-learning-note.md)的规则，支路报告正数，区域取对数评分。选择、发送和出口记忆也可在“看变体”里逐项切换。
+
+- **共同例子的细节。** [两种记忆](design-introduction/four-recall.svg) · [区域评分](design-introduction/four-scores.svg) · [赢家份额](design-introduction/four-share.svg) · [消息的字段](design-introduction/four-envelope.svg)
+- **改变汇合的位置和时间。** [先后到达](design-introduction/four-timing.svg) · [只送两项](design-introduction/four-overlap.svg) · [按位置结算](design-introduction/four-settle.svg) · [改变汇合间隔](design-introduction/four-test.svg)
+- **记忆可以放在哪里。** [入口累加](design-introduction/four-inlet.svg) · [入口 KV](design-introduction/four-window.svg) · [留下份额](design-introduction/four-write.svg) · [用旧值](design-introduction/four-remember.svg) · [落选时写入](design-introduction/four-private.svg) · [再次入选](design-introduction/four-adopt.svg)
+- **怎样评分、分配与发送。** [发乘积](design-introduction/four-carry.svg) · [从报告到载荷](design-introduction/four-fields.svg) · [两种发法](design-introduction/four-packing.svg) · [增加报告字段](design-introduction/four-compare.svg) · [共同查询](design-introduction/four-joint.svg) · [二次分配](design-introduction/four-allocation.svg) · [只发直达](design-introduction/four-address.svg) · [只发上路](design-introduction/four-subset.svg)
+- **怎样组合。** [接长](design-introduction/four-layers.svg) · [两路交换](design-introduction/four-lanes.svg) · [提早到达](design-introduction/four-solution.svg) · [空拍后读记忆](design-introduction/four-later.svg)
+- **怎样实现。** [规格](design-introduction/four-bindings.svg) · [程序](design-introduction/four-evaluate.svg) · [切面](design-introduction/four-resume.svg) · [迟到的贡献](design-introduction/four-defer.svg) · [每拍运行同一段程序](../examples/one_tick.py)
 
 另有三组对照图可独立查阅。[Transformer](design-introduction/transformer.svg)画出残差旁路，[三专家 MoE](design-introduction/moe-result.svg)的第一次合并见[显式残差实例](../instances/explicit-residual-moe.md)，[HB 汇合](design-introduction/hb-output0.svg)见[三层图实例](../instances/hb-lattice-weighted-message.md#2-三层图上的分叉汇合与记忆)。各组使用自己的图例与参数。
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="202" viewBox="0 0 940 202"
+     role="img" aria-label="输入信号 x 进入节点 s。它沿时延两拍的边发往节点 m，从输出端口读出 o。"
+     font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="middle" fill="#172d48">
+  <rect width="940" height="202" rx="18" fill="#fffdf8"/>
+  <g stroke="#006f98" stroke-width="4.5"><path d="M12 120H85 M184 120H748 M848 120H920"/></g>
+  <path fill="#006f98" d="M92 120l-16 -8v16z M756 120l-16 -8v16z M928 120l-16 -8v16z"/>
+  <g font-size="26">
+    <text x="138" y="46">入口</text><text x="802" y="46">出口</text>
+    <rect x="375" y="92" width="190" height="56" rx="25" fill="#e5f4fa" stroke="#006f98" stroke-width="2"/>
+    <text x="433" y="130">2 拍</text>
+    <path d="M480 103V137" stroke="#94bdce" stroke-width="2"/>
+  </g>
+  <g font-family="Georgia, DejaVu Serif, serif" font-style="italic">
+    <g fill="#006f98" font-size="34"><text x="48" y="97">x</text><text x="520" y="131">x</text><text x="888" y="97">o</text></g>
+    <g stroke="#172d48" fill="white" stroke-width="3.5"><circle cx="138" cy="120" r="42"/><circle cx="802" cy="120" r="42"/></g>
+    <g font-weight="bold" font-size="40"><text x="138" y="133">s</text><text x="802" y="133">m</text></g>
+  </g>
+</svg>

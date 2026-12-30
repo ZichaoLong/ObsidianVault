@@ -19,7 +19,7 @@ tags:
 3. **接入下一段。** 试做[第二段练习](constructions/building-a-network-learning-note.md#4-自己接第二段)，再用[两通路算例](instances/conditional-compositions.md#5-局部用完一个门跨区再保留一份强度)和[实例核对表](reference/model-specification.md)检查。
 4. **自己说明为什么成立。** 用[图与求值理论](#正典教材)检查会不会串入别的位置、什么时候能确认缺席、怎样从中途继续。
 
-[从第一条边开始播放](presentations/design-introduction/index.html#1.1)，或在[图集](figures/README.md#逐步展开的四节点图)按顺序取用单幅图。教材本身不依赖展示文件。图集和展示在新克隆中按[维护地图](../ARTIFACTS.md)构建。
+[从第一条边开始播放](presentations/design-introduction/index.html#1.1)，或在[图集](figures/README.md#逐步展开的四节点图)按顺序取用单幅图。教材与展示共用[五张图源](figures/manual/)，克隆后即可看教材。展示从[两个上游](presentations/design-introduction/index.html#2.2)引出区域选择，再看[一拍的分工](presentations/design-introduction/index.html#3.1)、[快慢两路的汇合](presentations/design-introduction/index.html#4.2)和[整窗推进的条件](presentations/design-introduction/index.html#5.2)。图集的导出物和展示按[维护地图](../ARTIFACTS.md)构建。
 
 ## 语义
 

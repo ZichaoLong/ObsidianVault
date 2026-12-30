@@ -36,6 +36,8 @@
     const d = data[index];
     byId('notes-title').textContent = (d.slide+1)+'.'+(d.step+1)+' · '+d.title;
     byId('notes-body').textContent = d.notes;
+    byId('related').hidden = !d.context;
+    byId('notes-context').textContent = d.context;
     const list = byId('notes-sources');
     list.replaceChildren();
     for (const ref of d.refs) {
@@ -44,6 +46,7 @@
       li.append(a); list.append(li);
     }
     notesDialog.showModal();
+    notesDialog.scrollTop = 0;
   }
   data.forEach((d, n) => {
     if (d.step !== 0) return;
@@ -104,21 +107,13 @@
       '<table><caption>第'+(item+1)+'项在 m 的每次接收</caption><thead><tr>'+
       header.map(h => cell('th',h)).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
   }
-  // Enter at the relevant binding when there is an exact counterpart.
-  const presets = {
-    fields: {}, packing: {payload:'packed',item:1}, subset: {rule:'upper'}, write: {}, remember: {item:1}, private: {xs:'negative',private:'all'},
-    adopt: {xs:'negative',private:'all',item:1}, joint: {rule:'joint'},
-    allocation: {rule:'quad'}, address: {rule:'skip'}, solution: {delay:'1'},
-    later: {delay:'1',item:1},
-  };
   let lastOrigin = null;
   function openTrial() {
     if (lastOrigin !== index) {
-      const preset = presets[data[index].id] || {};
       for (const select of choices.querySelectorAll('select')) {
-        select.value = preset[select.name] || select.options[0].value;
+        select.value = select.options[0].value;
       }
-      item = preset.item || 0;
+      item = 0;
       lastOrigin = index;
     }
     updateTrial();

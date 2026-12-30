@@ -43,7 +43,7 @@ def main():
             script='''async page => {
               const errors=[];
               const frames=await page.evaluate(()=>window.tideDeck.data);
-              const targetChapter=frames.find(d=>d.id==='write').slide;
+              const targetChapter=frames.find(d=>d.id==='prepare').slide;
               page.on('pageerror',err=>errors.push(err.message));
               await page.keyboard.press('Home');
               await page.keyboard.press('ArrowRight');
@@ -54,7 +54,7 @@ def main():
               const notes=await page.locator('#notes-dialog').evaluate(el=>el.open);
               await page.keyboard.press('Escape');
               await page.keyboard.press('g');
-              await page.locator('#toc-list button[data-stop-id="write"]').click();
+              await page.locator('#toc-list button[data-stop-id="prepare"]').click();
               const chapter=await page.evaluate(()=>window.tideDeck.data[window.tideDeck.index].slide);
               await page.keyboard.press('ArrowRight');
               await page.locator('#replay').click();
@@ -79,7 +79,7 @@ def main():
               await page.keyboard.press('Escape');
               await page.keyboard.press('c');
               const code=await page.locator('#code-dialog').evaluate(el=>el.open &&
-                el.textContent.includes('def tick(') && el.textContent.includes('def early_output('));
+                ['tick','early_output','by_arrival','local_choice','weighted_branch','active_memory','u_batch'].every(k=>el.textContent.includes('def '+k+'(')));
               await page.keyboard.press('Escape');
               await page.keyboard.press('End');
               const last=await page.locator('#next').isDisabled();

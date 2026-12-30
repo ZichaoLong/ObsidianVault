@@ -6,6 +6,7 @@ residual diagram uses instances/explicit-residual-moe.md and checked traces
 supplied by build.py. Transformer is a pre-norm structural illustration.
 """
 from html import escape
+from pathlib import Path
 
 INK = '#193d46'
 MUTED = '#677e82'
@@ -382,27 +383,42 @@ def _parallel_lanes():
     return ''.join(parts)
 
 
+def _manual(name, *, y=0, first_half=False):
+    """The textbook owns these drawings. Embed their original SVG, including the viewBox."""
+    svg = (Path(__file__).resolve().parents[1]/'manual'/f'{name}.svg').read_text().strip()
+    if first_half:
+        upper, marker, _ = svg.partition('<g data-phase="uf">')
+        if not marker:
+            raise ValueError('Missing boundary between region choice and state adoption')
+        svg = upper + '</svg>'
+    # The outer image describes what is visible at this step.
+    return svg.replace('<svg ', f'<svg y="{y}" aria-hidden="true" ', 1)
+
+
 def _first_edges(detour):
-    parts = []
-    for edge in (('su', 'um', 'sm') if detour else ('sm',)):
-        parts.append(_edge(POINTS[edge[0]], POINTS[edge[1]], SEA))
-    parts += [_edge((12, 256), (92, 256), SEA, gap=0), _edge((848, 256), (928, 256), SEA, gap=0),
-              _tag(48, 233, 'x', 32, SEA, math=True), _tag(888, 233, 'o', 32, SEA, math=True)]
-    for name in ('sum' if detour else 'sm'):
-        parts.append(_node(*POINTS[name], name))
-    if detour:
-        parts += [_tag(274, 152, '1 拍', 21), _tag(666, 152, '1 拍', 21),
-                  _tag(218, 164, 'x', 26, SEA, math=True), _tag(736, 134, '2x', 28, SEA, math=True)]
-    else:
-        parts += [_tag(138, 179, '入口', 24), _tag(802, 179, '出口', 24)]
-    parts += ['<rect x="416" y="234" width="108" height="44" rx="22" fill="#fffdf8" stroke="#006f98" stroke-width="2"/>',
-              _tag(470, 265, '2 拍', 23, SEA, bold=True), _tag(677, 232, 'x', 28, SEA, math=True),
-              '<path d="M138 400H802" fill="none" stroke="#a9b5b9" stroke-width="2"/>']
+    parts = [_manual('detour' if detour else 'signal', y=0 if detour else 136),
+             '<path d="M138 400H802" fill="none" stroke="#a9b5b9" stroke-width="2"/>']
     for i, (x, what) in enumerate([(138, '发出'), (470, '上路加倍' if detour else '在途中'),
                                     (802, '两份同到' if detour else '收到')]):
         parts += [f'<circle cx="{x}" cy="400" r="7" fill="{SEA}"/>',
                   _tag(x, 374, '时间 '+str(i), 22, '#516278'), _tag(x, 449, what, 24, SEA, bold=True)]
     return ''.join(parts)
+
+
+def _on_edge(name, value, *, silent=False):
+    """Time and packet share a label centred on the edge, including a non-send."""
+    x, y = {'su': (282, 187), 'sv': (282, 325), 'um': (659, 188), 'vm': (659, 324)}[name]
+    ink = '#55687b' if silent else SEA
+    width = 186 if len(value) > 2 else 148 if value else 100
+    a = x-width/2
+    parts = [f'<g data-label="{name}">',
+             f'<rect x="{a}" y="{y-27}" width="{width}" height="54" rx="18" '
+             f'fill="{"#f4f6f7" if silent else "#e5f4fa"}" stroke="{ink}" stroke-width="2"/>',
+             _tag(a+42 if value else x, y+9, '1 拍', 24, SLATE if silent else NAVY)]
+    if value:
+        parts += [f'<path d="M{a+83} {y-16}v32" stroke="#9bbac6" stroke-width="2"/>',
+                  _tag(x+41, y+9, value, 23 if silent else 27, ink, math=not silent, bold=True)]
+    return ''.join(parts)+'</g>'
 
 
 VIOLET = '#654098'
@@ -499,30 +515,227 @@ def _cut():
     return ''.join(items)
 
 
-def _evidence():
-    # Frozen observation, records/reviews/2026-12-28-language-model-signals.md §2.
-    data = [(8,4.1290,1.79), (16,4.0891,3.01), (32,4.0455,8.00), (64,3.9885,11.04)]
-    items = [_left(20, 49, 'R5 · G 组　每层专家从 8 个增至 64 个', 29, NAVY, bold=True),
-             _left(20, 100, '三个确认种子的均值　·　两图纵轴分别缩放', 24, SLATE)]
-    for col,name,color,lo,hi in ((1,'预测损失 ↓',SEA,3.97,4.15), (2,'训练卡时',RUST,0.,12.)):
-        x0=22+(col-1)*461
-        items += [_box(x0, 130, 435, 351, color), _left(x0+24, 178, name, 26, color, bold=True)]
-        pts = [(x0+60+idx*105, 407-168*(row[col]-lo)/(hi-lo)) for idx,row in enumerate(data)]
-        path=' '.join(f'{x},{y}' for x,y in pts)
-        items.append(f'<polyline points="{path}" fill="none" stroke="{color}" stroke-width="4"/>')
-        for (x,y),row in zip(pts,data):
-            value = f'{row[col]:.4f}' if col==1 else f'{row[col]:.2f}'
-            items += [f'<circle cx="{x}" cy="{y}" r="7" fill="{color}"/>',
-                      _tag(x, y-18, value, 24, color, bold=True), _tag(x, 455, str(row[0])+' 个', 22, SLATE)]
+def _interfaces():
+    return _track([
+        (SEA, 'P   候选', '本拍到达、节点旧状态',
+         'Agg 汇合输入　 Upd 提议更新　 Read 提交报告'),
+        (RUST, 'S   区域', '本区报告、区域历史',
+         'SelStep 选出节点、分配控制、更新历史'),
+        (LEAF, 'U   候选', '先按入选结果和区域规则，从旧状态与提议中取快照',
+         'Next 读旧状态、快照、内容、入选与否和控制'),
+        (SEA, 'F   入选者', '本次快照、本地内容、自己的控制',
+         'Full 逐边、逐端口决定是否给值及给什么值'),
+    ])
+
+
+def _control():
+    # Keep the scores and the decision in the region. Only the pair is sent along u → m.
+    items = []
+    for x, name in ((240, 'u'), (700, 'v')):
+        items += [_node(x, 47, name, radius=35),
+                  _edge((x, 86), (x, 154), VIOLET, gap=0),
+                  _left(x+19, 129, '报告 x', 27, VIOLET, bold=True)]
+    items += [_box(44, 155, 852, 138, RUST),
+              _tag(470, 206, '区域比较评分　 ℓᵤ > ℓᵥ', 29, VIOLET, bold=True),
+              _tag(470, 262, '选 u，按两人的评分分配系数', 29, RUST, bold=True),
+              _edge((240, 294), (240, 392), RUST, gap=0),
+              _left(260, 354, '控制  cᵤ', 27, RUST, bold=True),
+              _node(240, 438, 'u', True), _node(802, 438, 'm'),
+              _edge((240, 438), (802, 438), SEA),
+              _box(392, 400, 258, 76, SEA, 22),
+              _tag(521, 449, '载荷  (cᵤ, 2x)', 30, SEA, bold=True)]
+    return ''.join(items)
+
+
+def _fold():
+    items = ['<path d="M470 48V472" stroke="#cad6dc" stroke-width="2"/>']
+    for x, name, layered in ((0, '一次收拢', False), (470, '逐步收拢', True)):
+        items.append(_tag(x+235, 52, name, 30, NAVY, bold=True))
+        left = [(x+61, y) for y in (126, 207, 288, 369)]
+        mid = [(x+229, y) for y in (166, 329)]
+        out = (x+402, 248)
+        for i, pt in enumerate(left):
+            items += [_edge(pt, mid[i//2] if layered else out, SEA, gap=33),
+                      _node(*pt, 'abcd'[i], radius=27)]
+        if layered:
+            for i, pt in enumerate(mid):
+                items += [_edge(pt, out, LEAF, gap=33), _node(*pt, 'uv'[i], radius=27)]
+        items += [_node(*out, 'm', radius=27),
+                  _tag(x+235, 464, '4 路 → 2 路 → 1 路' if layered else '4 路 → 1 路',
+                       28, LEAF if layered else SEA, bold=True)]
+    return ''.join(items)
+
+
+def _local_choices():
+    # The left two regions operate at different locations. Each winner sends
+    # to both members of the next region. Dashes indicate available alternatives.
+    points = {'s': (58, 256), 'a': (252, 81), 'b': (252, 181),
+              'c': (252, 331), 'd': (252, 431), 'u': (606, 197), 'v': (606, 315), 'm': (867, 256)}
+    items = []
+    for x, y, h in ((252, 16, 230), (252, 266, 230), (606, 129, 254)):
+        items.append(f'<rect x="{x-70}" y="{y}" width="140" height="{h}" rx="35" '
+                     'fill="#fff2d9" stroke="#c77928" stroke-width="2.5" stroke-dasharray="8 8"/>')
+    for key in ('sa','sb','sc','sd','au','av','bu','bv','cu','cv','du','dv','um','vm'):
+        on = key[0] in 'sadu'
+        items.append(_edge(points[key[0]], points[key[1]], SEA if on else EMPTY,
+                           'send' if on else 'off', gap=37))
+    for k, point in points.items():
+        items.append(_node(*point, k, k in 'adu', radius=32))
+    items += [_tag(606, 80, '两路汇入，再选一人', 28, RUST, bold=True),
+              _tag(606, 451, '各区只看两份报告', 26, NAVY, bold=True),
+              _tag(58, 197, '展开', 23, SEA), _tag(867, 197, '读出', 23, SEA)]
+    return ''.join(items)
+
+
+def _columns():
+    items = [_left(30, 45, '出口 m 收到的消息', 30, NAVY, bold=True),
+             _box(463, 127, 190, 310, RUST)]
+    for i, label in enumerate(('时间 1', '时间 2', '时间 3')):
+        items.append(_tag(340+218*i, 111, label, 26, SLATE, bold=True))
+    for idx, (title, values, color) in enumerate((
+            ('直达边', ('x', 'y', '—'), SEA),
+            ('经 u 或 v', ('—', '2x', '−y'), VIOLET),
+            ('输出 o', ('x', '2x + y', '−y'), LEAF))):
+        y = 188+108*idx
+        items.append(_left(48, y, title, 27, color, bold=True))
+        for col, value in enumerate(values):
+            items.append(_tag(340+218*col, y, value, 32, color if value!='—' else '#81919f',
+                              math=value!='—', bold=True))
+    items += ['<path d="M30 345H910" stroke="#79919e" stroke-width="2"/>',
+              _tag(470, 492, '横线表示这一拍没有这一路的消息', 23, SLATE)]
+    return ''.join(items)
+
+
+def _stream():
+    # Shift the direct and branch streams by their travel times. The final column
+    # remains visible after the last input, even with no new direct message.
+    xs = [274, 410, 546, 682, 818]
+    items = [_left(40, 54, '逻辑时间', 26, SLATE, bold=True),
+             _box(15, 375, 910, 80, LEAF),
+             _box(480, 170, 132, 285, RUST)]
+    for t, x in enumerate(xs):
+        items.append(_tag(x, 54, str(t), 29, RUST if t == 2 else SLATE, bold=True))
+    for i, (label, values, color) in enumerate((
+            ('入口输入',  ('x', 'y', 'x', '—', '—'), NAVY),
+            ('直达 · 1 拍', ('—', 'x', 'y', 'x', '—'), SEA),
+            ('支路 · 2 拍', ('—', '—', '2x', '−y', '2x'), VIOLET),
+            ('出口求和', ('—', 'x', '2x+y', 'x−y', '2x'), LEAF))):
+        y = 126 + 100*i
+        items.append(_left(40, y, label, 27, color, bold=True))
+        for x, value in zip(xs, values):
+            items.append(_tag(x, y, value, 30, color if value!='—' else LIGHT,
+                              math=value!='—', bold=True))
+    for x, label in zip(xs[2:], ('经 u', '经 v', '经 u')):
+        items.append(_tag(x, 284, label, 22, VIOLET))
+    items += ['<path d="M20 157H920 M20 365H920" stroke="#b8c5ce" stroke-width="2"/>',
+              _tag(470, 503, '每列是同一拍，横线表示这一路没有值', 24, SLATE)]
+    return ''.join(items)
+
+
+def _windows():
+    # A direct edge s → m and a route s → {u,v} → m in the induced region graph.
+    items = [_tag(470, 43, '按箭头分层，让每条边都指向更高层', 28, NAVY, bold=True)]
+    for i, (members, name) in enumerate((('s', '入口区'), ('u, v', '中间区'), ('m', '出口区'))):
+        x = 138+332*i
+        items += [_tag(x, 118, f'第 {i+1} 层', 25, SLATE),
+                  _box(x-110, 150, 220, 118, RUST),
+                  _tag(x, 196, name, 25, RUST, bold=True),
+                  _tag(x, 244, members, 33, NAVY, math=True, bold=True)]
+        if i < 2:
+            items.append(_edge((x+112, 209), (x+218, 209), SEA, gap=0))
+    items += [f'<path d="M138 270V307Q138 339 170 339H770Q802 339 802 307V281" '
+              f'stroke="{SEA}" stroke-width="4" fill="none"/>',
+              f'<path d="M802 269l-8 16h16Z" fill="{SEA}"/>',
+              _tag(470, 325, '直达边跨过中间区', 25, SEA, bold=True),
+              _box(18, 397, 904, 98, LEAF),
+              _tag(470, 458, '上游各区发完整窗　→　本区算整窗 P、S、U　→　按节点算 F',
+                   26, LEAF, bold=True)]
+    return ''.join(items)
+
+
+def _two_schedules():
+    items = []
+    for y, heading, shared in ((36, '每段后都合并，再分开', True), (289, '两条通路各走两段，最后合并', False)):
+        items.append(_left(34, y, heading, 28, NAVY, bold=True))
+        a, b = y+68, y+173
+        left, right = (64, y+119), (873, y+119)
+        center = (470, y+119)
+        for top in (a, b):
+            start, end = (244, top), (696, top)
+            items.extend((_edge(left, start, SEA, gap=31), _edge(end, right, SEA, gap=31)))
+            if shared:
+                items.extend((_edge(start, center, RUST, gap=34), _edge(center, end, RUST, gap=34)))
+            else:
+                items.append(_edge(start, end, LEAF, gap=34))
+            items += [_node(*start, 'a' if top==a else 'b', radius=29),
+                      _node(*end, 'u' if top==a else 'v', radius=29)]
+        items += [_node(*left, 's', radius=28), _node(*right, 'm', radius=28)]
+        if shared:
+            items.extend((_node(*center, 'g', radius=30), _tag(470, y+53, '公共表示', 24, RUST, bold=True)))
+        else:
+            items.append(_tag(470, y+128, '分别保留', 25, LEAF, bold=True))
+    items.append('<path d="M25 254H915" stroke="#bcc8cf" stroke-width="2"/>')
+    return ''.join(items)
+
+
+def _dependency():
+    # The upper row needs only the previous state and this tick's choice.
+    # Grouping the two calls to Full must preserve their distinct snapshots.
+    items = [_left(30, 48, '先沿时间算出 u 的记忆', 29, NAVY, bold=True),
+             _box(22, 353, 896, 143, SEA)]
+    for i, (h, active, p) in enumerate((('x', True, 'x'), ('y', False, 'x'), ('x', True, '2x'))):
+        x = 151+319*i
+        items += [_tag(x, 115, f'时间 {i+1}　收到 {h}', 25, SLATE),
+                  _box(x-121, 145, 242, 125, LEAF),
+                  _tag(x, 190, '入选，累加' if active else '落选，保留', 25, LEAF, bold=True),
+                  _tag(x, 243, 'p = '+p, 33, LEAF, math=True, bold=True)]
+        if i < 2:
+            items.append(_edge((x+122, 208), (x+195, 208), LEAF, gap=0))
+        if active:
+            items += [_edge((x, 271), (x, 353), SEA, gap=0),
+                      _left(x+19, 321, '快照', 23, SEA),
+                      _tag(x, 413, f'时间 {i+1} 发出', 25, SEA),
+                      _tag(x, 469, '4x' if i else '2x', 34, SEA, math=True, bold=True)]
+    items += [_tag(470, 416, '再一起算两次 F', 27, SEA, bold=True),
+              _tag(470, 463, '各自的快照乘 2', 25, SEA)]
     return ''.join(items)
 
 
 def _explanation(stage):
+    if stage == 'paths':
+        return _manual('choice')
+    if stage == 'parents':
+        return _manual('second-parent')
+    if stage == 'fold':
+        return _fold()
+    if stage == 'local':
+        return _local_choices()
+    if stage == 'test':
+        return _two_schedules()
+    if stage == 'separate':
+        return _dependency()
+    if stage in ('prepare', 'states'):
+        if stage == 'states':
+            return _manual('psuf')
+        return (_manual('psuf', first_half=True)
+                + _box(33, 302, 874, 84, VIOLET)
+                + _tag(470, 355, '两人各自保留本地内容和候选更新', 27, VIOLET, bold=True)
+                + _box(33, 411, 874, 84, RUST)
+                + _tag(470, 464, '区域留下新历史，把决定和各自的控制交回去', 26, RUST, bold=True))
+    if stage == 'recall':
+        return _compare_columns('区域记住赢家，节点 v 记住上次的输入', '第一次', '第二次', [
+            ('两份报告', 'x 与 x', 'x 与 x'), ('区域选择', '首次选 u', '上次选 u，换 v'),
+            ('v 的旧记忆', 'p = 0', 'p = x'), ('v 发给 m', '未发送', '−x + p = 0')])
     if stage == 'tick':
-        return _track([(SEA, '收到', '时间 1 到达两条消息', 'u 收到 x，v 也收到 x'),
-                       (VIOLET, '准备', '两个候选各自报告', '上路报 ℓᵤ，下路报 ℓᵥ'),
-                       (RUST, '选择', '圈内比较，ℓᵤ 较高', '选中上路 u'),
-                       (SEA, '加工并发出', '本例没有记忆要保存', 'u 发出 2x，时间 2 到达 m')])
+        return _interfaces()
+    if stage == 'control':
+        return _control()
+    if stage == 'overlap':
+        return _columns()
+    if stage == 'batch':
+        return _stream()
+    if stage == 'theorem':
+        return _windows()
     if stage == 'envelope':
         return _payload_record()
     if stage == 'fields':
@@ -541,7 +754,7 @@ def _explanation(stage):
                        (SLATE, '起点与终点', '指定初态、参数、输入日程与读出办法', '区间记录和下一段的起始状态')])
     if stage == 'evaluate':
         return _track([(VIOLET, 'P   准备', '每个候选用本地接收和允许读取的状态', 'Agg 聚合，Upd 提议更新，Read 报告'),
-                       (RUST, 'S   选择', '每个非空区域只选一次', 'select 返回激活集合 A、控制和新历史'),
+                       (RUST, 'S   选择', '每个非空区域只选一次', 'SelStep 返回激活集合 A、控制和新历史'),
                        (LEAF, 'U   定状态', '为每个候选确定本次快照，再算下一状态', '快照选提议或旧值，Next 留给下次'),
                        (SEA, 'F   加工', '仅对 A 中的节点，用本次快照和控制', 'Full 逐边、逐端口给值，允许缺席')])
     if stage == 'resume':
@@ -555,8 +768,6 @@ def _explanation(stage):
         return _compare_columns('同一张图，只有入口的发送规则不同', '两边都送', '只送上路', [
             ('实际候选', 'u 与 v', '只有 u'), ('支路准备', '两次', '一次'),
             ('入选集合', 'A = {u}', 'A = {u}'), ('控制的分母', 'dᵤ + dᵥ = 4', 'dᵤ = 3')])
-    if stage == 'evidence':
-        return _evidence()
     return None
 
 
@@ -564,7 +775,18 @@ def four_node(stage):
     """Native SVG, 940 × 520. Keep the original endpoints as the graph expands."""
     explanation = _explanation(stage)
     label = {
-        'tick': '按时间一拍一拍处理同一批到达',
+        'parents': 's 看不到 r 发给 u 的 y。比较 x+y 与 x，赢家取决于 y 的正负。',
+        'fold': '四条通路一次合并或分两层两两合并',
+        'local': '两处分别选出 a 与 d，汇合后 u 与 v 再作选择',
+        'prepare': 'u 和 v 分别报告收到的和，区域比较后同分选 u',
+        'states': 'u 和 v 都确定本次快照与下次状态，只有 u 加工并发送',
+        'recall': 'v 落选时记住输入，第二次获选就能使用它',
+        'overlap': '时间二，上一项的上路结果与下一项的直达值相遇',
+        'batch': '连续送入正 x、负 y、正 x。直达和支路按出口时刻相加，得到 x、2x+y、x−y、2x',
+        'theorem': '把四节点图缩成入口、中间、出口三个区域，所有边都指向更高层，直达边从第一层到第三层',
+        'test': '两条通路在中间汇合后再分开，或保持分开直到最后才合并',
+        'separate': '节点 u 入选、落选、入选，记忆依次为 x、x、2x。取两次入选的快照合批加倍，结果为 2x、4x',
+        'tick': '每个候选用 Agg、Upd、Read 准备，区域用 SelStep 选择，候选定快照再用 Next 确定下次状态，入选者做 Full',
         'envelope': '一条消息由发送时间、边和载荷决定，带权载荷有强度和内容两个字段',
         'fields': '同一信号从报告到评分、控制和边上载荷的过程',
         'packing': '两个载荷有相同乘积，留下的记忆不同',
@@ -573,7 +795,7 @@ def four_node(stage):
         'resume': '两条消息将在时间三到达，时间三之前都要保存',
         'defer': '直达触发输出，迟到的支路贡献只更新记忆',
         'subset': '同一激活集合，不同候选集合和分母',
-        'evidence': 'R5 G 组增加专家时预测损失下降，训练卡时增加',
+        'control': '两份报告都是 x，区域比较评分后选择 u，给它系数。u 把系数和加倍的内容作为数对传给 m',
         'line': '一条从 s 到 m 的直达边',
         'detour': '直达边和经过 u 的支路',
         'layers': '两个四节点图串联',
@@ -591,7 +813,7 @@ def four_node(stage):
         return ''.join(parts)+_two_layers()+'</svg>'
 
     off, chosen, pending = set(), set(), set()
-    if stage in ('paths', 'compare', 'play', 'window', 'share', 'scores'):
+    if stage in ('settle', 'compare', 'play', 'window', 'share', 'scores'):
         pending.update(('um', 'vm'))
         if stage in ('share', 'scores'):
             chosen.add('u')
@@ -622,20 +844,14 @@ def four_node(stage):
               _edge((848, 256), (928, 256), SEA if not pending or stage == 'play' else LIGHT, gap=0)]
     for name, (x, y) in POINTS.items():
         parts.append(f'<g data-node="{name}">'+_node(x, y, name, name in chosen)+'</g>')
-    incoming = 'x, y' if stage == 'overlap' else 'x'
+    incoming = 'x'
     parts += [_tag(48, 233, incoming, 32, SEA, math=True), _tag(888, 233, 'o', 32, SEA, math=True)]
-    for x, y, edge in ((274, 152, 'su'), (666, 152, 'um'), (274, 377, 'sv'), (666, 377, 'vm')):
-        parts.append(_tag(x, y, '1 拍', 21, LIGHT if edge in off else NAVY))
-    short = stage in ('timing', 'overlap', 'solution', 'later')
+    short = stage in ('timing', 'solution', 'later')
     direct = '1' if short else '2'
-    parts += ['<rect x="416" y="234" width="108" height="44" rx="22" fill="#fffdf8" '
-              f'stroke="{RUST if short else SEA}" stroke-width="2"/>',
-              '<g data-delay="sm">'+_tag(470, 265, direct+' 拍', 23, RUST if short else SEA, bold=True)+'</g>']
-
     reports = {
-        'paths': ('可以加倍', '可以变号'), 'scores': ('评分 ℓᵤ = log(1 + √3)', '评分 ℓᵥ = 0'),
+        'scores': ('ℓᵤ = log(1 + √3)', 'ℓᵥ = 0'),
         'winner': ('选中 u', 'v 落选'), 'zero': ('u 落选', '改选 v'),
-        'cost': ('报分并加倍', '只报分'),
+        'cost': ('提交报告，再加倍', '只提交报告'),
         'write': ('控制 cᵤ = 3/4', 'v 落选'),
         'share': ('控制 cᵤ = √3 − 1', '控制 cᵥ = 0'),
         'carry': ('控制 cᵤ = √3 − 1', 'v 落选'),
@@ -651,64 +867,75 @@ def four_node(stage):
     upper, lower = reports.get(stage, ('', ''))
     for y, value in [(185, upper), (343, lower)]:
         if value:
-            color = VIOLET if value.startswith(('评分','报告')) else LEAF if stage=='settle' else RUST
-            parts.append(_tag(470, y, value, 23, color, bold=True))
+            color = VIOLET if value.startswith(('评分','报告','ℓ')) else LEAF if stage=='settle' else RUST
+            parts.append(_tag(470, y, value, 21 if len(value)>10 else 23, color, bold=True))
 
     # Only the payload travels on an edge. Name both fields, even at zero.
     values = {
         'winner': ('x', '发 2x', ''), 'zero': ('x', '', '发 −x'), 'cost': ('x', '发 2x', ''),
-        'timing': ('x', '发 2x', ''), 'overlap': ('y', '发 2x', ''), 'later': ('x = 0', '', ''),
+        'timing': ('x', '发 2x', ''), 'later': ('x = 0', '', ''),
         'feedback': ('x', '发 2x', ''), 'write': ('x = 2', ('3/4', '4'), ''),
         'carry': ('x', '发乘积 cᵤ zᵤ', ''),
         'remember': ('x = 0', '', ''), 'private': ('x = 2', ('3/4', '4'), ''),
         'adopt': ('x = −2', '', ('3/4', '−x + p')),
         'allocation': ('x = 2', ('3/4', '4'), ('1/4', '−2')), 'address': ('x = 2', '', ''),
         'solution': ('x = 2', ('3/4', '4'), ''), 'joint': ('x = 2', '', ('cᵥ', '−2')),
-        'inlet': ('x', '发 2x', ''), 'paths': ('x', '', ''), 'scores': ('x', '', ''),
+        'inlet': ('x', '发 2x', ''), 'scores': ('x', '', ''),
         'share': ('x', '', ''), 'compare': ('x = 2', '', ''),
     }
     base, top, bottom = values.get(stage, ('', '', ''))
+    ink = RUST if short else SEA
+    width = 216 if '=' in base else 148 if base else 108
+    left = 470-width/2
+    parts += [f'<rect x="{left}" y="229" width="{width}" height="54" rx="19" '
+              f'fill="{"#fff0d6" if short else "#e5f4fa"}" stroke="{ink}" stroke-width="2"/>',
+              '<g data-delay="sm">'+_tag(left+43 if base else 470, 265, direct+' 拍',
+                                          25, RUST if short else NAVY, bold=short)+'</g>']
     if base:
-        if '=' in base:
-            parts.extend((_box(608, 232, 127, 48, SEA), _tag(671, 265, base, 24, SEA, bold=True)))
+        parts += [f'<path d="M{left+85} 239v34" stroke="#94bdce" stroke-width="2"/>',
+                  _tag(511, 266, base, 25 if '=' in base else 30, SEA, math=True)]
+    for edge in ('su', 'sv'):
+        show_x = stage in ('winner', 'zero', 'cost', 'timing', 'scores', 'share', 'feedback')
+        parts.append(_on_edge(edge, 'x' if show_x else '', silent=edge in off))
+    for edge, value in (('um', top), ('vm', bottom)):
+        if isinstance(value, tuple) or value == '发乘积 cᵤ zᵤ':
+            # A leader terminates on the sending edge, never on a nearby node.
+            x, y = (709, 212) if edge == 'um' else (709, 300)
+            y0 = 34 if edge == 'um' else 391
+            end = y0+86 if edge == 'um' else y0
+            parts += [_on_edge(edge, ''), f'<path d="M{x} {y}L781 {end}" stroke="{SEA}" stroke-width="2.5"/>',
+                      f'<circle cx="{x}" cy="{y}" r="5" fill="{SEA}"/>', _box(668, y0, 249, 86, SEA)]
+            if isinstance(value, tuple):
+                w, z = value
+                parts += [_left(687, y0+34, '强度 w = '+w, 23, SEA, bold=True),
+                          _left(687, y0+69, '内容 z = '+z, 23, SEA, bold=True)]
+            else:
+                parts.append(_tag(792, y0+52, value, 26, SEA, bold=True))
         else:
-            parts.append(_tag(669, 231, '发 '+base, 24, SEA, bold=True))
-    for y, value in ((112, top), (426, bottom)):
-        if isinstance(value, tuple):
-            w, z = value
-            y0 = 34 if y == 112 else 391
-            parts += [_box(668, y0, 249, 86, SEA),
-                      _left(687, y0+34, '强度 w = '+w, 23, SEA, bold=True),
-                      _left(687, y0+69, '内容 z = '+z, 23, SEA, bold=True)]
-        elif value:
-            parts.append(_tag(767, y, value, 27, SEA, bold=True))
-    if stage in ('paths', 'scores', 'winner', 'zero', 'remember', 'later'):
-        signal = 'x = 0' if stage in ('remember','later') else 'x'
-        parts += [_tag(182, 168, signal, 25, SEA, math=True), _tag(182, 363, signal, 25, SEA, math=True)]
+            absent = edge in off
+            label = '未发送' if absent else value.removeprefix('发 ')
+            parts.append(_on_edge(edge, label, silent=absent))
     if stage == 'play':
-        parts += ['<g data-live="x">'+_tag(657, 231, 'x = 2', 27, SEA, bold=True)+'</g>',
+        parts += ['<g data-live="x">'+_tag(654, 237, 'x = 2', 26, SEA, bold=True)+'</g>',
                   '<g data-live="p">'+_memory(470, 490, '私有 p')+'</g>',
-                  '<g data-live="q">'+_memory(832, 335, '记忆 q')+'</g>']
+                  '<g data-live="q">'+_memory(832, 373, '记忆 q')+'</g>']
     if stage == 'feedback':
         parts += [f'<path d="M802 303V470Q802 503 770 503H170Q138 503 138 470V307" '
                   f'stroke="{LEAF}" fill="none" stroke-width="4.5"/>',
                   f'<path d="M130 318L138 301L146 318Z" fill="{LEAF}"/>',
-                  _tag(236, 488, '返回 1 拍', 23, LEAF, bold=True)]
+                  _box(172, 452, 258, 52, LEAF), _tag(301, 487, '回边 1 拍　送 3x', 25, LEAF, bold=True)]
     if stage == 'settle':
-        parts += [_tag(131, 344, '4t + 1', 27, LEAF, bold=True),
-                  _tag(809, 344, '4t + 3', 27, LEAF, bold=True)]
+        parts += [_tag(119, 365, '4t + 1', 27, LEAF, bold=True),
+                  _tag(826, 385, '4t + 3', 27, LEAF, bold=True)]
     if stage in ('write', 'remember', 'private', 'adopt', 'solution', 'later'):
-        parts.append(_memory(832, 335, {'remember': 'q = 3/4', 'later': 'q = 3/4',
+        parts.append(_memory(832, 373, {'remember': 'q = 3/4', 'later': 'q = 3/4',
                                          'adopt': 'q = 3/4'}.get(stage, '记忆 q')))
     if stage == 'window':
-        parts += [_memory(115, 332, '入口 KV'), _tag(68, 412, '时间 1', 21, LEAF),
+        parts += [_memory(115, 348, '入口 KV'), _tag(68, 412, '时间 1', 21, LEAF),
                   _tag(177, 412, '时间 5', 21, LEAF), _tag(68, 455, '值 1', 26, LEAF, bold=True),
                   _tag(177, 455, '值 0', 26, LEAF, bold=True)]
     if stage == 'inlet':
-        parts.append(_memory(112, 339, '入口的和'))
+        parts.append(_memory(112, 350, '入口的和'))
     if stage in ('private', 'adopt'):
         parts.append(_memory(470, 490, '私有 p'))
-    if stage in ('winner', 'zero', 'address', 'joint', 'remember', 'adopt', 'private', 'carry', 'later', 'write', 'cost'):
-        for edge in sorted(off & {'um','vm'}):
-            parts.append(_tag(745, 114 if edge == 'um' else 418, '未发送', 22, '#647482'))
     return ''.join(parts)+'</svg>'

@@ -118,6 +118,166 @@ def introductory(*, scaled=False, feedback=False, delay=2):
                    read=read, select=select, full=full)
 
 
+def local_choice(*, extra_parent=False, rotate=False, remember=None):
+    """报告本拍的和。同分首次选 u，rotate 让下次同分改选另一人。"""
+    base = introductory()
+
+    def select(group, history, t, reports):
+        if group != "pair" or not reports:
+            return base.select(group, history, t, reports)
+        prefer_v = rotate and history == (("u", 1),)
+        best = max(reports.values())
+        order = ("v", "u") if prefer_v else ("u", "v")
+        winner = next(v for v in order if reports.get(v) == best)
+        new_history = ((winner, 1),) if rotate else ()
+        return (winner,), dict.fromkeys(reports, 1), new_history
+
+    def next_state(v, old, now, t, h, chosen, control):
+        if v == "v" and (remember == "all" or (remember == "active" and chosen)):
+            return h
+        return old
+
+    def full(v, now, t, h, c):
+        if v == "r":
+            return {"ru": h}, {}
+        if v == "v":
+            return {"vm": -h + now}, {}
+        return base.full(v, now, t, h, c)
+
+    # Upd 保持旧值，本次 F 可用它。Next 的写入只供将来使用。
+    spec = replace(base, read=lambda v, q, proposal, t, h: h,
+                   select=select, next_state=next_state, full=full)
+    if not extra_parent:
+        return spec
+    return replace(spec, nodes=spec.nodes+("r",), edges=spec.edges+(Edge("ru", "r", "u", 1),),
+                   input_target={**spec.input_target, "second": "r"},
+                   region_nodes={**spec.region_nodes, "other": ("r",)},
+                   budget={**spec.budget, "other": 1}, observe_all={**spec.observe_all, "other": True},
+                   initial_state={**spec.initial_state, "r": 0},
+                   initial_history={**spec.initial_history, "other": ()})
+
+
+def weighted_branch():
+    """展示第 4 节。区域从报告计算分数，支路发送数对，出口只乘一次。"""
+    base = local_choice()
+    scoring = introductory(scaled=True)
+
+    def select(group, history, t, reports):
+        if group != "pair":
+            return base.select(group, history, t, reports)
+        scores = {v: log(1 + max(h if v == "u" else -h, 0))
+                  for v, h in reports.items()}
+        return scoring.select(group, history, t, scores)
+
+    def full(v, now, t, h, c):
+        if v in ("u", "v"):
+            z = 2*h if v == "u" else -h
+            return {v+"m": (c, z)}, {}
+        return base.full(v, now, t, h, c)
+
+    def agg(v, t, arrivals):
+        def contribution(value):
+            if isinstance(value, tuple):
+                w, z = value
+                return w*z
+            return value
+        return sum(contribution(a.value) for a in arrivals)
+
+    return replace(base, select=select, full=full, agg=agg)
+
+
+def by_arrival(xs):
+    """一拍直达、无记忆、无缩放的特例。输入在 0,1,…，按出口时刻合并。"""
+    direct = {t+1: x for t, x in enumerate(xs)}
+    winners = {t+1: "u" if x >= 0 else "v" for t, x in enumerate(xs)}
+    branch = {t+2: 2*x if winners[t+1] == "u" else -x for t, x in enumerate(xs)}
+    times = sorted(direct.keys() | branch.keys())
+    # 只有至少一条实际消息到达时才加。缺席的那一路对加法贡献为零。
+    outs = tuple(Output(t, "out", direct.get(t, 0)+branch.get(t, 0)) for t in times)
+    return winners, outs
+
+
+def active_memory():
+    """一拍直达图上只给 u 加记忆。入选时采用累加值，Next 保留本次快照。"""
+    base = introductory(delay=1)
+
+    def update(v, q, t, h):
+        return q+h if v == "u" else q
+
+    def full(v, now, t, h, c):
+        if v == "u":
+            return {"um": 2*now}, {}
+        return base.full(v, now, t, h, c)
+
+    return replace(base, update=update, full=full,
+                   observe_all={**base.observe_all, "pair": False})
+
+
+def u_batch(xs):
+    """只算上路。中间区的到达已知，非负数选 u，负数选 v。"""
+    p = 0
+    states, snapshots = [], []
+    for t, h in enumerate(xs, 1):
+        if h >= 0:
+            p += h
+            snapshots.append((t, p))
+        states.append(p)
+    # 全部状态已定。一次取出 u 的所有入选快照，各自加倍，保留发送时刻。
+    sends = tuple(Message(t, "um", 2*now) for t, now in snapshots)
+    return tuple(states), sends
+
+
+def check_presentation():
+    """比较报告、选择、记忆、消息和输出。包含零、平局与跨切面到达。"""
+    x = Q(5, 3)
+    first = External("in", 0, 0, x)
+    second = External("in", 1, 1, x)
+    for y in (Q(1), Q(), Q(-1)):
+        spec = local_choice(extra_parent=True)
+        tr, end = run_partitioned(spec, [first, External("second", 0, 0, y)], (0, 1, 2, 3))
+        assert not end.pending
+        assert tr.descriptors["u", 1] == x+y and tr.descriptors["v", 1] == x
+        assert tr.active["pair", 1] == (("u",) if y >= 0 else ("v",))
+        assert tr.outputs == (Output(2, "out", x+2*(x+y) if y >= 0 else 0),)
+    for policy, p in (("all", x), ("active", 0)):
+        spec = local_choice(rotate=True, remember=policy)
+        tr, end = run_partitioned(spec, [first, second], (0, 2, 3, 4))
+        assert tr.active["pair", 1] == ("u",) and tr.active["pair", 2] == ("v",)
+        assert ("v", 1) not in tr.full_values
+        assert tr.states["v", 2] == tr.comparison_states["v", 2] == p
+        assert Message(2, "vm", -x+p) in tr.messages
+        assert tr.outputs == (Output(2, "out", 3*x), Output(3, "out", p))
+        assert end.node_state["v"] == x and not end.pending
+    for signal in (sqrt(3), -sqrt(3), 0):
+        events = [External("in", 0, 0, signal)]
+        tr, end = run_partitioned(weighted_branch(), events, (0, 2, 3))
+        other, _ = run_partitioned(introductory(scaled=True), events, (0, 3))
+        assert tr.descriptors["u", 1] == tr.descriptors["v", 1] == signal
+        assert tr.active == other.active and tr.controls == other.controls
+        assert tr.outputs == other.outputs and not end.pending
+        if signal > 0:
+            w, z = tr.full_values["u", 1][0]["um"]
+            assert isclose(w, signal-1) and z == 2*signal
+            assert isclose(tr.outputs[0].value, 6-signal)
+    y = -Q(2, 3)
+    assert by_arrival((x, y, x))[1] == tuple(
+        Output(t, "out", val) for t, val in enumerate((x, 2*x+y, x-y, 2*x), 1))
+    assert u_batch((x, y, x)) == ((x, x, 2*x), (Message(1, "um", 2*x), Message(3, "um", 4*x)))
+    memory = active_memory()
+    for length in range(1, 5):
+        for xs in product((-x, Q(), x), repeat=length):
+            winners, outs = by_arrival(xs)
+            external = [External("in", t, t, val) for t, val in enumerate(xs)]
+            tr, end = run_partitioned(introductory(delay=1), external, (0, 2, length+2))
+            assert all(tr.active["pair", t] == (v,) for t, v in winners.items())
+            assert tr.outputs == outs and not end.pending
+            states, sends = u_batch(xs)
+            tr, end = run_partitioned(memory, external, (0, 2, length+2))
+            assert states == tuple(tr.states["u", t+1] for t in range(1, length+1))
+            assert sends == tuple(msg for msg in tr.messages if msg.edge == "um")
+            assert end.node_state["u"] == states[-1] and not end.pending
+
+
 def check_inlet_kv():
     """KV §5.3, the only nontrivial state is at s. Exact on inputs 1 and 0."""
     spec = network(remember=False)
@@ -189,7 +349,7 @@ def check_recurrence():
 
 
 def check_arrival_examples():
-    """Two distinct positive signals on the paths in sections 2–4 of the talk."""
+    """Two positive signals on the direct and delayed paths."""
     x, y = Q(5, 3), Q(7, 4)
     first = External("in", 0, 0, x)
     second = External("in", 1, 1, y)
@@ -220,6 +380,7 @@ def check_arrival_examples():
 def check():
     x = sqrt(3)
     check_arrival_examples()
+    check_presentation()
     check_inlet_kv()
     for scaled, expected in ((False, 3*x), (True, 6-x)):
         tr, _ = run_partitioned(introductory(scaled=scaled), [External("in", 0, 0, x)], (0, 3))
@@ -286,7 +447,7 @@ def check():
     assert (tr, end) == run_partitioned(loop, first, (0, 2, 3, 5, 9))
     assert tr.outputs == tuple(Output(2+3*i, "out", 2*3**(i+1)) for i in range(3))
     assert end.pending == (Message(8, "ms", 54),)
-    return "PASS: four-node example, cuts, inlet KV, private writes, scoring, allocation, timing and feedback"
+    return "PASS: four-node example, cuts, inlet KV, private writes, scoring, allocation, timing, feedback, two parents, rotation and 120 sequences each for arrivals and active-only memory"
 
 
 if __name__ == "__main__":

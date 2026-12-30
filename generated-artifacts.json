@@ -220,6 +220,16 @@
         "20-tide-decentralized-neural-network/figures/design-introduction/four-winner.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/four-zero.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/four-cost.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-parents.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-fold.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-local.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-prepare.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-states.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-recall.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-batch.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-separate.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-theorem.svg",
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-test.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/four-tick.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/four-timing.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/four-overlap.svg",
@@ -250,7 +260,7 @@
         "20-tide-decentralized-neural-network/figures/design-introduction/four-resume.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/four-defer.svg",
         "20-tide-decentralized-neural-network/figures/design-introduction/four-subset.svg",
-        "20-tide-decentralized-neural-network/figures/design-introduction/four-evidence.svg"
+        "20-tide-decentralized-neural-network/figures/design-introduction/four-control.svg"
       ],
       "directories": [
         "20-tide-decentralized-neural-network/figures/design-introduction"
@@ -265,7 +275,12 @@
         "20-tide-decentralized-neural-network/examples/four_node_checks.py",
         "20-tide-decentralized-neural-network/examples/one_tick.py",
         "20-tide-decentralized-neural-network/examples/positive_delay_graph_reference.py",
-        "20-tide-decentralized-neural-network/examples/region_allocation_checks.py"
+        "20-tide-decentralized-neural-network/examples/region_allocation_checks.py",
+        "20-tide-decentralized-neural-network/figures/manual/choice.svg",
+        "20-tide-decentralized-neural-network/figures/manual/detour.svg",
+        "20-tide-decentralized-neural-network/figures/manual/psuf.svg",
+        "20-tide-decentralized-neural-network/figures/manual/second-parent.svg",
+        "20-tide-decentralized-neural-network/figures/manual/signal.svg"
       ],
       "review_sources": [
         "20-tide-decentralized-neural-network/instances/explicit-residual-moe.md",
@@ -278,7 +293,6 @@
         "20-tide-decentralized-neural-network/theory/graphs/positive-delay-graph-finite-cut-learning-note.md",
         "20-tide-decentralized-neural-network/presentations/design-introduction/script.md",
         "20-tide-decentralized-neural-network/reference/model-specification.md",
-        "20-tide-decentralized-neural-network/records/reviews/2026-12-28-language-model-signals.md",
         "20-tide-decentralized-neural-network/theory/graphs/settlegraph-learning-note.md",
         "20-tide-decentralized-neural-network/theory/evaluation/timed-dag-chunk-prefill-learning-note.md",
         "20-tide-decentralized-neural-network/theory/graphs/timed-dag-region-selector-learning-note.md",
@@ -295,7 +309,9 @@
         "20-tide-decentralized-neural-network/components/reception-learning-note.md",
         "20-tide-decentralized-neural-network/constructions/building-a-network-learning-note.md",
         "20-tide-decentralized-neural-network/components/selection/region-allocation-learning-note.md",
-        "20-tide-decentralized-neural-network/components/emission-learning-note.md"
+        "20-tide-decentralized-neural-network/components/emission-learning-note.md",
+        "20-tide-decentralized-neural-network/memos/background/compiler-and-dataflow.md",
+        "20-tide-decentralized-neural-network/memos/background/conditional-computation.md"
       ]
     },
     {
@@ -421,7 +437,12 @@
     "assets/fig/sequence-parallel-rnn-diagram.pptx",
     "assets/images/load-store-progression-02.png",
     "assets/catalog.json",
-    "20-tide-decentralized-neural-network/explorers/backbone-atlas/page.html"
+    "20-tide-decentralized-neural-network/explorers/backbone-atlas/page.html",
+    "20-tide-decentralized-neural-network/figures/manual/choice.svg",
+    "20-tide-decentralized-neural-network/figures/manual/detour.svg",
+    "20-tide-decentralized-neural-network/figures/manual/psuf.svg",
+    "20-tide-decentralized-neural-network/figures/manual/second-parent.svg",
+    "20-tide-decentralized-neural-network/figures/manual/signal.svg"
   ],
   "asset_directories": [
     "assets",

@@ -254,7 +254,7 @@ HB-Settle 的[三图主绑定](../instances/hb-settle-weighted-message.md)另核
 
 ## 6. 仓库文档检查
 
-[check_documents.py](../tools/check_documents.py)核对本地链接与锚点、全部教材的公式编号与 TeX 分组、空目录、正典版本及引用方向。另按陈述种类、编号与所在章节核对[结论索引](../records/mathematical-results.md)，包括未编号的显式陈述。现行非正典文档另检查已迁移的发送模式、正则和温度配置名，名称映射由版本记录维护；历史记录保留当时名称。普通 Markdown 链接按源文件目录解析，wiki 链接另支持仓库根目录和唯一文件名。按文件名递归识别各目录的学习笔记，并检查跨篇名称唯一。五篇正典的仓库内链接只指向正典，构造、部件、实例与检索文档向上引用。脚本从自身位置定位仓库，可在任意工作目录执行；在仓库根目录使用：
+[check_documents.py](../tools/check_documents.py)核对本地链接与锚点、全部教材的公式编号与 TeX 分组、空目录、正典版本及引用方向。另按陈述种类、编号与所在章节核对[结论索引](../records/mathematical-results.md)，包括未编号的显式陈述。现行非正典文档另检查已迁移的发送模式、正则和温度配置名，名称映射由版本记录维护；历史记录保留当时名称。普通 Markdown 链接按源文件目录解析，wiki 链接另支持仓库根目录和唯一文件名。按文件名递归识别各目录的学习笔记，并检查跨篇名称唯一。五篇正典只互引正典教材。共同篇另嵌入五张随书校验的[图源](../figures/manual/)。构造、部件、实例与检索文档向上引用。脚本从自身位置定位仓库，可在任意工作目录执行；在仓库根目录使用：
 
 ```bash
 python3 -B 20-tide-decentralized-neural-network/tools/check_documents.py

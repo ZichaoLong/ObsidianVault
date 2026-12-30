@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520"
+     role="img" aria-label="放大汇入两条支路的三条边。r 发 y 给 u，s 给 u 和 v 各发 x。两个报告分别为 x+y 和 x。"
+     font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="middle" fill="#172d48">
+  <rect width="940" height="520" rx="18" fill="#fffdf8"/>
+  <rect x="394" y="12" width="526" height="490" rx="52" fill="#fff2d9" stroke="#c77928" stroke-width="2.2" stroke-dasharray="8 8"/>
+  <g stroke="#006f98" stroke-width="4.5"><path d="M184 98H415 M180 236L421 121 M180 276L421 391"/></g>
+  <path fill="#006f98" d="M424 98l-16 -8v16z M429 118l-18 0 7 14z M429 394l-18 0 7 -14z"/>
+  <g fill="#e5f4fa" stroke="#006f98" stroke-width="2">
+    <rect x="239" y="71" width="76" height="54" rx="16"/>
+    <rect x="239" y="163" width="76" height="54" rx="16"/>
+    <rect x="239" y="295" width="76" height="54" rx="16"/>
+  </g>
+  <g font-family="Georgia, DejaVu Serif, serif" font-style="italic">
+    <g fill="#006f98" font-size="33"><text x="277" y="107">y</text><text x="277" y="200">x</text><text x="277" y="332">x</text></g>
+    <g stroke="#172d48" fill="white" stroke-width="3.5">
+      <circle cx="138" cy="98" r="42"/><circle cx="138" cy="256" r="42"/><circle cx="470" cy="98" r="42"/><circle cx="470" cy="414" r="42"/>
+    </g>
+    <g font-weight="bold" font-size="40">
+      <text x="138" y="111">r</text><text x="138" y="269">s</text><text x="470" y="111">u</text><text x="470" y="427">v</text>
+    </g>
+  </g>
+  <g fill="#654098" font-size="32" font-weight="bold">
+    <text x="703" y="110">报告　x + y</text><text x="703" y="426">报告　x</text>
+  </g>
+  <rect x="447" y="177" width="420" height="155" rx="22" fill="#fffdf8"/>
+  <g fill="#a94816" font-size="30" font-weight="bold">
+    <text x="657" y="236">y &gt; 0　　选 u</text><text x="657" y="296">y &lt; 0　　选 v</text>
+  </g>
+  <g fill="#415976" font-size="25"><text x="193" y="424">三条边各走一拍</text><text x="193" y="466">同一拍到达</text></g>
+</svg>

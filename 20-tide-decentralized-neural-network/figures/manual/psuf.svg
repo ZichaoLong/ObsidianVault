@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520"
+     role="img" aria-label="候选 u 和 v 分别准备，区域根据两份报告选择 u。两人各自确定本次快照与下次状态，只有 u 加工。"
+     font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" text-anchor="middle" fill="#172d48" font-size="26">
+  <rect width="940" height="520" rx="18" fill="#fffdf8"/>
+  <g font-weight="bold">
+    <text x="240" y="32">u 收到 x</text><text x="700" y="32">v 收到 x</text>
+    <rect x="33" y="50" width="414" height="76" rx="16" fill="#e5f4fa"/>
+    <rect x="493" y="50" width="414" height="76" rx="16" fill="#e5f4fa"/>
+    <g fill="#006f98"><text x="240" y="98">P　u 准备</text><text x="700" y="98">P　v 准备</text></g>
+  </g>
+  <path stroke="#654098" stroke-width="3.5" d="M240 126V177 M700 126V177"/>
+  <path fill="#654098" d="M240 186l-8 -14h16z M700 186l-8 -14h16z"/>
+  <g fill="#654098" text-anchor="start"><text x="258" y="164">报告 x</text><text x="718" y="164">报告 x</text></g>
+  <rect x="33" y="186" width="874" height="74" rx="16" fill="#fff0d6" stroke="#c77928" stroke-width="2"/>
+  <text x="470" y="233" fill="#a94816" font-weight="bold">S　区域比较两份报告，同分选 u</text>
+  <g data-phase="uf">
+    <path stroke="#a94816" stroke-width="3.5" d="M240 261V309 M700 261V309"/>
+    <path fill="#a94816" d="M240 318l-8 -14h16z M700 318l-8 -14h16z"/>
+    <g fill="#a94816" text-anchor="start"><text x="258" y="299">u 入选</text><text x="718" y="299">v 落选</text></g>
+    <rect x="33" y="318" width="414" height="76" rx="16" fill="#e0f3e9"/>
+    <rect x="493" y="318" width="414" height="76" rx="16" fill="#e0f3e9"/>
+    <g fill="#007555" font-weight="bold">
+      <text x="240" y="366">U　u 确定两份状态</text><text x="700" y="366">U　v 确定两份状态</text>
+    </g>
+    <path stroke="#007555" stroke-width="3.5" d="M240 394V443"/>
+    <path fill="#007555" d="M240 452l-8 -14h16z"/>
+    <text x="258" y="432" fill="#007555" text-anchor="start">本次快照</text>
+    <rect x="33" y="452" width="414" height="65" rx="16" fill="#e5f4fa"/>
+    <text x="240" y="494" fill="#006f98" font-weight="bold">F　u 把 2x 发往 m</text>
+    <text x="700" y="491" fill="#415976">v 到此结束</text>
+  </g>
+</svg>
