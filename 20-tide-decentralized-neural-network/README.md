@@ -16,7 +16,7 @@ tags:
 
 1. **沿图算一次。** [共同教材](tide-learning-note.md)从一条直达边画到四个节点。输入 $x=\sqrt3$，选加倍的支路就得到 $3\sqrt3$。再给它一个系数，输出变成 $6-\sqrt3$。
 2. **自己构造一段。** [怎样构造一段 Tide 网络](constructions/building-a-network-learning-note.md)从希望看到的输出倒推时延和记忆，给出完整的两次计算。沿原图试换独立评分、共同查询、二次分配和私有写入。
-3. **接入下一段。** 试做[第二段练习](constructions/building-a-network-learning-note.md#4-自己接第二段)，再用[两通路算例](instances/conditional-compositions.md#5-局部用完一个门跨区再保留一份强度)和[实例核对表](reference/model-specification.md)检查。
+3. **接入下一段。** 沿[两路交换图](constructions/building-a-network-learning-note.md#4-自己接第二段)试算第二段，再对照[完整实例](instances/conditional-compositions.md#5-局部用完一个门跨区再保留一份强度)。用[实例核对表](reference/model-specification.md)写自己的规格，参照[两轮程序](examples/mixed_record_checks.py)独立检查中间记录。
 4. **自己说明为什么成立。** 用[图与求值理论](#正典教材)检查会不会串入别的位置、什么时候能确认缺席、怎样从中途继续。
 
 [从第一条边开始播放](presentations/design-introduction/index.html#1.1)，或在[图集](figures/README.md#逐步展开的四节点图)按顺序取用单幅图。教材与展示共用[五张图源](figures/manual/)，克隆后即可看教材。展示从[两个上游](presentations/design-introduction/index.html#2.2)引出区域选择，再看[一拍的分工](presentations/design-introduction/index.html#3.1)、[快慢两路的汇合](presentations/design-introduction/index.html#4.2)和[从节点图到区域图](presentations/design-introduction/index.html#5.1)。图集的导出物和展示按[维护地图](../ARTIFACTS.md)构建。

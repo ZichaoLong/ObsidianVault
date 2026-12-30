@@ -90,6 +90,16 @@ def main():
     close(allocate(baseline,[0,0],[1,1],1,1,1),[.5,.5])
     assert scores[0]>baseline[0]  # only the other node's memory changed
 
+    # §7.5: b's own denominator oscillates. Its contribution to a vanishes.
+    alone = score([[q]], [q], [1], unit, epsilon=1)[0]
+    for n in (10**6, 10**6 + 1, 10**10, 10**10 + 1):
+        z = q if n % 2 else 0
+        denominator = math.exp(z*q) + math.exp(z*z)/n
+        limit = math.exp(q*q) if n % 2 else 1
+        assert 1 <= denominator and abs(denominator-limit) < 2/n
+        strong, _ = score([[q], [z]], [q, z], [1, 1/n], unit, epsilon=1)
+        assert abs(strong-alone) < 2/n
+
     # Unequal receipt, two heads, nonzero FFN: permutation and zero neutrality.
     eye=[[float(i==j) for j in range(4)] for i in range(4)]
     params={name:eye for name in ('Q','K','V','O','F1','F2')}

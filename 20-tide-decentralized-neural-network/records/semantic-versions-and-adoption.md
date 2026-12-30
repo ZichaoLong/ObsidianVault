@@ -2,7 +2,7 @@
 type: semantic-version-record
 status: active
 semantic-version: tide-core-5
-as-of: 2026-12-29
+as-of: 2026-12-30
 cssclasses: [textbook-math]
 tags:
   - tide
@@ -14,6 +14,8 @@ tags:
 逐项比较见[数学结论对照](mathematical-results.md)。本页记录影响采用的语义差异、配置迁移与有来源的采用声明。数学定义见[接口索引](../reference/semantic-interface-index.md)所列教材；编辑历程见[文档修订记录](history/document-revisions.md)。
 
 ## 核心语义
+
+2026-12-30 复核后沿用 tide-core-5。[共同篇](../tide-learning-note.md)写明选择与本次历史更新都不能调用、重算或读取本次 Full。对数分数的精确表示、三类载荷的标签、按来源筛选和两轮通路属于[算例与绑定](../reference/model-specification.md#两条通路在中途交换什么)。参考程序新增的有限日程检查使用外部给定的时间表，切面字段不变。[弱候选修正](mathematical-results.md#2026-12-30-弱候选被读取和发起查询的区别)只收紧局部证明。基座 c301db46 的采用提交仍是 4f5b9f20，实验仓 d8501841 沿用原配置。两处均只读核对。
 
 2026-12-29 相对 1f52b0f 的[重组](history/migration-map.md#2026-12-29-从构造进入部件)保持 tide-core-5。图、端口日程、候选、计算快照、Next、选择历史、逐坐标发送、区间记录与切面接口均沿用原定义。构造课的载荷编码、严格阈值、状态与记忆窗口是具体取值。计数前提和证明复用见[结论对照](mathematical-results.md#2026-12-29-从旧编号查现行证明)。[下游只读核对](../reference/conditional-interface.md)记录基座 c301db46 的采用声明和实验 d8501841 的选例。没有更新冻结快照、检查点格式、默认参数或实验配置。
 

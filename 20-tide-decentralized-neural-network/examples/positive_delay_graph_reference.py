@@ -24,17 +24,24 @@ import copy
 import random
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
-from typing import Callable, Dict, List, Mapping, Sequence, Set, Tuple, Union
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Set, Tuple, Union
 
 
-# Tagged edges in the conditional examples can also carry a pair of scalars.
-Scalar = Union[int, Fraction]
-Value = Union[Scalar, Tuple[Scalar, Scalar]]
+# Concrete scalar profiles below use integers and fractions. Local examples
+# also bind P to tagged data. The graph only stores and forwards those values.
+Scalar = Union[int, Fraction, float]
+Value = object
 NodeState = Scalar
 HistoryState = Tuple[Tuple[str, int], ...]
 Content = Value
-Descriptor = Scalar
-Control = Fraction
+Descriptor = object
+Control = Scalar
+Schedule = Mapping[str, Sequence[int]]
+
+
+def natural(x: object) -> bool:
+    # bool would otherwise pass isinstance(x, int).
+    return type(x) is int and x >= 0
 
 
 @dataclass(frozen=True, order=True)
@@ -137,8 +144,10 @@ class Spec:
         for edge in self.edges:
             if edge.source not in self.nodes or edge.target not in self.nodes:
                 raise ValueError(f"edge endpoint is not a node: {edge}")
-            if edge.delay <= 0:
-                raise ValueError(f"edge delay must be positive: {edge}")
+            if not natural(edge.delay) or edge.delay == 0:
+                raise ValueError(f"edge delay must be a positive integer: {edge}")
+        if not self.input_target:
+            raise ValueError("the input port set must be nonempty")
         for target in self.input_target.values():
             if target not in self.nodes:
                 raise ValueError(f"input target is not a node: {target}")
@@ -151,13 +160,17 @@ class Spec:
         ]
         if sorted(assigned) != sorted(self.nodes):
             raise ValueError("regions must partition the node set")
+        if set(self.budget) != set(self.region_nodes):
+            raise ValueError("budgets must match the region set")
+        if set(self.observe_all) != set(self.region_nodes):
+            raise ValueError("state-adoption modes must match the region set")
         for region, nodes in self.region_nodes.items():
             if not nodes:
                 raise ValueError("regions must be nonempty")
-            if not 1 <= self.budget[region] <= len(nodes):
+            if not natural(self.budget[region]) or not 1 <= self.budget[region] <= len(nodes):
                 raise ValueError("region budget is outside its candidate range")
-            if region not in self.observe_all:
-                raise ValueError("every region needs a state-adoption mode")
+            if type(self.observe_all[region]) is not bool:
+                raise ValueError("state-adoption mode must be a boolean")
         if set(self.initial_history) != set(self.region_nodes):
             raise ValueError("initial histories must match the region set")
         if set(self.initial_state) != set(self.nodes):
@@ -250,8 +263,8 @@ def validate_external_history(
     for record in records:
         if record.port not in spec.input_target:
             raise ValueError(f"unknown input port: {record.port}")
-        if record.position < 0 or record.time < 0:
-            raise ValueError("external positions and times must be nonnegative")
+        if not natural(record.position) or not natural(record.time):
+            raise ValueError("external positions and times must be nonnegative integers")
         identity = (record.port, record.position)
         if identity in identities:
             raise ValueError(f"duplicate external identity: {identity}")
@@ -289,7 +302,10 @@ def validate_external_segment(
     records: Sequence[External],
     start: int,
     stop: int,
+    schedule: Optional[Schedule] = None,
 ) -> None:
+    if not natural(start) or not natural(stop) or start > stop:
+        raise ValueError("window boundaries must be ordered nonnegative integers")
     validate_external_history(
         spec,
         records,
@@ -298,6 +314,21 @@ def validate_external_segment(
     )
     if any(not start <= record.time < stop for record in records):
         raise ValueError("external record is outside the requested interval")
+    if schedule is None:
+        return
+    if set(schedule) != set(spec.input_target):
+        raise ValueError("the schedule must cover exactly the input ports")
+    expected = set()
+    for port, times in schedule.items():
+        previous = -1
+        for position, time in enumerate(times):
+            if not natural(time) or time <= previous:
+                raise ValueError("scheduled times must be strictly increasing logical ticks")
+            if start <= time < stop:
+                expected.add((port, position, time))
+            previous = time
+    if expected != {(r.port, r.position, r.time) for r in records}:
+        raise ValueError("segment does not match the fixed input schedule")
 
 
 def run_window(
@@ -305,16 +336,33 @@ def run_window(
     continuation: Continuation,
     external: Sequence[External],
     stop: int,
+    *,
+    schedule: Optional[Schedule] = None,
 ) -> Tuple[SegmentTrace, Continuation]:
-    """Evaluate exactly the half-open logical-time interval [cut, stop)."""
+    """Evaluate [cut, stop) from a reachable cut and complete segment.
+
+    A fixed finite schedule checks all expected (port, position, tick) triples
+    even across calls. Without it only segment-local checks are possible.
+    """
 
     spec.validate()
     start = continuation.cut
-    if stop < start:
-        raise ValueError("stop precedes the continuation cut")
-    validate_external_segment(spec, external, start, stop)
+    validate_external_segment(spec, external, start, stop, schedule)
 
     edge_by_name = spec.edge_map()
+    if (set(continuation.node_state) != set(spec.nodes)
+            or set(continuation.selector_history) != set(spec.region_nodes)):
+        raise ValueError("continuation has the wrong state owners")
+    seen = set()
+    for message in continuation.pending:
+        edge = edge_by_name.get(message.edge)
+        if (edge is None or not natural(message.send)
+                or not message.send < start <= message.send + edge.delay):
+            raise ValueError("message does not cross the cut")
+        key = (message.send, message.edge)
+        if key in seen:
+            raise ValueError("duplicate message at the cut")
+        seen.add(key)
     region_of = spec.region_of()
     node_state = copy.deepcopy(continuation.node_state)
     selector_history = copy.deepcopy(continuation.selector_history)
@@ -524,6 +572,8 @@ def run_partitioned(
     external: Sequence[External],
     cuts: Sequence[int],
 ) -> Tuple[SegmentTrace, Continuation]:
+    if any(not natural(t) for t in cuts):
+        raise ValueError("cuts must be nonnegative integers")
     if len(cuts) < 2 or cuts[0] != 0:
         raise ValueError("cuts need a start and stop and must begin at zero")
     if any(left > right for left, right in zip(cuts, cuts[1:])):
@@ -1083,12 +1133,42 @@ def check_crossing_message_is_necessary() -> None:
         raise AssertionError("the first segment should record the sent message")
 
 
-def check_zero_delay_is_rejected() -> None:
-    try:
-        self_loop_spec(delay=0).validate()
-    except ValueError:
-        return
-    raise AssertionError("a zero-delay edge entered the positive-delay profile")
+def check_discrete_boundaries() -> None:
+    def rejects(fn, *args, **kwargs):
+        try:
+            fn(*args, **kwargs)
+        except ValueError:
+            return
+        raise AssertionError(f"invalid data accepted by {fn}: {args}")
+
+    for delay in (0, -1, 1.5, True):
+        rejects(self_loop_spec(delay).validate)
+    spec = self_loop_spec(delay=2)
+    rejects(replace(spec, input_target={}).validate)
+    rejects(replace(spec, budget={"r": 1.0}).validate)
+    rejects(replace(spec, observe_all={"r": "False"}).validate)
+    rejects(replace(spec, observe_all={"r": True, "extra": False}).validate)
+    for position, time in ((0.5, 0), (0, 0.5), (True, 1)):
+        rejects(run_partitioned, spec, [External("in", position, time, 1)], (0, 1))
+    rejects(run_partitioned, spec, [], (0, 0.5, 2))
+    start = initial_continuation(spec)
+    rejects(run_window, spec, start, [], 0.5)
+    rejects(run_window, spec, replace(start, cut=-1), [], 1)
+    # The cut at 2 must retain the message sent at 0. The next external
+    # position is 1, but a standalone noninitial segment cannot infer this.
+    schedule = {"in": (0, 3)}
+    _, left = run_window(spec, start, [External("in", 0, 0, 1)], 2, schedule=schedule)
+    assert run_window(spec, left, [], 2, schedule=schedule)[1] == left
+    rejects(run_window, spec, replace(left, node_state={}), [], 3)
+    rejects(run_window, spec, replace(left, selector_history={}), [], 3)
+    rejects(run_window, spec, replace(left, pending=left.pending*2), [], 3)
+    rejects(run_window, spec, replace(left, cut=3), [], 4)
+    for bad in ([], [External("in", 0, 3, 5)], [External("in", 1, 2, 5)]):
+        rejects(run_window, spec, left, bad, 4, schedule=schedule)
+    segment = [External("in", 1, 3, 5)]
+    for invalid in ({}, {"in": (0, 3, 3)}, {"in": (0, 3.0)}):
+        rejects(run_window, spec, left, segment, 4, schedule=invalid)
+    assert run_window(spec, left, segment, 4, schedule=schedule) == run_window(spec, left, segment, 4)
 
 
 def check_invalid_input_history_is_rejected() -> None:
@@ -1288,7 +1368,7 @@ def run_checks(trials: int) -> None:
         seed=503,
     )
     check_crossing_message_is_necessary()
-    check_zero_delay_is_rejected()
+    check_discrete_boundaries()
     check_invalid_input_history_is_rejected()
     check_ready_schedule_reconstructs_idle_coordinates()
     check_empty_window_is_identity()

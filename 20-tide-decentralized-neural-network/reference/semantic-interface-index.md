@@ -65,7 +65,7 @@ SettleGraph 向 TimedDAG 保留图对象、端口和局部函数，重索引位�
 
 SettleGraph 用 $\theta_{v,t}=Dt+r_v$ 与端口日程对齐；$q_v^{[t]}=q_v^{Dt}$、$y_j^{[t]}=y_j^{Dt}$ 是位置边界状态。其简写 $h_{v,t}$ 等均表示时间 $\theta_{v,t}$ 的同名坐标。一般图的状态上标 $\theta$ 始终为逻辑时间。
 
-带权构造的正典容量 $K_j$ 由所选发送函数绑定：基础硬选择及区域阈值的配对硬函数取 $k_j$，其余已定义函数取区域大小，包含指定总量的零温函数。$k_j$ 在约束分配和按比例分配中限制发送强度之和，在前两种硬函数中限制激活数。选择温度 $\tau_{\mathrm{sel}}$ 与描述模式 $\tau_j$ 分别命名。
+在[分配篇 §4](../components/selection/region-allocation-learning-note.md#4-发送规则的其他选择)列出的函数中，基础硬选择及区域阈值的配对硬函数取正典容量 $K_j=k_j$，其余取区域大小，包含指定总量的零温函数。自定义选择另给上界，例如带权构造 §1.2 的三人区取 $K_j=1$。$k_j$ 在约束分配和按比例分配中限制发送强度之和，在前两种硬函数中限制激活数。选择温度 $\tau_{\mathrm{sel}}$ 与描述模式 $\tau_j$ 分别命名。
 
 ## 构造与部件的符号
 
@@ -99,7 +99,7 @@ SettleGraph 用 $\theta_{v,t}=Dt+r_v$ 与端口日程对齐；$q_v^{[t]}=q_v^{Dt
 | $\operatorname{Score}_v,s_v^{\mathrm{loc}}$ | [区域分配 §2.3](../components/selection/region-allocation-learning-note.md#23-节点评分与节点描述)：从当前接收、当前特征与记忆描述产生实数评分的函数及其输出 |
 | $f_v$ | [评分篇 §1](../components/selection/region-scoring-learning-note.md#1-拼接评分)：供拼接评分、拼接区域证据、拼接上下文增益及 [encoded 编码](../components/selection/region-scoring-learning-note.md#71-节点编码与局部读出)使用的特征 |
 | $E_v^{h,g}$ | [评分篇 §2](../components/selection/region-scoring-learning-note.md#2-分组匹配评分)：当前内容、记忆、统计的分组编码；score、reg、key 用途默认参数独立，key 只使用 mem 组 |
-| $s_v^{\mathrm{cat}},s_v^{\mathrm{match}}$ | [评分篇 §1—3](../components/selection/region-scoring-learning-note.md#3-所选局部评分)：拼接与分组匹配两种构造所得评分；match 独立编码内容、记忆与统计量 |
+| $s_v^{\mathrm{cat}},s_v^{\mathrm{match}}$ | [评分篇 §3](../components/selection/region-scoring-learning-note.md#3-所选局部评分)：拼接与分组匹配两种构造所得评分；match 独立编码内容、记忆与统计量 |
 | $x_v^{\mathrm{sel}},K_v^{\mathrm{sel}}$ | [评分篇 §6](../components/selection/region-scoring-learning-note.md#6-区域-attention-评分)：区域 Attention 评分所需的当前内容投影与记忆 key；后者选择 content_stats／content，宽度相同 |
 | $z_v^E,\widehat z_v$ | [评分篇 §7](../components/selection/region-scoring-learning-note.md#7-共同编码与候选自注意力)：共同编码与候选自注意力的区域表示；编码供局部读出及可选证据复用，$\widehat z_v$ 仅用于修正评分，不传给 Full |
 | $\Phi_v,z_v^{\mathrm{reg}}$ | [区域分配 §2.2](../components/selection/region-allocation-learning-note.md#22-由节点特征确定发送总量)：从当前接收、当前特征与记忆描述产生区域证据的函数及其输出；cat／grouped 见[评分篇 §4](../components/selection/region-scoring-learning-note.md#4-区域证据)，复用编码的 encoded 见[评分篇 §7.4](../components/selection/region-scoring-learning-note.md#74-描述控制与一次计算)；固定控制取零证据 |

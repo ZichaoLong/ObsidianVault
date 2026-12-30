@@ -148,7 +148,12 @@ def main():
     potential, _ = hb.reachability(all_nodes, all_out, widths)
     assert any(x[0] == 8 and x[2] == 'd' and {2, 6} <= set(hb.support(potential[u]))
                for u, x in enumerate(all_nodes))
-    assert 1 + 6 == 1 + 4 + 2 and 1 + 8 != 1 + 4 + 8
+    # The worked binding in §5 uses 32 ordinary nodes per position.
+    main_nodes, ids, main_out, *_ = hb.construct(widths, n=32, h=4)
+    delays, _ = hb.reachability(main_nodes, main_out, widths)
+    assert len(main_nodes) == 1712
+    assert {2, 6} <= set(hb.support(delays[ids[8, 0, 'd', 7]]))
+    assert 1 + 6 == 1 + 4 + 2 == 7 and 1 + 8 != 1 + 4 + 8
     lh_summary = []
     for rows, cols, expected in [(4, 4, 286), (4, 8, 542), (8, 8, 1054)]:
         for feedback in (False, True):

@@ -80,7 +80,7 @@ $$
 
 Hub 只投递有限探针，不广播到所有普通节点；收到钩子的节点也仍须参与区域选择。摘要不会直接唤醒没有收到消息的其他节点。Full 沿这些边广播同一载荷；不同边族的接收差异由实例的来源聚合处理，不暗含逐边生成不同内容。
 
-可复现的置换使用种子 `hb-timed-discussion-20261114-v1`：将 `seed|tag|indices|i` 的 UTF-8 SHA256 按字节升序排列，碰撞按 $i$ 排序，所得编号列表的第 $i$ 项即置换值。DD2 使用 tag=detail 和 indices=$(\ell,p,q)$；DH1 使用 collect 和同样索引；HD 使用 hook 和目标 $(\ell+s,q)$。改变 $n$ 必须重新构造置换和分组。
+可复现的置换使用种子 `hb-timed-discussion-20261114-v1`：将 `seed|tag|indices|i` 的 UTF-8 SHA256 按字节升序排列，碰撞按 $i$ 排序，所得编号列表的第 $i$ 项即置换值。DD2 使用 tag=detail 和 indices=$(\ell,p,q)$；DH1 使用 collect 和同样索引；HD 使用 hook 和目标 $(\ell+s,q)$。索引逐个写成无前导零的十进制整数，各字段用竖线分隔。例如 DD2 在 $(2,1,6)$ 对编号 $7$ 使用 `hb-timed-discussion-20261114-v1|detail|2|1|6|7`，末尾无换行。改变 $n$ 必须重新构造置换和分组。
 
 5-dd4 配置另加 DD4：目标按跨度 $4$ 的 cross 对应，端点为置换，tag=detail4、indices=$(\ell,p,q)$。它是额外连线，不能把基础 5 层图默认为该配置。
 

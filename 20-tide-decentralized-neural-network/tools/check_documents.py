@@ -29,7 +29,7 @@ CANONICAL_HASHES = {
     "theory/graphs/settlegraph-learning-note.md":
         "051f48c4f47b88d2bde8d22d794505f43c9541a19077977f700831f325b68154",
     "tide-learning-note.md":
-        "a8fb5cb7debcd38f8c120fbc65884287ce92e08521611f86b2b0d137c856f247",
+        "578ab4ee70a28d9c72b942d5757c6e1fbcdcd4add3e34c3503261ab52ea30902",
     "theory/evaluation/timed-dag-chunk-prefill-learning-note.md":
         "2bbfda12d9eb7ccbc08f44e0fa99fdbfa750c16cad25530451c27d1293fd0767",
     "theory/graphs/timed-dag-region-selector-learning-note.md":

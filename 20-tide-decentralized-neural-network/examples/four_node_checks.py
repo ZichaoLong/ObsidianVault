@@ -1,5 +1,5 @@
 """Common chapter and construction course, including counterexamples to replacements."""
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from itertools import product
 from math import exp, isclose, log, sqrt
@@ -30,19 +30,16 @@ def network(*, packed=False, private=False, adopt=True, delay=2, rule="winner",
         # Read^0. In particular neither snapshot enters the scores.
         if v not in ("u", "v"):
             return 0
-        d = 1 + max(h if v == "u" else -h, Q())
+        d = 1 + max(Q(h) if v == "u" else -Q(h), Q())
         return (d, 0 if v == "u" else 2) if rule == "joint" else d
 
     def select(group, history, theta, reports):
         if group != "pair" or not reports:
             return tuple(reports), dict.fromkeys(reports, 1), history
-        if rule in ("joint", "centered"):
-            if rule == "joint":
-                query = sum(k for d, k in reports.values()) / len(reports)
-                scores = {v: log(d) + query*k for v, (d, k) in reports.items()}
-            else:
-                avg = sum(map(log, reports.values()))/len(reports)
-                scores = {v: log(d)-avg for v, d in reports.items()}
+        if rule == "joint":
+            # 共同查询含超越项，只在小图展示值上作浮点核对。
+            query = sum(k for d, k in reports.values()) / len(reports)
+            scores = {v: log(d) + query*k for v, (d, k) in reports.items()}
             i = min(scores, key=lambda v: (-scores[v], v))
             c = dict.fromkeys(scores, 0)
             if scores[i] <= 0:
@@ -57,7 +54,11 @@ def network(*, packed=False, private=False, adopt=True, delay=2, rule="winner",
             assert all(isclose(v, w, abs_tol=1e-10) for v, w in zip(values, face_oracle(*args)))
             c = dict(zip(order, values))
             return tuple(v for v in order if c[v] > 0), c, history
-        threshold = {"winner": 1, "reject": 3}[rule]
+        if rule == "centered":
+            # 本区至多两人。最高分严格超过均值恰在两人分数不同时发生。
+            threshold = min(reports.values())
+        else:
+            threshold = {"winner": 1, "reject": 3}[rule]
         allowed = [v for v in reports if reports[v] > threshold]
         c = dict.fromkeys(reports, Q())
         if not allowed:
@@ -87,23 +88,33 @@ def network(*, packed=False, private=False, adopt=True, delay=2, rule="winner",
     return spec
 
 
+@dataclass(frozen=True)
+class LogScore:
+    """符号评分 log(d)。保留正有理数 d，排序及指数归一化都不必求浮点对数。"""
+    d: Q
+
+    @classmethod
+    def from_signal(cls, node, h):
+        return cls(1 + max(Q(h) if node == "u" else -Q(h), Q(0)))
+
+
 def introductory(*, scaled=False, feedback=False, delay=2):
     """Common §5.6. Scalar edges, log reports, tie to u even at zero."""
     spec = network(remember=False, delay=delay)
 
     def read(v, old, proposal, theta, h):
         if v in ("u", "v"):
-            return log(1 + max(h if v == "u" else -h, 0))
+            return LogScore.from_signal(v, h)
         return 0
 
     def select(group, history, theta, reports):
         if group != "pair" or not reports:
             return tuple(reports), dict.fromkeys(reports, 1), history
-        winner = min(reports, key=lambda v: (-reports[v], v))
+        winner = min(reports, key=lambda v: (-reports[v].d, v))
         controls = dict.fromkeys(reports, 1)  # singleton control
         if scaled:
             controls = dict.fromkeys(reports, 0)
-            controls[winner] = exp(reports[winner])/sum(map(exp, reports.values()))
+            controls[winner] = reports[winner].d / sum(score.d for score in reports.values())
         return (winner,), controls, history
 
     def full(v, snapshot, theta, h, c):
@@ -165,7 +176,7 @@ def weighted_branch():
     def select(group, history, t, reports):
         if group != "pair":
             return base.select(group, history, t, reports)
-        scores = {v: log(1 + max(h if v == "u" else -h, 0))
+        scores = {v: LogScore.from_signal(v, h)
                   for v, h in reports.items()}
         return scoring.select(group, history, t, scores)
 
@@ -377,7 +388,40 @@ def check_arrival_examples():
     assert end.node_state == {"s": x, "u": 0, "v": 0, "m": 0}
 
 
+def check_exact_routes():
+    eps = Q(1, 2**56)
+    xs = (-eps, Q(0), eps, -eps)
+    events = [External("in", t, t, x) for t, x in enumerate(xs)]
+    winners, outputs = by_arrival(xs)
+    trace, _ = run_partitioned(introductory(delay=1), events, (0, 2, 6))
+    assert trace.outputs == outputs
+    assert all(trace.active["pair", t] == (v,) for t, v in winners.items())
+    # No later direct arrival masks the sign of the first delayed message.
+    tr, _ = run_partitioned(introductory(delay=1), events[:1], (0, 3))
+    assert tr.outputs[-1] == Output(2, "out", eps)
+    for spec in (introductory(scaled=True), weighted_branch()):
+        tr, _ = run_partitioned(spec, events[:1], (0, 3))
+        assert tr.active["pair", 1] == ("v",)
+        assert tr.controls["v", 1] == (1+eps)/(2+eps)
+        assert tr.outputs[0].value == -eps/(2+eps)
+    tr, end = run_partitioned(active_memory(), events, (0, 2, 4, 6))
+    assert end.node_state["u"] == eps
+    assert tr.states["u", 2] == 0 and tr.states["u", 4] == eps
+    for rule in ("winner", "centered"):
+        tr, _ = run_partitioned(network(rule=rule), inputs(xs), (0, 16))
+        assert [tr.active["pair", t] for t in (2, 6, 10, 14)] == [
+            ("v",), (), ("u",), ("v",)]
+    for x, active in ((2-eps, ()), (2, ()), (2+eps, ("u",))):
+        tr, _ = run_partitioned(network(rule="reject"), inputs((x,)), (0, 4))
+        assert tr.active["pair", 2] == active
+    for rule in ("winner", "centered"):
+        choose = network(rule=rule).select
+        active, controls, _ = choose("pair", (), 2, {"u": Q(3), "v": 3+eps})
+        assert active == ("v",) and controls["v"] == (3+eps)/(6+eps)
+
+
 def check():
+    check_exact_routes()
     x = sqrt(3)
     check_arrival_examples()
     check_presentation()
@@ -386,7 +430,7 @@ def check():
         tr, _ = run_partitioned(introductory(scaled=scaled), [External("in", 0, 0, x)], (0, 3))
         assert isclose(tr.outputs[0].value, expected)
         assert tr.active["pair", 1] == ("u",)
-        assert tr.descriptors["u", 1] == log(1+x) and tr.descriptors["v", 1] == 0
+        assert tr.descriptors["u", 1] == LogScore(1+Q(x)) and tr.descriptors["v", 1] == LogScore(1)
         assert isclose(tr.controls["u", 1], x-1 if scaled else 1)
         assert any(m.edge == "um" and isclose(m.value, expected-x) for m in tr.messages)
     events = [External("in", i, i, v) for i, v in enumerate((Q(3), Q(-2), Q()))]

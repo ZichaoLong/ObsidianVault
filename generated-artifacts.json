@@ -161,6 +161,7 @@
         "20-tide-decentralized-neural-network/instances/conditional-compositions.md",
         "20-tide-decentralized-neural-network/topologies/local-lanes.md",
         "20-tide-decentralized-neural-network/examples/conditional_composition_checks.py",
+        "20-tide-decentralized-neural-network/examples/mixed_record_checks.py",
         "20-tide-decentralized-neural-network/components/reception-learning-note.md",
         "20-tide-decentralized-neural-network/constructions/building-a-network-learning-note.md",
         "20-tide-decentralized-neural-network/components/emission-learning-note.md"
@@ -304,6 +305,7 @@
         "20-tide-decentralized-neural-network/instances/conditional-compositions.md",
         "20-tide-decentralized-neural-network/topologies/local-lanes.md",
         "20-tide-decentralized-neural-network/examples/conditional_composition_checks.py",
+        "20-tide-decentralized-neural-network/examples/mixed_record_checks.py",
         "20-tide-decentralized-neural-network/memos/design/architecture-design-space.md",
         "20-tide-decentralized-neural-network/theory/properties/capacity-and-locality.md",
         "20-tide-decentralized-neural-network/components/reception-learning-note.md",
@@ -439,6 +441,7 @@
     "assets/catalog.json",
     "20-tide-decentralized-neural-network/explorers/backbone-atlas/page.html",
     "20-tide-decentralized-neural-network/figures/manual/choice.svg",
+    "20-tide-decentralized-neural-network/figures/manual/lane-handoff.svg",
     "20-tide-decentralized-neural-network/figures/manual/detour.svg",
     "20-tide-decentralized-neural-network/figures/manual/psuf.svg",
     "20-tide-decentralized-neural-network/figures/manual/second-parent.svg",

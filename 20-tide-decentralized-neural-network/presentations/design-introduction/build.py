@@ -115,7 +115,8 @@ def listing():
     binding = escape(inspect.getsource(four_node_checks.network))
     early = escape(inspect.getsource(one_tick.early_output))
     choice = escape(inspect.getsource(four_node_checks.local_choice))
-    intro = escape(inspect.getsource(four_node_checks.introductory))
+    intro = escape(inspect.getsource(four_node_checks.LogScore) + "\n" +
+                   inspect.getsource(four_node_checks.introductory))
     packet = escape(inspect.getsource(four_node_checks.weighted_branch))
     batch = escape(inspect.getsource(four_node_checks.by_arrival))
     memory = escape(inspect.getsource(four_node_checks.active_memory))
@@ -141,10 +142,10 @@ def listing():
       <p>active_memory 给出逐拍规格。u_batch 只重排上路的计算，直接按符号还原选路，保留各拍更新后的状态和入选时的快照。传入 x、y、x，其中 x 为正，y 为负，时间 1 和 3 分别发送 2x 和 4x。</p>
       <pre><code>{memory}\n{grouped}</code></pre></details>
       <details><summary>普通数值消息和对数评分 · introductory</summary>
-      <p>这里节点直接报告分数。第 4 节让区域从报告计算相同的评分。取 scaled=True 时上路把乘积发给出口。</p>
+      <p>这里节点直接报告分数。第 4 节让区域从报告计算相同的评分。LogScore 用正有理数 d 表示 log(d)，直接比较 d 就能定出次序。取 scaled=True 时支路把乘积发给出口。</p>
       <pre><code>{intro}</code></pre></details>
       <details open><summary>推进一拍 · tick</summary>
-      <p>教材的 Agg、Upd、Read 在代码中是 agg、update、read。SelStep 是 select。U 先确定快照 now，再调用 next_state 对应 Next。只有入选者调用 full，读的是 now。用缺键表示某条边没发，零值仍保留。</p>
+      <p>教材的 Agg、Upd、Read 在代码中是 agg、update、read。SelStep 是 select。read 同时收到旧状态和提议。三种模式都能读当前输入。关于状态，0 忽略两者，− 只能读旧状态，+ 只能读提议。U 先确定快照 now，再调用 next_state 对应 Next。只有入选者调用 full，读的是 now。用缺键表示某条边没发，零值仍保留。</p>
       <pre><code>{loop}</code></pre></details>
       <p>下面换到“看变体”的算例，时间 1、5 输入 2、0。在仓库根目录运行 <code>python3 20-tide-decentralized-neural-network/examples/one_tick.py</code>。将看到两条在途消息和两次输出。</p>
       <p class="readings">时间 3　输出 5，留下 q = 3/4<br>时间 7　输出 3/4，留下 q = 3/8</p>

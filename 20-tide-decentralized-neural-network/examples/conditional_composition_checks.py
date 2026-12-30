@@ -1,7 +1,7 @@
 """Finite exact checks for local content, addressed lanes and mixed messages.
 
-Use the existing positive-delay evaluator for the graph. The alternative
-formulas below do not call its kernels, enumerate edges, or inspect a trace.
+Compare the graph with a direct scalar recurrence. For the independent
+position-wise check of the mixed binding, see mixed_record_checks.py.
 No tensor library, device, model weights, training or external input required.
 """
 
@@ -15,6 +15,26 @@ from random import Random
 from positive_delay_graph_reference import (
     Edge, External, Message, Output, Spec, run_partitioned, run_window, message_time, sum_payloads,
 )
+
+
+@dataclass(frozen=True)
+class InputPair:
+    term: int
+    x: Q
+
+    def __post_init__(self):
+        if type(self.term) is not int or self.term < 0:
+            raise ValueError("term must be a nonnegative integer")
+
+
+@dataclass(frozen=True)
+class AuxiliaryPair:
+    weight: Q
+    z: Q
+
+    def __post_init__(self):
+        if not 0 <= self.weight <= 1:
+            raise ValueError("auxiliary weight must lie in [0,1]")
 
 
 @dataclass(frozen=True)
@@ -93,24 +113,30 @@ def specification(case):
 
     def agg(v, theta, atoms):
         kind, *coords = labels[v]
-        values = [a.value for a in atoms]
-        if kind == "split":
-            return values[0]
+        # Filter by tag before counting. Two equal payloads on distinct
+        # atoms do not form a unique value. Scalars represent the base tag.
+        if kind == "split" or (kind == "start" and coords[0] == 0):
+            pairs = [a.value for a in atoms if isinstance(a.value, InputPair)]
+            pair = pairs[0] if len(pairs) == 1 else InputPair(0, Q(0))
+            # Integer and Fraction inputs denote the same rational. Convert
+            # before any division so -x/2 cannot become an untagged float.
+            return pair if kind == "split" else Q(pair.x)
+        scalars = [a for a in atoms if isinstance(a.value, (int, Q))]
+        if kind == "content":
+            return Q(scalars[0].value) if len(scalars) == 1 else Q(0)
         if kind != "start":
-            return sum(values, Q(0))
+            return sum((a.value for a in scalars), Q(0))
+
         step, p = coords
-        if not step:
-            return values[0][1]
-        base = extra = Q(0)
-        for atom in atoms:
-            if labels[by_name[atom.edge].source][2] == p:
-                base += atom.value
-            elif case.kind == "mixed":
-                weight, z = atom.value
-                extra += weight * z
-            else:
-                extra += atom.value / 2
-        return (base, extra) if case.kind == "mixed" else base + extra
+        def local(atom):
+            return labels[by_name[atom.edge].source][2] == p
+
+        base = sum((a.value for a in scalars if local(a)), Q(0))
+        if case.kind == "mixed":
+            extra = sum((a.value.weight * a.value.z for a in atoms
+                         if isinstance(a.value, AuxiliaryPair) and not local(a)), Q(0))
+            return base, extra
+        return base + sum((a.value for a in scalars if not local(a)), Q(0))/2
 
     def update(v, q, theta, x):
         kind, *coords = labels[v]
@@ -118,9 +144,9 @@ def specification(case):
             return q + x
         if kind == "start":
             if case.kind == "memory" or case.private == "entrances":
-                return q / 2 + x
+                return Q(q) / 2 + x
             if case.kind == "mixed" and coords[0]:
-                return q / 2 + x[1]
+                return Q(q) / 2 + x[1]
         return q
 
     def read(v, old, proposal, theta, x):
@@ -129,6 +155,8 @@ def specification(case):
         return {1: x, 2: -x}.get(labels[v][-1], 0)
 
     def select(region, history, theta, scores):
+        if not scores:
+            return (), {}, history
         winner = min(scores, key=lambda v: (-scores[v], v))
         gate = Q(1)
         if region.startswith("bank") and case.kind == "address":
@@ -161,14 +189,14 @@ def specification(case):
             target = labels[edge.target]
             if kind == "split" and case.kind == "address":
                 depth, prefix = coords
-                address = x[0] % (1 << h)
+                address = x.term % (1 << h)
                 if target[2] != address >> (h-depth-1):
                     continue
             if (case.kind == "mixed" and kind == "end" and
                     target[0] == "start" and coords[1] != target[2]):
                 w = min(Q(1), abs(x)/4)
                 if w or case.zero_packet:
-                    outputs[edge.name] = (w, x)
+                    outputs[edge.name] = AuxiliaryPair(w, x)
             else:
                 outputs[edge.name] = x
         return outputs, {"output": x} if v == sink else {}
@@ -222,7 +250,7 @@ def direct(case, inputs):
 
 def evaluate(case, inputs, expected=None):
     spec, period = specification(case)
-    ext = [External("input", i, period*i+1, (u, Q(x)))
+    ext = [External("input", i, period*i+1, InputPair(u, Q(x)))
            for i, (u, x) in enumerate(inputs)]
     stop = len(inputs)*period
     trace, state = run_partitioned(spec, ext, (0, stop))
@@ -484,13 +512,53 @@ def control_checks():
     assert 1*1 == Q(1, 2)*2 and 1 != Q(1, 2)
 
 
+def tag_checks():
+    spec, _ = specification(Case("mixed"))
+    for v in spec.nodes:
+        empty = (InputPair(0, Q(0)) if v == "a0.0" else
+                 (Q(0), Q(0)) if v.startswith("s1.") else Q(0))
+        assert spec.agg(v, 0, ()) == empty
+    for region in spec.region_nodes:
+        assert spec.select(region, (), 0, {}) == ((), {}, ())
+
+    pair, auxiliary = InputPair(1, Q(2)), AuxiliaryPair(Q(1), Q(2))
+    assert pair != auxiliary
+    first = Message(1, "a0.0>s0.0", pair)
+    assert spec.agg("s0.0", 2, (first, replace(first, value=Q(3)))) == 2
+    assert spec.agg("s0.0", 2, (first, replace(first, send=0))) == 0
+    assert spec.agg("s0.0", 2, (replace(first, value=Q(3)),)) == 0
+    scalar = Message(2, "s0.0>e0.0.1", Q(3))
+    assert spec.agg("e0.0.1", 3, (scalar, replace(scalar, send=1))) == 0
+    assert spec.agg("e0.0.1", 3, (scalar, replace(scalar, value=pair))) == 3
+    local = Message(4, "m0.0>s1.0", Q(3))
+    other = Message(4, "m0.1>s1.0", auxiliary)
+    assert spec.agg("s1.0", 5, (local, other)) == (3, 2)
+    assert spec.agg("s1.0", 5, (local, replace(other, value=pair))) == (3, 0)
+    assert spec.agg("s1.0", 5, (replace(local, value=auxiliary),
+                                replace(other, value=Q(3)))) == (0, 0)
+    assert spec.agg("s1.0", 5, (other,)) == (0, 2)
+    # Exercise the raw port, bypassing evaluate()'s conversion to Q.
+    for kind in ("address", "memory", "lanes", "mixed"):
+        binding, period = specification(Case(kind))
+        raw = [External("input", 0, 1, InputPair(0, -1))]
+        exact = [External("input", 0, 1, InputPair(0, Q(-1)))]
+        actual = run_partitioned(binding, raw, (0, period))
+        assert actual == run_partitioned(binding, exact, (0, period)), kind
+        if kind == "mixed":
+            assert actual[0].outputs == (Output(8, "output", Q(-9, 16)),)
+    wrong = External("input", 0, 1, auxiliary)
+    tr, _ = run_partitioned(spec, [wrong], [0, 9])
+    assert tr.contents["a0.0", 1] == InputPair(0, Q(0))
+    assert tr.outputs == (Output(8, "output", 0),)
+
+
 def mixed_cuts():
     """All crossing messages and the two memory owners in the worked example."""
     spec, period = specification(Case("mixed"))
     assert period == 9
-    ext = [External("input", i, 1+i*period, (0, Q(x))) for i, x in enumerate((1, 0))]
-    first = (Message(4, "m0.0>s1.0", 2), Message(4, "m0.0>s1.1", (Q(1, 2), 2)),
-             Message(4, "m0.1>s1.0", (Q(3, 4), 3)), Message(4, "m0.1>s1.1", 3))
+    ext = [External("input", i, 1+i*period, InputPair(0, Q(x))) for i, x in enumerate((1, 0))]
+    first = (Message(4, "m0.0>s1.0", 2), Message(4, "m0.0>s1.1", AuxiliaryPair(Q(1, 2), 2)),
+             Message(4, "m0.1>s1.0", AuxiliaryPair(Q(3, 4), 3)), Message(4, "m0.1>s1.1", 3))
     second = (Message(13, "m0.0>s1.0", 0), Message(13, "m0.1>s1.1", 0))
     for b, pending, states in ((5, first, (0, 0)), (9, (), (Q(9, 4), 1)),
                                (14, second, (Q(9, 4), 1)), (18, (), (Q(9, 8), Q(1, 2)))):
@@ -500,6 +568,7 @@ def mixed_cuts():
 
 
 def main():
+    tag_checks()
     mixed_cuts()
     common_example_checks()
     gate_checks()
@@ -539,9 +608,9 @@ def main():
 
     # The other way to receive no increment is to reject all *present*
     # candidates. Here the best score equals the strict threshold.
-    ext = [External("input", 0, 1, (0, Q(2)))]
+    ext = [External("input", 0, 1, InputPair(0, Q(2)))]
     def threshold(region, history, theta, scores):
-        if region.startswith("bank") and max(scores.values()) <= 4:
+        if scores and region.startswith("bank") and max(scores.values()) <= 4:
             return (), dict.fromkeys(scores, 0), history
         return spec.select(region, history, theta, scores)
 

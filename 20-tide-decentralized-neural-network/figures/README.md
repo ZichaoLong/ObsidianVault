@@ -25,6 +25,8 @@ tags: [tide, figures]
 
 [共同教材](../tide-learning-note.md)直接使用五张手工维护的图。[直达](manual/signal.svg)、[加倍](manual/detour.svg)、[两种加工](manual/choice.svg)、[另一个上游](manual/second-parent.svg)、[四类作用](manual/psuf.svg)均由展示[绘图源](src/design_introduction.py)读入。教材不依赖导出的 SVG。修改图源时连同教材核对版本，保留四类作用图中用于分步显示的 `data-phase` 分组。
 
+[两轮之间的交换](manual/lane-handoff.svg)单独用于[构造课 §4.4](../constructions/building-a-network-learning-note.md#44-让发送方决定这一次告诉邻路多少)。箭头旁标实际载荷，轮间四条边的端点和强度按[混合实例](../instances/conditional-compositions.md#5-局部用完一个门跨区再保留一份强度)核对。这份手工图随教材直接分发。
+
 ### 答疑与另一个四节点算例
 
 下列图可单独打开。涉及输入 $2,0$ 或 $2,-2$ 的变体采用[构造课](../constructions/building-a-network-learning-note.md)的规则，支路报告正数，区域取对数评分。选择、发送和出口记忆也可在“看变体”里逐项切换。

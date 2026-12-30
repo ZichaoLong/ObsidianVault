@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="376" viewBox="0 0 940 376"
+     role="img" aria-labelledby="name description" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif"
+     text-anchor="middle" fill="#172d48">
+  <title id="name">两条通路在两轮之间交换消息</title>
+  <desc id="description">第一轮两个出口各向本路发送实数，向邻路发送一对数。第二轮上方入口收到 2 和 (3/4, 3)，下方入口收到 3 和 (1/2, 2)。四条边都走一拍，交叉处没有节点。</desc>
+  <rect width="940" height="376" rx="18" fill="#fffdf8"/>
+  <g font-size="24" font-weight="bold">
+    <text x="121" y="40">第一轮出口</text>
+    <text x="819" y="40">第二轮入口</text>
+    <text x="470" y="40" font-weight="normal">每条边走一拍</text>
+  </g>
+  <g fill="none" stroke-width="5">
+    <path d="M161 92H765 M161 284H765" stroke="#006f98"/>
+    <path d="M159 102L767 270" stroke="#7457a5"/>
+    <path d="M159 274L767 106" stroke="#fffdf8" stroke-width="17"/>
+    <path d="M159 274L767 106" stroke="#7457a5"/>
+  </g>
+  <path d="M779 92l-17 -9v18z M779 284l-17 -9v18z" fill="#006f98"/>
+  <path d="M779 273l-18 -14 -5 18z M779 103l-18 14 -5 -18z" fill="#7457a5"/>
+  <g font-size="28">
+    <g fill="#e5f4fa" stroke="#006f98" stroke-width="2">
+      <rect x="389" y="67" rx="19" width="162" height="50"/>
+      <rect x="389" y="259" rx="19" width="162" height="50"/>
+    </g>
+    <text x="470" y="102" fill="#00597a">本路　2</text>
+    <text x="470" y="294" fill="#00597a">本路　3</text>
+    <g fill="#f3effb" stroke="#7457a5" stroke-width="2">
+      <rect x="207" y="115" width="198" height="50" rx="19"/>
+      <rect x="207" y="211" width="198" height="50" rx="19"/>
+    </g>
+    <text x="306" y="150" fill="#573e85">邻路 (1/2, 2)</text>
+    <text x="306" y="246" fill="#573e85">邻路 (3/4, 3)</text>
+  </g>
+  <g stroke="#172d48" stroke-width="3" fill="white">
+    <circle cx="121" cy="92" r="39"/><circle cx="121" cy="284" r="39"/>
+    <circle cx="819" cy="92" r="39"/><circle cx="819" cy="284" r="39"/>
+  </g>
+  <g font-family="DejaVu Serif, serif" font-size="34" font-style="italic">
+    <text x="121" y="102">m₀</text><text x="121" y="294">m₁</text>
+    <text x="819" y="102">s₀</text><text x="819" y="294">s₁</text>
+  </g>
+  <text x="470" y="354" font-size="23">沿箭头读到入口。两条斜线只在纸上交叉。</text>
+</svg>

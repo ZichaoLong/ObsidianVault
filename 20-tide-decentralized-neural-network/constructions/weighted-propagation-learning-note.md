@@ -131,7 +131,7 @@ $$
  S_v\times\mathbb N\times X_v\longrightarrow D_v.
 $$
 
-方括号中是组成模型时选定的函数；圆括号中是一次求值的输入。给定 $(q,\theta,h)$，其中 $h=(r^{\mathrm{in}},u)$，Describe 使用 $p_v(u)$、$\operatorname{Mem}_v(q,\theta,u)$ 及当前接收，得到
+方括号中是组成模型时选定的函数，圆括号中是一次求值的输入。这里对状态的访问全部经过 $\operatorname{Mem}_v$。同一时刻、同一接收下，记忆描述相同就应给出相同的报告。给定 $(q,\theta,h)$，其中 $h=(r^{\mathrm{in}},u)$，Describe 使用 $p_v(u)$、$\operatorname{Mem}_v(q,\theta,u)$ 及当前接收，得到
 
 $$
 d_v=\operatorname{Describe}_v[\operatorname{Mem}_v,p_v]
@@ -254,7 +254,7 @@ $$
 
 节点发送产生逐端口记录；图的输出由这些记录上的观察函数取得。
 
-固定有限输出坐标集合 $\Lambda\subseteq\mathbb N\times\mathsf O$，从完整记录 $Z$ 取这些坐标的载荷 $(m_i,z_i)$，定义
+固定有限输出坐标集合 $\Lambda\subseteq\mathbb N\times\mathsf O$，令 $i$ 只遍历 $\Lambda$ 内在完整记录 $Z$ 中实际有值的坐标，记其载荷为 $(m_i,z_i)$。缺席坐标对分子和分母的和都贡献零，与式 (1) 一致。定义
 
 $$
 \operatorname{ReadOut}_\Lambda(Z)=

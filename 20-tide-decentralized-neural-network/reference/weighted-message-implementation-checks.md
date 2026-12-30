@@ -230,13 +230,15 @@ GDN 与 SSD 的正接收全候选都执行 Upd。测试本次未激活、下次�
 
 数值比较按带权构造 §6 的固定图、参数、原始时间槽和有限切面进行，状态模块分别核对该节的局部假设。精确零消息增删与弱输入极限分别依照[性质对照](../components/selection/allocation-analysis-learning-note.md#31-零接收与正温度连续性)选择函数范围，覆盖弱消息、弱候选、全零接收、空档和正时延反馈。
 
+对[区域评分 §7.5](../components/selection/region-scoring-learning-note.md#75-数值性质与工作量)，分别查弱候选被读取的份额和它自己发出的查询。存在正极限权重时，前者趋零，所有查询分母有统一正下界。让弱候选编码交替取两值，复现[分母不收敛的例子](../examples/regional_attention_checks.py)。判断正极限候选的评分收敛时另查相应编码收敛。
+
 复现分析篇 §3.1 的固定总强度 Attention 算例，分别检查 mu 与 uniform 的零候选行为。混合组合使用全候选参考计算时，保留消息存在掩码；只有满足零消息删除条件时，才以显式零消息替代缺席并比较相同数值。
 
 指定总量按分析篇 §2.2 比较 regional_total 与 regional_total_zero。用独立线性规划核对按评分填满的解，覆盖小数 $B$、非单位上限、唯一解、平票多解和全上限单点。唯一解条件下检查控制、有效状态与读出的收敛；平票排序不作为正则极限的默认保证。该零温函数保留总量头和区域大小容量。
 
 复现分析篇 §2.3.2 的第二名间隔条件与四候选算例，核对有限正温度的精确分配。按分析篇 §2.4 比较 regional_threshold 与 regional_threshold_hard，按分析篇 §2.5 比较 constrained 与 hard_selection；两组均使用单位输入和各自硬运行的评分条件，区域阈值保留同一 Describe 与阈值头。另复现分析篇 §2.6 的平票、阈值临界及固定 $0<\mu_v<1$ 上限反例。
 
-对满足相应条件的全区域 quad／固定 $\alpha>1$ 的 ent，逐事件取得正温度界，再按带权构造附录 A.4 取有限最小值，比较完整记录与切面。指定总量使用区域教材附录 A.4 的顶点间隔证明。其他情形的数值收敛按自己的支持性质判断；pooled_attention 的固定正温度连续性不直接给出整网硬化保证。
+对满足相应条件的全区域 quad／固定 $\alpha>1$ 的 ent，逐事件取得正温度界，再按带权构造附录 A.4 取有限最小值，比较完整记录与切面。指定总量使用[分析篇附录 A.4](../components/selection/allocation-analysis-learning-note.md#a4-指定总量的正温度精确性)的顶点间隔证明。其他情形的数值收敛按自己的支持性质判断；pooled_attention 的固定正温度连续性不直接给出整网硬化保证。
 
 [全连接拓扑](../topologies/fully-connected-layered.md)与 [HB-Lattice 拓扑](../topologies/hb-lattice.md)分别核对节点、区域、边、端口和时间对齐；图规模按固定结构计数。[全连接实例](../instances/fully-connected-layered-weighted-message.md)核对单位接收、配置等值及 KV 写入时间；[HB 实例](../instances/hb-lattice-weighted-message.md)核对区域到达、候选并集及广播计数。两类实例均检查各记忆模块的完整绑定和实际工作量。复现 direct_attention 的三层总量 $1,1/4,1/8$ 与固定总强度 Attention（unit_attention）的 $1,1,1$；不同评分的响应另按函数核对。
 
@@ -246,7 +248,7 @@ HB-Settle 的[三图主绑定](../instances/hb-settle-weighted-message.md)另核
 
 [LH 绑定](../instances/lh-exploration-weighted-message.md)允许区内消息；PDG 另有反馈。区分层次深度 $d_{\mathrm{tree}}$ 与载荷宽度 $d_{\mathrm{model}}$，检查图分类、有限切面在途消息与状态继续，不要求无限运行静止。[构图／继续程序](../examples/hb_lh_checks.py)的标量见证不是 KV／SSD 的整网数值符合性证据。
 
-整段、不同长度分段、逐位置和位置内部切面均比较完整记录与边界。左状态须含原始时钟、区域历史和在途消息；给定完整驱动窗口后再核对各模块的联合契约。变更参数、位置或记忆类型后的继续，使用另外声明的转换或重算规则。
+整段、不同长度分段、逐位置和位置内部切面均比较完整记录与边界。[正时延参考程序](../examples/positive_delay_graph_reference.py)可按[固定日程](model-specification.md#如何核对恢复时的输入)检查各段的外部输入坐标。左状态须含原始时钟、区域历史和在途消息；给定完整驱动窗口后再核对各模块的联合契约。变更参数、位置或记忆类型后的继续，使用另外声明的转换或重算规则。
 
 自回归任务按[分块教材 §8.3](../theory/evaluation/timed-dag-chunk-prefill-learning-note.md#83-自回归输出的结构检查)声明输出坐标与各端口允许前缀。固定前缀、改变其余输入，比较输出值及输出是否存在；来源检查覆盖候选、激活与消息缺席的控制依赖。有限输入比较用于检验实现，一般前缀不变性由保守依赖集合及其包含关系证明。
 

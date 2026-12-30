@@ -12,6 +12,16 @@ tags:
 
 本页保存编辑过程和历史章节线索。当前语义差异、配置迁移及采用信息见[版本记录](../semantic-versions-and-adoption.md)，旧文件的现行落点见[迁移索引](migration-map.md)。
 
+## 2026-12-30 从四节点推到两轮交换
+
+补记 8917acd 的[展示](../../presentations/design-introduction/README.md)。五节共 16 幅主画面。第 4 节按时间画出快慢路径，第 5 节从保留自环的区域图讲整窗条件和回边。只在入选时更新的图与代码移入答疑。以下修订以此为基准，主画面保持不变。
+
+[共同篇](../../tide-learning-note.md)明确选择和历史更新的信息范围，指明两种评分在同一输入下的平局规则。复核正文差异后更新共同篇校验值。其余正典与五张共用图沿用原版。[构造课 §4](../../constructions/building-a-network-learning-note.md#4-自己接第二段)从换评分和归一化开始，比较无交换、固定减半和带强度交换，增加一张[课内配图](../../figures/manual/lane-handoff.svg)。[完整实例](../../instances/conditional-compositions.md)区分输入对、实数和辅助对，补齐非典型到达与空返回。
+
+[数学复核](../mathematical-results.md#2026-12-30-弱候选被读取和发起查询的区别)区分查询分母下界和极限。带权描述、端口求和、容量和证明出处随定义核对。[HB 实例](../../instances/hb-multiscale-weighted-message.md)按主配置重算到达时刻，补明置换输入的逐项写法与旋转配对。
+
+[核对程序](../../examples/README.md)补充近似平局、控制、非整数时延、切面在途和指定日程的反例。混合传播用[独立记录](../../examples/mixed_record_checks.py)复核全部字段与切面继续。展示答疑列出对数评分的表示和读取限制，原 240 种交互配置的读数逐项相同。18 篇教材在隔离的 Obsidian 1.15.1 中核对宽窗、窄窗与 A4 共 246 页，6,896 处数学内容和 241 个编号与源文计数相符。基座和实验的采用边界见[版本记录](../semantic-versions-and-adoption.md)。
+
 ## 2026-12-30 让问题引出区域选择和整窗计算
 
 相对 e49e7dc，[共同篇](../../tide-learning-note.md)和[展示](../../presentations/design-introduction/README.md)共用五张[手工图源](../../figures/manual/)。原先用数组排出的三张路径图改为随书 SVG。另画第二个上游与分列的四类作用图。文档检查器逐一核对共同篇及五张图的版本和登记，正典与下游的引用方向不变。
