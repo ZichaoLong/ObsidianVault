@@ -54,7 +54,7 @@ FIGURES.update({'four-'+step['id']: fig.four_node(step['id'])
 
 # Keep detailed examples available for independent reading and Q&A.
 SUPPLEMENTS = (
-    'recall', 'scores', 'share', 'envelope', 'timing', 'overlap', 'settle', 'test',
+    'recall', 'scores', 'share', 'envelope', 'timing', 'overlap', 'settle', 'test', 'separate',
     'layers', 'inlet', 'window', 'carry', 'fields', 'write', 'remember', 'private',
     'adopt', 'packing', 'compare', 'joint', 'allocation', 'address', 'solution',
     'later', 'lanes', 'bindings', 'evaluate', 'resume', 'defer', 'subset',
@@ -135,7 +135,9 @@ def listing():
       <details><summary>第 4 节的连续输入与快慢两路</summary>
       <p>这里直接按输入正负求赢家，与对数评分的选择等价。by_arrival 只对照赢家与端口输出，适用于无记忆、一拍直达、无缩放的这个例子。</p>
       <pre><code>{batch}</code></pre></details>
-      <details><summary>第 5 节的上路记忆 · 入选才累加，最后一起加倍</summary>
+      <details><summary>答疑图 · 只在入选时更新，也能合批加工吗？</summary>
+      <p>可以。S 已经决定谁入选，更新记忆不必等 Full。这里让 u 只累加入选时的输入，最后把两次快照一起加倍。</p>
+      {FIGURES['four-separate']}
       <p>active_memory 给出逐拍规格。u_batch 只重排上路的计算，直接按符号还原选路，保留各拍更新后的状态和入选时的快照。传入 x、y、x，其中 x 为正，y 为负，时间 1 和 3 分别发送 2x 和 4x。</p>
       <pre><code>{memory}\n{grouped}</code></pre></details>
       <details><summary>普通数值消息和对数评分 · introductory</summary>

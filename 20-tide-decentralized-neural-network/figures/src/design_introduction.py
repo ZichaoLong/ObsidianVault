@@ -607,50 +607,84 @@ def _columns():
 
 
 def _stream():
-    # Shift the direct and branch streams by their travel times. The final column
-    # remains visible after the last input, even with no new direct message.
-    xs = [274, 410, 546, 682, 818]
-    items = [_left(40, 54, '逻辑时间', 26, SLATE, bold=True),
-             _box(15, 375, 910, 80, LEAF),
-             _box(480, 170, 132, 285, RUST)]
+    """Unroll only paths reaching m. One tick per arrow, even on a curved path."""
+    xs = (70, 270, 470, 670, 870)
+    items = [_edge((17, 55), (928, 55), LIGHT, 'ready', gap=0),
+             f'<circle cx="{xs[2]}" cy="403" r="48" fill="{TINT[LEAF]}"/>']
     for t, x in enumerate(xs):
-        items.append(_tag(x, 54, str(t), 29, RUST if t == 2 else SLATE, bold=True))
-    for i, (label, values, color) in enumerate((
-            ('入口输入',  ('x', 'y', 'x', '—', '—'), NAVY),
-            ('直达 · 1 拍', ('—', 'x', 'y', 'x', '—'), SEA),
-            ('支路 · 2 拍', ('—', '—', '2x', '−y', '2x'), VIOLET),
-            ('出口求和', ('—', 'x', '2x+y', 'x−y', '2x'), LEAF))):
-        y = 126 + 100*i
-        items.append(_left(40, y, label, 27, color, bold=True))
-        for x, value in zip(xs, values):
-            items.append(_tag(x, y, value, 30, color if value!='—' else LIGHT,
-                              math=value!='—', bold=True))
-    for x, label in zip(xs[2:], ('经 u', '经 v', '经 u')):
-        items.append(_tag(x, 284, label, 22, VIOLET))
-    items += ['<path d="M20 157H920 M20 365H920" stroke="#b8c5ce" stroke-width="2"/>',
-              _tag(470, 503, '每列是同一拍，横线表示这一路没有值', 24, SLATE)]
+        ink = LEAF if t == 2 else SLATE
+        items += [_tag(x, 35, f'时间 {t}', 25, ink, bold=True),
+                  f'<circle cx="{x}" cy="55" r="6" fill="{ink}"/>']
+
+    items += [_edge((641, 106), (739, 106), SEA, gap=0),
+              _left(758, 115, '直达　1 拍', 25, SEA, bold=True),
+              _edge((641, 158), (678, 158), VIOLET, gap=0),
+              f'<circle cx="690" cy="158" r="9" stroke="{RUST}" stroke-width="2" fill="#ffdb91"/>',
+              _edge((702, 158), (739, 158), VIOLET, gap=0),
+              _left(758, 167, '经支路　2 拍', 25, VIOLET, bold=True)]
+
+    def signal(x, y, value, color, highlight):
+        return (_box(x-30, y-21, 60, 42, color, 12) +
+                _tag(x, y+9, value, 27, color, math=True, bold=highlight))
+
+    for t, (h, winner, z) in enumerate((('x', 'u', '2x'), ('y', 'v', '−y'), ('x', 'u', '2x'))):
+        x, branch = xs[t], xs[t+1]
+        # Slope and colour distinguish s → m from s → winner → m.
+        fast = SEA if t == 1 else '#6495ab'
+        slow = VIOLET if t == 0 else '#927eb1'
+        items += [_edge((x, 153), (branch, 403), fast, gap=34),
+                  signal(x+100, 278, h, SEA, t == 1),
+                  f'<path d="M{x+34} 156 C{x+108} 156 {x+146} 174 {x+176} 226" '
+                  f'stroke="{slow}" stroke-width="4.5" fill="none"/>',
+                  _edge((x+176, 226), (branch-14, 247), slow, gap=0),
+                  f'<path d="M{branch+13} 309 C{branch+44} 374 {branch+89} 400 {branch+144} 400" '
+                  f'stroke="{slow}" stroke-width="4.5" fill="none"/>',
+                  _edge((branch+144, 400), (branch+166, 400), slow, gap=0),
+                  signal(branch+81, 387, z, VIOLET, t == 0),
+                  _node(x, 153, 's', radius=29),
+                  _tag(x-20, 102, '输入', 23, SLATE),
+                  _tag(x+25, 103, h, 30, NAVY, math=True, bold=True),
+                  _node(branch, 278, winner, True, 29)]
+    items.append(_tag(72, 487, '出口读数', 24, LEAF, bold=True))
+    for t, out in enumerate(('x', '2x+y', 'x−y', '2x'), 1):
+        x = xs[t]
+        if t == 2:
+            items.append(_box(x-72, 454, 144, 51, LEAF))
+        items += [_node(x, 403, 'm', radius=29),
+                  _tag(x, 489, out, 31, LEAF, math=True, bold=True)]
     return ''.join(items)
 
 
-def _windows():
-    # A direct edge s → m and a route s → {u,v} → m in the induced region graph.
-    items = [_tag(470, 43, '按箭头分层，让每条边都指向更高层', 28, NAVY, bold=True)]
-    for i, (members, name) in enumerate((('s', '入口区'), ('u, v', '中间区'), ('m', '出口区'))):
-        x = 138+332*i
-        items += [_tag(x, 118, f'第 {i+1} 层', 25, SLATE),
-                  _box(x-110, 150, 220, 118, RUST),
-                  _tag(x, 196, name, 25, RUST, bold=True),
-                  _tag(x, 244, members, 33, NAVY, math=True, bold=True)]
-        if i < 2:
-            items.append(_edge((x+112, 209), (x+218, 209), SEA, gap=0))
-    items += [f'<path d="M138 270V307Q138 339 170 339H770Q802 339 802 307V281" '
-              f'stroke="{SEA}" stroke-width="4" fill="none"/>',
-              f'<path d="M802 269l-8 16h16Z" fill="{SEA}"/>',
-              _tag(470, 325, '直达边跨过中间区', 25, SEA, bold=True),
-              _box(18, 397, 904, 98, LEAF),
-              _tag(470, 458, '上游各区发完整窗　→　本区算整窗 P、S、U　→　按节点算 F',
-                   26, LEAF, bold=True)]
-    return ''.join(items)
+def _region_graph():
+    # Keep the three regions aligned in both views. Route the direct edge
+    # around the pair so that it cannot be mistaken for an edge into {u,v}.
+    left, middle, right = 226, 532, 838
+    points = {'s': (left, 109), 'u': (middle, 57),
+              'v': (middle, 161), 'm': (right, 109)}
+    parts = [_tag(72, 119, '节点图', 29, NAVY, bold=True),
+             _tag(72, 379, '区域图', 29, NAVY, bold=True),
+             '<path d="M18 281H922" stroke="#cad6dc" stroke-width="2"/>']
+    for x, height in ((left, 100), (middle, 204), (right, 100)):
+        parts.append(f'<rect x="{x-55}" y="{109-height//2}" width="110" height="{height}" '
+                     f'rx="44" stroke="#c77928" stroke-width="2.5" stroke-dasharray="8 7" fill="{TINT[RUST]}"/>')
+    for edge in ('su', 'sv', 'um', 'vm'):
+        parts.append(_edge(points[edge[0]], points[edge[1]], SEA, gap=36))
+    for node, pos in points.items():
+        parts.append(_node(*pos, node, radius=31))
+
+    for x, name in ((left, '入口区'), (middle, '中间区'), (right, '出口区')):
+        parts += [_box(x-78, 326, 156, 86, RUST, 27),
+                  _tag(x, 379, name, 29, RUST, bold=True)]
+    for x, end in ((left, middle), (middle, right)):
+        parts.append(_edge((x+79, 369), (end-79, 369), SEA, gap=0))
+
+    for y, base in ((145, 242), (414, 484)):
+        parts += [f'<path d="M{left} {y}V{base-26}q0 26 26 26H{right-26}q26 0 26 -26V{y+12}" '
+                  f'stroke="{SEA}" stroke-width="4" fill="none"/>',
+                  f'<path d="M{right} {y}l-8 16h16Z" fill="{SEA}"/>',
+                  _box(middle-61, base-22, 122, 44, SEA),
+                  _tag(middle, base+9, '直达', 24, SEA, bold=True)]
+    return ''.join(parts)
 
 
 def _two_schedules():
@@ -735,7 +769,7 @@ def _explanation(stage):
     if stage == 'batch':
         return _stream()
     if stage == 'theorem':
-        return _windows()
+        return _region_graph()
     if stage == 'envelope':
         return _payload_record()
     if stage == 'fields':
@@ -782,8 +816,8 @@ def four_node(stage):
         'states': 'u 和 v 都确定本次快照与下次状态，只有 u 加工并发送',
         'recall': 'v 落选时记住输入，第二次获选就能使用它',
         'overlap': '时间二，上一项的上路结果与下一项的直达值相遇',
-        'batch': '连续送入正 x、负 y、正 x。直达和支路按出口时刻相加，得到 x、2x+y、x−y、2x',
-        'theorem': '把四节点图缩成入口、中间、出口三个区域，所有边都指向更高层，直达边从第一层到第三层',
+        'batch': '沿时间展开三次输入 x、y、x。第一项经 u 送来的 2x 与第二项直达的 y 在时间 2 汇入 m。出口依次给出 x、2x+y、x−y、2x',
+        'theorem': '上图把节点 s、节点对 u 和 v、节点 m 分别圈在三个区域里。下图入口区连向中间区和出口区，中间区连向出口区，沿箭头走不回原处',
         'test': '两条通路在中间汇合后再分开，或保持分开直到最后才合并',
         'separate': '节点 u 入选、落选、入选，记忆依次为 x、x、2x。取两次入选的快照合批加倍，结果为 2x、4x',
         'tick': '每个候选用 Agg、Upd、Read 准备，区域用 SelStep 选择，候选定快照再用 Next 确定下次状态，入选者做 Full',

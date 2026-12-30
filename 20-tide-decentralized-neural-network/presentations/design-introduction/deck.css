@@ -82,6 +82,7 @@ dialog a { color:var(--sea) }
 .summary .payload { color:var(--sea); font-weight:700 }
 .summary .state { color:var(--teal) }
 #code-dialog { width:min(990px,95vw) }
+#code-dialog details svg { display:block; width:100%; height:auto; margin:12px auto }
 #code-dialog pre { margin:12px 0; padding:16px; background:#172d48; color:var(--paper); overflow:auto; border-radius:8px; line-height:1.6 }
 #code-dialog code { font: 15px/1.6 'DejaVu Sans Mono',monospace }
 #code-dialog p code { overflow-wrap:anywhere; color:var(--sea) }

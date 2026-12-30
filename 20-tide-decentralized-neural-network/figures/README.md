@@ -20,8 +20,8 @@ tags: [tide, figures]
 | 1 | [直达](design-introduction/four-line.svg) · [加倍](design-introduction/four-detour.svg) · [两种加工](design-introduction/four-paths.svg) · [选上路](design-introduction/four-winner.svg) · [选下路](design-introduction/four-zero.svg) | 先从 $s$ 送到 $m$，再添 $u,v$。两份报告只选一个加工者 |
 | 2 | [参与成本](design-introduction/four-cost.svg) · [另一个上游](design-introduction/four-parents.svg) · [两种收拢](design-introduction/four-fold.svg) · [分处选择](design-introduction/four-local.svg) | 让入口看不到的信号改变赢家，再看局部选择怎样接起来 |
 | 3 | [准备与选择](design-introduction/four-prepare.svg) · [确定状态与加工](design-introduction/four-states.svg) · [一拍的函数](design-introduction/four-tick.svg) | 依次读出 P、S、U、F 中的主体、函数与结果 |
-| 4 | [系数与载荷](design-introduction/four-control.svg) · [连续输入](design-introduction/four-batch.svg) | 先看区域的控制如何进入消息，再看快慢两路如何让相邻输入相遇 |
-| 5 | [只在入选时累加](design-introduction/four-separate.svg) · [把节点缩成区域](design-introduction/four-theorem.svg) · [加一条回边](design-introduction/four-feedback.svg) | 记忆更新要等什么，何时能按区域分层整窗推进，反馈会带来什么依赖 |
+| 4 | [系数与载荷](design-introduction/four-control.svg) · [沿时间展开快慢两路](design-introduction/four-batch.svg) | 在连续输入图中，同名圆圈是同一节点在不同拍的计算。蓝线直达，紫线经过入选的支路，每支箭头走一拍 |
+| 5 | [从节点图到区域图](design-introduction/four-theorem.svg) · [加一条回边](design-introduction/four-feedback.svg) | 区域图无环时上游为什么能先算完，回边让谁等谁 |
 
 [共同教材](../tide-learning-note.md)直接使用五张手工维护的图。[直达](manual/signal.svg)、[加倍](manual/detour.svg)、[两种加工](manual/choice.svg)、[另一个上游](manual/second-parent.svg)、[四类作用](manual/psuf.svg)均由展示[绘图源](src/design_introduction.py)读入。教材不依赖导出的 SVG。修改图源时连同教材核对版本，保留四类作用图中用于分步显示的 `data-phase` 分组。
 
@@ -31,7 +31,7 @@ tags: [tide, figures]
 
 - **共同例子的细节。** [两种记忆](design-introduction/four-recall.svg) · [区域评分](design-introduction/four-scores.svg) · [赢家份额](design-introduction/four-share.svg) · [消息的字段](design-introduction/four-envelope.svg)
 - **改变汇合的位置和时间。** [先后到达](design-introduction/four-timing.svg) · [只送两项](design-introduction/four-overlap.svg) · [按位置结算](design-introduction/four-settle.svg) · [改变汇合间隔](design-introduction/four-test.svg)
-- **记忆可以放在哪里。** [入口累加](design-introduction/four-inlet.svg) · [入口 KV](design-introduction/four-window.svg) · [留下份额](design-introduction/four-write.svg) · [用旧值](design-introduction/four-remember.svg) · [落选时写入](design-introduction/four-private.svg) · [再次入选](design-introduction/four-adopt.svg)
+- **记忆可以放在哪里。** [只在入选时累加与合批加工](design-introduction/four-separate.svg) · [入口累加](design-introduction/four-inlet.svg) · [入口 KV](design-introduction/four-window.svg) · [留下份额](design-introduction/four-write.svg) · [用旧值](design-introduction/four-remember.svg) · [落选时写入](design-introduction/four-private.svg) · [再次入选](design-introduction/four-adopt.svg)
 - **怎样评分、分配与发送。** [发乘积](design-introduction/four-carry.svg) · [从报告到载荷](design-introduction/four-fields.svg) · [两种发法](design-introduction/four-packing.svg) · [增加报告字段](design-introduction/four-compare.svg) · [共同查询](design-introduction/four-joint.svg) · [二次分配](design-introduction/four-allocation.svg) · [只发直达](design-introduction/four-address.svg) · [只发上路](design-introduction/four-subset.svg)
 - **怎样组合。** [接长](design-introduction/four-layers.svg) · [两路交换](design-introduction/four-lanes.svg) · [提早到达](design-introduction/four-solution.svg) · [空拍后读记忆](design-introduction/four-later.svg)
 - **怎样实现。** [规格](design-introduction/four-bindings.svg) · [程序](design-introduction/four-evaluate.svg) · [切面](design-introduction/four-resume.svg) · [迟到的贡献](design-introduction/four-defer.svg) · [每拍运行同一段程序](../examples/one_tick.py)
